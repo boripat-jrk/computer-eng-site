@@ -61,16 +61,16 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
 /* ---------- อธิบายเมนู: เก็บไว้หลังปุ่ม ไม่กินพื้นที่หน้าหลัก ---------- */
 function openWhat() {
-  modal('เมนูนี้คืออะไร', `
+  modal('ด่านฝึกพื้นฐานคืออะไร', `
     <p class="pw-lead"><b>สนามฝึกพื้นฐานไพทอนของคุณเอง</b>
-      ไล่จากคำสั่งแรกสุดไปจนถึงการวนซ้ำ ทีละขั้น ขั้นต่อไปเปิดเมื่อผ่านขั้นก่อนหน้า</p>
+      ไล่ด่านจากคำสั่งแรกสุดไปจนถึงการวนซ้ำ ด่านต่อไปเปิดเมื่อผ่านด่านก่อนหน้า</p>
     <div class="pw-g">
       <div><span>⚡</span><b>ตอบแล้วรู้ผลทันที</b>ไม่ต้องรอโหลด</div>
       <div><span>✍️</span><b>ไม่มีข้อให้กดผ่าน</b>ทุกข้อต้องตอบหรือเขียนเอง</div>
       <div><span>🎖</span><b>ได้ XP และเหรียญตรา</b>เข้าโปรไฟล์เดียวกับภารกิจ</div>
       <div><span>🔁</span><b>ผิดได้ไม่จำกัด</b>ไม่มีคะแนนเก็บ ไม่มีวันส่ง</div>
       <div><span>💡</span><b>ติดแล้วมีทางออก</b>มีคำใบ้และปุ่มฉันยังไม่รู้</div>
-      <div><span>🧭</span><b>ต่อยอดเข้าคาบ</b>แต่ละขั้นบอกว่าใช้กับภารกิจไหน</div>
+      <div><span>🧭</span><b>ต่อยอดเข้าคาบ</b>แต่ละด่านบอกว่าใช้กับภารกิจไหน</div>
     </div>
     <p class="pwhat-n">ต่างจาก <b>ภารกิจในคาบ</b> ที่เป็นชิ้นงาน 90 นาทีบน Colab มีคะแนนและวันส่ง
       (<a href="index.html#units">แผนที่เขตปฏิบัติการ</a>)</p>`);
@@ -631,7 +631,7 @@ function drawLearn(){
       <div class="unode ${up>=80?'done':(cur?'cur':'')}">${u.n}</div>
       <div class="ucard ${open?'':'lock'}">
         <h4>${STEPICON[u.n]||''}<span>${u.t}</span> ${up>=80?'<span class="okmark">ผ่านแล้ว</span>':''}</h4>
-        <div class="uop">ขั้นที่ ${u.n} · ฝึกทักษะ</div>
+        <div class="uop">ด่านที่ ${u.n} · ฝึกทักษะ</div>
         <div class="ud">${u.d}</div>
         ${STEP2MISSION[u.n]?`<div class="umap">ได้ใช้จริงใน ${STEP2MISSION[u.n].map(x=>`<b>${x}</b>`).join(' · ')}</div>`:''}
         ${open&&UM[u.n]?`<div class="ust">${UM[u.n].st}</div>
@@ -644,7 +644,7 @@ function drawLearn(){
             <span class="st">${s.t}</span>
             <span class="sp">${un?p+'%':'🔒'}</span>
             <div class="sbar"><i style="width:${p}%;background:${p>=80?'var(--green)':'var(--blue)'}"></i></div>
-          </div>`}).join(''):'<div class="ud" style="margin-top:8px">🔒 ผ่านขั้นก่อนหน้าให้ได้ 80% ก่อน</div>'}
+          </div>`}).join(''):'<div class="ud" style="margin-top:8px">🔒 ผ่านด่านก่อนหน้าให้ได้ 80% ก่อน</div>'}
       </div></div>`});
   box.innerHTML=html;
   box.onclick=e=>{const r=e.target.closest('.subrow[data-s]');if(r)openSub(r.dataset.s)};
@@ -740,7 +740,7 @@ function openSub(k){
 function renderStage(){
   const sb=SBK;
   $('subTitle').textContent=sb.k+' '+sb.t;
-  $('subUnit').textContent='ขั้นที่ '+sb.u+' '+sb.ut;
+  $('subUnit').textContent='ด่านที่ '+sb.u+' '+sb.ut;
   $('stageBar').innerHTML=STAGE.map((s,i)=>
     `<div class="stg ${i<ST?'done':(i===ST?'now':'')}"><i>${i<ST?'✓':i+1}</i><span>${s.n}</span></div>`).join('');
   const pct=pctOf(sb.k);

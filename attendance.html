@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201pyk">
-<script src="js/icons.js?v=20261201pyk"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201pyk">
+<link rel="stylesheet" href="css/style.css?v=20261201pyl">
+<script src="js/icons.js?v=20261201pyl"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201pyl">
 </head>
 <body class="cq">
 <main class="wrap pt-wrap" id="at"><p class="muted">กำลังโหลด...</p></main>
-<script src="js/config.js?v=20261201pyk"></script><script src="js/data.js?v=20261201pyk"></script><script src="js/hero.js?v=20261201pyk"></script><script src="js/core.js?v=20261201pyk"></script><script src="js/addons.js?v=20261201pyk"></script><script src="js/live.js?v=20261201pyk"></script><script src="js/v3.js?v=20261201pyk"></script><script src="js/v4.js?v=20261201pyk"></script><script src="js/v5.js?v=20261201pyk"></script><script src="js/pets.js?v=20261201pyk"></script>
+<script src="js/config.js?v=20261201pyl"></script><script src="js/data.js?v=20261201pyl"></script><script src="js/hero.js?v=20261201pyl"></script><script src="js/core.js?v=20261201pyl"></script><script src="js/addons.js?v=20261201pyl"></script><script src="js/live.js?v=20261201pyl"></script><script src="js/v3.js?v=20261201pyl"></script><script src="js/v4.js?v=20261201pyl"></script><script src="js/v5.js?v=20261201pyl"></script><script src="js/pets.js?v=20261201pyl"></script>
 <script>
 addEventListener('DOMContentLoaded',()=>{T2.boot('att');
 const E=s=>T2.esc(s==null?'':String(s)),box=document.getElementById('at');
@@ -120,6 +120,8 @@ const saveAll=async(onlyEmpty)=>{
      catch(e){fail++;}}));
    if(btn)btn.textContent=`กำลังบันทึก ${Math.min(i+20,targets.length)}/${targets.length}...`;
  }
+ const sent=await toSheet(targets,()=>'P');
+ if(sent>0)T2.toast('📊 ส่งลงชีทแล้ว '+sent+' คน');
  initDraft();draw();
  T2.toast(fail?`บันทึกแล้ว ${ok} คน · ไม่สำเร็จ ${fail} คน`:`เช็คชื่อแล้ว ${ok} คน ใน ${rooms.length} ห้อง`,
    'เข้าไปแก้เฉพาะคนที่ขาดหรือสายได้เลย');
@@ -158,6 +160,23 @@ const bulkView=()=>{
 
   <div class="at-save"><button class="btn gold lg" id="atSave" ${L.length?'':'disabled'}>💾 บันทึกทั้งหมด ${L.length} คน ${groups.length} ห้อง</button></div>`;
 };
+
+/* ---------- ส่งผลเช็คชื่อไปลงชีทโดยตรง ---------- */
+const ST2TH={P:'มา',L:'สาย',A:'ขาด',E:'ลา'};
+const sheetOn=()=>!!(window.SHEET_HOOK&&window.SHEET_TOKEN);
+const toSheet=async(users,getV)=>{
+ if(!sheetOn())return null;
+ const rows=users.map(u=>({room:String(u._room||'').replace(/^ม\.?\s*/,''),
+   no:u._no<999?u._no:'', name:u._nick||u.nick||'', status:ST2TH[getV(u)]||''}))
+   .filter(r=>r.no!==''&&r.status);
+ if(!rows.length)return null;
+ try{
+   await fetch(SHEET_HOOK,{method:'POST',mode:'no-cors',
+     headers:{'Content-Type':'text/plain;charset=utf-8'},
+     body:JSON.stringify({token:SHEET_TOKEN,date:day,rows:rows})});
+   return rows.length;
+ }catch(e){return -1;}
+};
 const reportView=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();
  const rows=L.map(u=>{const a=attOf(u),c={P:0,L:0,A:0,E:0};dates.forEach(d=>{if(a[d])c[a[d]]++;});const tot=dates.filter(d=>a[d]).length,pct=tot?Math.round((c.P+c.L)/tot*100):100;return {u,a,c,tot,pct};});
  const risk=rows.filter(r=>r.tot&&r.pct<80);
@@ -174,7 +193,11 @@ const draw=()=>{if(!T2.ready)return;if(!T2.isTeacher()){box.innerHTML='<div clas
  ${tab==='all'?overView():tab==='bulk'?bulkView():tab==='check'?checkView():reportView()}`;T2.icons();};
 const save=async()=>{const {db,doc,setDoc}=T2.fb,b=document.getElementById('atSave');b.disabled=true;b.textContent='กำลังบันทึก...';
  try{await Promise.all(list().map(async u=>{const v=draft[u.id];await setDoc(doc(db,'bonus',u.id),{att:{[day]:v},email:u.email||''},{merge:true});D.bonus[u.id]=Object.assign({},D.bonus[u.id]||{});D.bonus[u.id].att=Object.assign({},D.bonus[u.id].att||{},{[day]:v});}));
-  dirty=touched=false;const c=cnt();T2.toast(tab==='bulk'?`บันทึกเช็คชื่อทุกห้องแล้ว (${list().length} คน)`:`บันทึกเช็คชื่อ ${room} แล้ว`,`มา ${c.P} • สาย ${c.L} • ขาด ${c.A} • ลา ${c.E}`);}catch(e){T2.toast('บันทึกไม่สำเร็จ',e.code||'','err');}draw();};
+  dirty=touched=false;const c=cnt();
+  const sent=await toSheet(list(),u=>draft[u.id]);
+  if(sent>0)T2.toast('📊 ส่งลงชีทแล้ว '+sent+' คน','ตรวจที่ชีทเช็คชื่อได้เลย');
+  else if(sent===-1)T2.toast('ส่งลงชีทไม่สำเร็จ','ข้อมูลยังอยู่ในระบบเว็บครบ','err');
+  T2.toast(tab==='bulk'?`บันทึกเช็คชื่อทุกห้องแล้ว (${list().length} คน)`:`บันทึกเช็คชื่อ ${room} แล้ว`,`มา ${c.P} • สาย ${c.L} • ขาด ${c.A} • ลา ${c.E}`);}catch(e){T2.toast('บันทึกไม่สำเร็จ',e.code||'','err');}draw();};
 const csv=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();const rows=[['เลขที่','ชื่อเล่น','ชื่อ-สกุล',...dates,'มา','สาย','ขาด','ลา','ร้อยละ']];
  L.forEach(u=>{const a=attOf(u),c={P:0,L:0,A:0,E:0};dates.forEach(d=>a[d]&&c[a[d]]++);const tot=dates.filter(d=>a[d]).length;rows.push([u._no<999?u._no:'',u._nick||u.nick||'',u._name,...dates.map(d=>a[d]?ST[a[d]][0]:''),c.P,c.L,c.A,c.E,tot?Math.round((c.P+c.L)/tot*100):'']);});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download=`เช็คชื่อ-${room.replace('/','-')}.csv`;a.click();};

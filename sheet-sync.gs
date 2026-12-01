@@ -1,0 +1,123 @@
+/**
+ * ตัวรับเช็คชื่อจากเว็บ Pythonia เข้าสู่ชีทเช็คชื่อโดยตรง
+ * ===========================================================
+ * ติดตั้งครั้งเดียว แล้วเว็บจะส่งผลเช็คชื่อมาลงชีทให้ทุกครั้งที่กดบันทึก
+ *
+ * วิธีติดตั้ง
+ * 1. เปิดชีท "เช็คชื่อนักเรียน ภาคเรียนที่ 2-2569"
+ * 2. เมนู ส่วนขยาย (Extensions) → Apps Script
+ * 3. ลบโค้ดเดิมในไฟล์ Code.gs ทิ้ง แล้ววางโค้ดทั้งหมดนี้ลงไป
+ * 4. แก้ TOKEN ด้านล่างเป็นรหัสลับของครูเอง (ตั้งเองได้ ห้ามบอกใคร)
+ * 5. กด Deploy → New deployment → เลือก Web app
+ *      Execute as:        Me
+ *      Who has access:    Anyone
+ *    แล้วกด Deploy และอนุญาตสิทธิ์
+ * 6. คัดลอก Web app URL ที่ได้ มาวางใน js/config.js ของเว็บ
+ *    ที่บรรทัด window.SHEET_HOOK = '...'  และวาง TOKEN ที่ SHEET_TOKEN
+ *
+ * หมายเหตุ: ทุกครั้งที่แก้ไฟล์นี้ ต้อง Deploy ใหม่เป็น New version
+ */
+
+const TOKEN = 'เปลี่ยนรหัสนี้เป็นของครูเอง';
+
+/* ---- ตำแหน่งในชีท ---- */
+const CFG = {
+  sheetName: 'เพิ่มเติม ม4',
+  dateRow: 5,      // แถวที่เก็บวันที่ของแต่ละคาบ
+  firstCol: 5,     // คอลัมน์ E คือคาบแรก
+  keyCol: 4,       // คอลัมน์ D คือ "4/1 เลขที่ 7"
+  firstRow: 8,     // แถวแรกของรายชื่อนักเรียน
+  noteCol: 31      // คอลัมน์ AE สำหรับหมายเหตุ (ตั้ง 0 ถ้าไม่ต้องการ)
+};
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    if (body.token !== TOKEN) return out({ ok: false, error: 'token ไม่ถูกต้อง' });
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sh = ss.getSheetByName(CFG.sheetName);
+    if (!sh) return out({ ok: false, error: 'ไม่พบชีทชื่อ ' + CFG.sheetName });
+
+    const col = findDateCol(sh, body.date);
+    if (!col) return out({ ok: false, error: 'ไม่พบคอลัมน์ของวันที่ ' + body.date + ' ในแถวที่ ' + CFG.dateRow });
+
+    /* แผนที่ "4/1 เลขที่ 7" → หมายเลขแถว */
+    const last = sh.getLastRow();
+    const keys = sh.getRange(CFG.firstRow, CFG.keyCol, last - CFG.firstRow + 1, 1).getValues();
+    const rowOf = {};
+    keys.forEach((r, i) => {
+      const k = normKey(r[0]);
+      if (k) rowOf[k] = CFG.firstRow + i;
+    });
+
+    let wrote = 0;
+    const missed = [];
+    (body.rows || []).forEach(x => {
+      const k = normKey(x.room + ' เลขที่ ' + x.no);
+      const row = rowOf[k];
+      if (!row) { missed.push(x.room + ' เลขที่ ' + x.no + ' (' + (x.name || '') + ')'); return; }
+      sh.getRange(row, col).setValue(x.status);
+      if (CFG.noteCol && x.note) sh.getRange(row, CFG.noteCol).setValue(x.note);
+      wrote++;
+    });
+
+    /* ทำเครื่องหมายว่าคาบนี้สอนแล้ว */
+    const stRow = CFG.dateRow + 2;
+    if (sh.getRange(stRow, col).getValue() !== 'งด') sh.getRange(stRow, col).setValue('เรียน');
+
+    return out({ ok: true, wrote: wrote, missed: missed, col: col, date: body.date });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}
+
+/* เปิดด้วยเบราว์เซอร์เพื่อทดสอบว่า deploy สำเร็จ */
+function doGet() {
+  return out({ ok: true, msg: 'ตัวรับเช็คชื่อ Pythonia พร้อมทำงาน' });
+}
+
+/**
+ * ตัดข้อความต่อท้ายและช่องว่างส่วนเกินออก
+ * "4/10 เลขที่ 9 "                      → "4/10 เลขที่ 9"
+ * "4/1 เลขที่ 12 · ลาออกจากโรงเรียนแล้ว" → "4/1 เลขที่ 12"
+ * "ม.4/1 เลขที่ 7"                      → "4/1 เลขที่ 7"
+ */
+function normKey(s) {
+  if (!s) return '';
+  let t = String(s).replace(/^ม\.?\s*/, '').split('·')[0];
+  const m = t.match(/(\d+\s*\/\s*\d+)\s*เลขที่\s*(\d+)/);
+  if (!m) return '';
+  return m[1].replace(/\s/g, '') + ' เลขที่ ' + m[2];
+}
+
+/** หาคอลัมน์ของวันที่ โดยเทียบเฉพาะ วัน เดือน ปี ไม่สนรูปแบบการแสดงผล */
+function findDateCol(sh, iso) {
+  const want = String(iso).slice(0, 10);               // 2026-12-01
+  const lastCol = sh.getLastColumn();
+  const vals = sh.getRange(CFG.dateRow, CFG.firstCol, 1, lastCol - CFG.firstCol + 1).getValues()[0];
+  const tz = Session.getScriptTimeZone();
+  for (let i = 0; i < vals.length; i++) {
+    const v = vals[i];
+    if (!v) continue;
+    let got = '';
+    if (Object.prototype.toString.call(v) === '[object Date]') {
+      got = Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+    } else {
+      /* ข้อความรูปแบบ dd/MM/yy หรือ dd/MM/yyyy */
+      const m = String(v).match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+      if (!m) continue;
+      let y = +m[3];
+      if (y < 100) y += 2000;
+      if (y > 2400) y -= 543;                           // เผื่อกรอกเป็น พ.ศ.
+      got = y + '-' + pad(m[2]) + '-' + pad(m[1]);
+    }
+    if (got === want) return CFG.firstCol + i;
+  }
+  return 0;
+}
+
+function pad(n) { return ('0' + n).slice(-2); }
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}

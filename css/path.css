@@ -574,3 +574,4 @@
   .pyui .unode{width:38px;height:38px;flex:0 0 38px;font-size:16px;border-width:3px}
   .pyui .unitrow::before{left:20px;top:40px}
 }
+.pbanner-in .pb-kick{font:700 11px var(--h);letter-spacing:2.4px;color:#F6C544;margin-bottom:4px}
