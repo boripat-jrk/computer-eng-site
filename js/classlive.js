@@ -26,6 +26,8 @@
         const el = document.getElementById('s-' + live.sec); if (el) el.classList.add('live-on'); root.querySelectorAll('.ltab').forEach(b => b.classList.toggle('live-on', (b.dataset.secs || '').split(',').includes(live.sec)));
       } else {
         bar.classList.remove('is-live', 'late');
+        if (!T.tview()) { bar.style.display = 'none'; return; }
+        bar.style.display = '';
         const m = (now - +sessionStorage.getItem(SK)) / 60000, p = plan.find(x => m < x.to) || plan[plan.length - 1];
         tx.innerHTML = `ใช้ไป <b>${Math.floor(m)} นาที</b> จากเวลาแนะนำ ${acc} นาที • ตอนนี้ควรอยู่ที่ <b>${p.s.phase && T.tview() ? PH[p.s.phase][0] + ' ' + p.s.phase + ' • ' : ''}${esc(p.s.title)}</b>${m > acc ? ' • <b style="color:#dc2626">เกินเวลาแนะนำแล้ว</b>' : ''}`;
         fill.style.width = Math.min(100, m / acc * 100) + '%';

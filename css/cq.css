@@ -301,3 +301,13 @@ pre.codeblk{background:#0F1640;color:#E6EBFF;border-radius:12px;padding:14px 18p
 .ov-rate{font-size:12px;color:var(--muted);margin-top:4px}
 .announce.ok-note{background:#F1FAF4;border-color:#BFE5CD}
 @media(max-width:560px){.ov-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+
+/* --- กล่องฝึกทบทวนเพิ่ม: ยุบไว้ให้เส้นทางหลักของบทเรียนสั้นลง --- */
+details.xtra{border:2px dashed #D9E2F0;border-radius:14px;background:#FAFCFF;margin:16px 0;padding:0 16px}
+details.xtra>summary{cursor:pointer;list-style:none;padding:13px 0;font:600 15.5px var(--h);color:var(--py-blue-d)}
+details.xtra>summary::-webkit-details-marker{display:none}
+details.xtra>summary::before{content:"▸ ";color:var(--py-gold-d)}
+details.xtra[open]>summary::before{content:"▾ "}
+details.xtra>summary span{display:block;font:400 12.5px var(--b);color:var(--muted);margin-top:2px}
+details.xtra[open]{padding-bottom:12px;background:#fff}
+details.xtra>*:not(summary){margin-top:12px}

@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201py8">
-<script src="js/icons.js?v=20261201py8"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201py8">
+<link rel="stylesheet" href="css/style.css?v=20261201py9">
+<script src="js/icons.js?v=20261201py9"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201py9">
 </head>
 <body class="cq">
 <div id="lessonRoot"></div>
-<script src="js/config.js?v=20261201py8"></script><script src="js/data.js?v=20261201py8"></script><script src="js/hero.js?v=20261201py8"></script><script src="js/core.js?v=20261201py8"></script><script src="js/widgets.js?v=20261201py8"></script><script src="js/w2.js?v=20261201py8"></script><script src="js/addons.js?v=20261201py8"></script><script src="js/live.js?v=20261201py8"></script><script src="js/v3.js?v=20261201py8"></script><script src="js/v4.js?v=20261201py8"></script><script src="js/v5.js?v=20261201py8"></script><script src="js/pets.js?v=20261201py8"></script><script src="js/ico.js?v=20261201py8"></script><script src="js/rpg.js?v=20261201py8"></script><script src="js/rpg_l3.js?v=20261201py8"></script><script src="js/rpg_l4.js?v=20261201py8"></script><script src="js/photos.js?v=20261201py8"></script><script src="js/scene.js?v=20261201py8"></script><script src="js/w6.js?v=20261201py8"></script><script src="js/classlive.js?v=20261201py8"></script>
+<script src="js/config.js?v=20261201py9"></script><script src="js/data.js?v=20261201py9"></script><script src="js/hero.js?v=20261201py9"></script><script src="js/core.js?v=20261201py9"></script><script src="js/widgets.js?v=20261201py9"></script><script src="js/w2.js?v=20261201py9"></script><script src="js/addons.js?v=20261201py9"></script><script src="js/live.js?v=20261201py9"></script><script src="js/v3.js?v=20261201py9"></script><script src="js/v4.js?v=20261201py9"></script><script src="js/v5.js?v=20261201py9"></script><script src="js/pets.js?v=20261201py9"></script><script src="js/ico.js?v=20261201py9"></script><script src="js/rpg.js?v=20261201py9"></script><script src="js/rpg_l3.js?v=20261201py9"></script><script src="js/rpg_l4.js?v=20261201py9"></script><script src="js/photos.js?v=20261201py9"></script><script src="js/scene.js?v=20261201py9"></script><script src="js/w6.js?v=20261201py9"></script><script src="js/classlive.js?v=20261201py9"></script>
 <script>
 (function () {
   const id = +new URLSearchParams(location.search).get('id') || 1;
   const meta = LESSONS.find(l => l.id === id) || LESSONS[0];
   const unit = UNITS.find(u => u.n === meta.unit);
   document.title = `ภารกิจ ${ACT(meta.id)} ${meta.title} | ${COURSE.short}`;
-  const s = document.createElement('script'); const CL = new URLSearchParams(location.search).get('classic'); s.src = `js/lessons/l${meta.id}${!CL && (window.LITE_IDS || []).includes(meta.id) ? 'p' : ''}.js?v=20261201py8`;
+  const s = document.createElement('script'); const CL = new URLSearchParams(location.search).get('classic'); s.src = `js/lessons/l${meta.id}${!CL && (window.LITE_IDS || []).includes(meta.id) ? 'p' : ''}.js?v=20261201py9`;
   const gate = L => {
     if (meta.ready || !L) return go(L);
     let done = false;
@@ -142,6 +142,28 @@
     const defs = Object.assign({}, L.widgets, ipstDef, { __quiz: { type: 'quiz', final: true, lid: lk, items: QEND } });
     if (L.lite && !T2._mw0) { T2._mw0 = T2.markWidget; T2.markWidget = (k, xp, el) => { const m = T2.modeOf ? T2.modeOf(lk) : 2; const mult = /:(et|rpg|res70)$/.test(k) || !k.startsWith(lk + ':') ? 1 : [1, 1, 1.5, 2][m]; return T2._mw0(k, Math.round((xp || XP.widget) * mult), el); }; }
     WIDGETS.mount(root, defs, meta.id);
+
+    /* ---------- โหมดเรียบง่ายสำหรับนักเรียน ----------
+       กิจกรรมทบทวน (การ์ดคำศัพท์ จับคู่ ถูกหรือผิด เรียงลำดับ) ถูกยุบไว้ใน
+       กล่องเดียวท้ายหัวข้อ เพื่อให้เส้นทางหลักของบทเหลือ อ่าน แล้ว ลงมือ
+       ครูยังเห็นทุกอย่างกางอยู่เหมือนเดิม */
+    const OPTW = ['flip', 'match', 'tf', 'order', 'sort'];
+    const simplify = () => {
+      if (T2.tview()) return;
+      root.querySelectorAll('section.lsec').forEach(sec => {
+        const picks = [...sec.querySelectorAll('[data-w]')].filter(el => {
+          const d = defs[el.getAttribute('data-w')];
+          return d && OPTW.includes(d.type);
+        });
+        if (picks.length < 2) return;
+        const det = document.createElement('details');
+        det.className = 'xtra';
+        det.innerHTML = `<summary>🧩 ฝึกทบทวนเพิ่ม ${picks.length} ชุด <span>ไม่บังคับ · เปิดเมื่ออยากลองซ้อมก่อนลงมือ</span></summary>`;
+        picks[0].parentNode.insertBefore(det, picks[0]);
+        picks.forEach(el => det.appendChild(el));
+      });
+    };
+    simplify();
     /* ไฟล์งาน Google ในเนื้อหา (เอกสาร/ชีต/สไลด์) → ลิงก์ทำสำเนาลงไดรฟ์ของนักเรียนทันที (ใบความรู้เปิดอ่านตามเดิม) */
     const gKind = a => { const m = (a.getAttribute('href') || '').match(GRX); if (!m) return null; const txt = a.textContent || ''; return /ใบความรู้|อ่านประกอบ/.test(txt) && !/ใบกิจกรรม|ใบงาน/.test(txt) ? null : m; };
     const gCopy = a => { const m = gKind(a); if (!m || a.dataset.gc) return; a.dataset.gc = 1; a.href = `https://docs.google.com/${m[1]}/d/${m[2]}/copy`; a.title = 'กดแล้ว Google จะสร้างสำเนาไฟล์นี้ลงไดรฟ์ของนักเรียนให้ทันที';
