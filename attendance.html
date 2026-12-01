@@ -16,7 +16,7 @@
 <script>
 addEventListener('DOMContentLoaded',()=>{T2.boot('att');
 const E=s=>T2.esc(s==null?'':String(s)),box=document.getElementById('at');
-const ST={P:['มา','✅','#16A34A'],L:['สาย','⏰','#D97706'],A:['ขาด','❌','#DC2626'],E:['ลา','📝','#2563EB']},CYC=['P','L','A','E'];
+const ST={P:['มา','✅','#16A34A'],L:['สาย','⏰','#D97706'],A:['ขาด','❌','#DC2626'],S:['ลาป่วย','🤒','#7C3AED'],B:['ลากิจ','📄','#2563EB'],E:['ลา','📝','#2563EB']},CYC=['P','L','A','S','B'];
 const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 let tab=sessionStorage.getItem('at-tab')||'all',room=sessionStorage.getItem('at-room')||ROOMS[0],day=today(),D=null,loading=false,draft={},dirty=false,touched=false,asel=new Set();
 const thd=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'});
@@ -30,8 +30,10 @@ const allSorted=()=>D.users.filter(u=>ROOMS.includes(u._room)).sort(byForm);
 /* bulk = เช็คชื่อรวมทุกห้องในหน้าเดียว เรียงตามแบบฟอร์ม */
 const list=()=>tab==='bulk'?allSorted():roomList(room);
 const attOf=u=>((D.bonus[u.id]||{}).att)||{};
+/* ลาป่วย ลากิจ และลา รวมเป็นยอด "ลา" เดียวกันตอนสรุป (ชีทก็ลงรหัส ล เหมือนกัน) */
+const LV=c=>(c.S||0)+(c.B||0)+(c.E||0);
 const initDraft=()=>{touched=false;asel.clear();draft={};let saved=false;list().forEach(u=>{const v=attOf(u)[day];if(v)saved=true;draft[u.id]=v||'P';});dirty=!saved;};
-const cnt=()=>{const c={P:0,L:0,A:0,E:0};Object.values(draft).forEach(v=>c[v]++);return c;};
+const cnt=()=>{const c={P:0,L:0,A:0,S:0,B:0,E:0};Object.values(draft).forEach(v=>{if(c[v]!==undefined)c[v]++});return c;};
 const checkView=()=>{const L=list(),c=cnt(),saved=L.some(u=>attOf(u)[day]),n=asel.size;
  return `<div class="row at-bar"><label>วันที่ <input type="date" id="atDay" value="${day}" max="${today()}"></label><button class="btn sm ghost" data-selall>☑️ เลือกทั้งห้อง</button><button class="btn sm ghost" data-selclr ${n?'':'disabled'}>ล้างที่เลือก</button><button class="btn sm ghost" data-all="P">✅ ทุกคนมา</button><span class="at-state ${dirty?'warn':'ok'}">${dirty?(saved?'● มีการแก้ไขที่ยังไม่บันทึก':'● ยังไม่ได้บันทึกวันนี้'):'✓ บันทึกแล้ว'}</span></div>
  <div class="at-pick ${n?'armed':''}"><div class="at-pick-h">${n?`ตั้งสถานะให้ <b>${n} คน</b> ที่เลือก`:'① แตะเลือกนักเรียนด้านล่าง (เลือกได้หลายคน) ② กดสถานะที่นี่'}</div>
@@ -41,7 +43,7 @@ const checkView=()=>{const L=list(),c=cnt(),saved=L.some(u=>attOf(u)[day]),n=ase
 
 const allList=()=>D.users.slice().sort((a,b)=>String(a._room).localeCompare(String(b._room),'th')||a._no-b._no);
 const roomStat=(r,d)=>{const L=D.users.filter(u=>u._room===r);
- const c={P:0,L:0,A:0,E:0};let got=0;
+ const c={P:0,L:0,A:0,S:0,B:0,E:0};let got=0;
  L.forEach(u=>{const v=attOf(u)[d];if(v){got++;c[v]++}});
  return {r,n:L.length,got,c};};
 const overView=()=>{
@@ -50,8 +52,8 @@ const overView=()=>{
  const waitN=have.filter(x=>x.got===0).length;
  const doneR=have.filter(x=>x.got>0), waitR=have.filter(x=>x.got===0);
  const tot=have.reduce((a,x)=>a+x.n,0);
- const sum=have.reduce((a,x)=>({P:a.P+x.c.P,L:a.L+x.c.L,A:a.A+x.c.A,E:a.E+x.c.E}),{P:0,L:0,A:0,E:0});
- const checked=sum.P+sum.L+sum.A+sum.E;
+ const sum=have.reduce((a,x)=>({P:a.P+x.c.P,L:a.L+x.c.L,A:a.A+x.c.A,S:a.S+x.c.S,B:a.B+x.c.B,E:a.E+x.c.E}),{P:0,L:0,A:0,S:0,B:0,E:0});
+ const checked=sum.P+sum.L+sum.A+LV(sum);
  /* นักเรียนเสี่ยง มส. ทุกห้องรวมกัน */
  const risk=allList().map(u=>{const a=attOf(u),ds=Object.keys(a);
    const ok=ds.filter(d=>a[d]==='P'||a[d]==='L').length;
@@ -70,7 +72,7 @@ const overView=()=>{
     <div style="--c:#16A34A"><b>${sum.P}</b><span>มา</span></div>
     <div style="--c:#D97706"><b>${sum.L}</b><span>สาย</span></div>
     <div style="--c:#DC2626"><b>${sum.A}</b><span>ขาด</span></div>
-    <div style="--c:#2563EB"><b>${sum.E}</b><span>ลา</span></div>
+    <div style="--c:#2563EB"><b>${LV(sum)}</b><span>ลา</span></div>
   </div>
 
   ${waitR.length?`<div class="announce"><i data-lucide="clock"></i><div><b>ยังไม่ได้เช็ค ${waitR.length} ห้อง</b>
@@ -85,7 +87,7 @@ const overView=()=>{
       ${pend?`<div class="ov-pend">ยังไม่เช็ค<span>แตะเพื่อเช็ค →</span></div>`
        :`<div class="ov-mini">
           <span style="--c:#16A34A">${x.c.P}</span><span style="--c:#D97706">${x.c.L}</span>
-          <span style="--c:#DC2626">${x.c.A}</span><span style="--c:#2563EB">${x.c.E}</span></div>
+          <span style="--c:#DC2626">${x.c.A}</span><span style="--c:#2563EB">${LV(x.c)}</span></div>
         <div class="ov-bar"><i style="width:${rate}%"></i></div>
         <div class="ov-rate">มาเรียน ${rate}%</div>`}
     </button>`;}).join('')}</div>
@@ -136,7 +138,7 @@ const bulkView=()=>{
    return `<div class="rw st-${v}">
      <span class="rw-no">${u._no<999?u._no:'–'}</span>
      <span class="rw-nm"><b>${E(u._nick||u.nick||'-')}</b><small>${E(u._name||'')}</small></span>
-     <span class="rw-bt">${['P','L','A','E'].map(k=>
+     <span class="rw-bt">${CYC.map(k=>
        `<button data-one="${u.id}" data-v="${k}" class="${v===k?'on':''}" style="--c:${ST[k][2]}"
          title="${ST[k][0]}">${ST[k][1]}<i>${ST[k][0]}</i></button>`).join('')}</span>
    </div>`;};
@@ -144,15 +146,15 @@ const bulkView=()=>{
    <label>วันที่ <input type="date" id="atDay" value="${day}" max="${today()}"></label>
    <button class="btn sm ghost" data-all="P">✅ ทุกคนมา</button>
    <span class="at-state ${dirty?'warn':'ok'}">${dirty?(saved?'● มีการแก้ไขที่ยังไม่บันทึก':'● ยังไม่ได้บันทึกวันนี้'):'✓ บันทึกแล้ว'}</span>
-   <span class="bulk-tot">${['P','L','A','E'].map(k=>`<i style="--c:${ST[k][2]}">${ST[k][1]} ${c[k]}</i>`).join('')}</span></div>
+   <span class="bulk-tot">${['P','L','A','S','B'].map(k=>`<i style="--c:${ST[k][2]}">${ST[k][1]} ${c[k]}</i>`).join('')}</span></div>
 
   <p class="muted bulk-hint">แตะสถานะในแถวของนักเรียนได้เลย · เรียงตามห้องและเลขที่เหมือนไฟล์รายชื่อ</p>
 
   <div class="bulk-wrap">${groups.map(g=>{
-    const gc={P:0,L:0,A:0,E:0};g.us.forEach(u=>gc[draft[u.id]]++);
+    const gc={P:0,L:0,A:0,S:0,B:0,E:0};g.us.forEach(u=>gc[draft[u.id]]++);
     return `<section class="bulk-room">
       <div class="bulk-h"><b>${g.r}</b><small>${g.us.length} คน</small>
-        <span class="bulk-mini">${['P','L','A','E'].map(k=>`<i style="--c:${ST[k][2]}">${ST[k][1]}${gc[k]}</i>`).join('')}</span>
+        <span class="bulk-mini">${['P','L','A','S','B'].map(k=>`<i style="--c:${ST[k][2]}">${ST[k][1]}${gc[k]}</i>`).join('')}</span>
         <button class="btn sm ghost" data-roomall="${g.r}">ทั้งห้องมา</button></div>
       <div class="rw-head"><span>เลขที่</span><span>ชื่อ</span><span>สถานะ</span></div>
       <div class="rw-list">${g.us.map(row).join('')}</div>
@@ -162,7 +164,7 @@ const bulkView=()=>{
 };
 
 /* ---------- ส่งผลเช็คชื่อไปลงชีทโดยตรง ---------- */
-const ST2TH={P:'มา',L:'สาย',A:'ขาด',E:'ลา'};
+const ST2TH={P:'มา',L:'สาย',A:'ขาด',S:'ลาป่วย',B:'ลากิจ',E:'ลา'};
 const sheetOn=()=>!!(window.SHEET_HOOK&&window.SHEET_TOKEN);
 const toSheet=async(users,getV)=>{
  if(!sheetOn())return null;
@@ -170,20 +172,28 @@ const toSheet=async(users,getV)=>{
    no:u._no<999?u._no:'', name:u._nick||u.nick||'', status:ST2TH[getV(u)]||''}))
    .filter(r=>r.no!==''&&r.status);
  if(!rows.length)return null;
+ const body=JSON.stringify({token:SHEET_TOKEN,date:day,rows:rows});
+ const head={'Content-Type':'text/plain;charset=utf-8'};
  try{
-   await fetch(SHEET_HOOK,{method:'POST',mode:'no-cors',
-     headers:{'Content-Type':'text/plain;charset=utf-8'},
-     body:JSON.stringify({token:SHEET_TOKEN,date:day,rows:rows})});
-   return rows.length;
- }catch(e){return -1;}
+   const r=await fetch(SHEET_HOOK,{method:'POST',headers:head,body:body,redirect:'follow'});
+   const j=await r.json();
+   if(j&&j.ok)return {wrote:j.wrote||0,missed:j.missed||[]};
+   return {err:(j&&j.error)||'ชีทปฏิเสธข้อมูล'};
+ }catch(e){
+   /* อ่านคำตอบข้ามโดเมนไม่ได้ จึงส่งซ้ำแบบไม่รอคำตอบ (ส่งซ้ำค่าเดิมไม่ทำให้ชีทเพี้ยน) */
+   try{
+     await fetch(SHEET_HOOK,{method:'POST',mode:'no-cors',headers:head,body:body});
+     return {wrote:rows.length,missed:[],blind:true};
+   }catch(e2){return {err:'ติดต่อชีทไม่ได้'};}
+ }
 };
 const reportView=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();
- const rows=L.map(u=>{const a=attOf(u),c={P:0,L:0,A:0,E:0};dates.forEach(d=>{if(a[d])c[a[d]]++;});const tot=dates.filter(d=>a[d]).length,pct=tot?Math.round((c.P+c.L)/tot*100):100;return {u,a,c,tot,pct};});
+ const rows=L.map(u=>{const a=attOf(u),c={P:0,L:0,A:0,S:0,B:0,E:0};dates.forEach(d=>{if(a[d])c[a[d]]++;});const tot=dates.filter(d=>a[d]).length,pct=tot?Math.round((c.P+c.L)/tot*100):100;return {u,a,c,tot,pct};});
  const risk=rows.filter(r=>r.tot&&r.pct<80);
  return `<div class="row at-bar"><span class="muted">เช็คชื่อแล้ว ${dates.length} ครั้ง</span><button class="btn sm ghost" id="atCsv" ${dates.length?'':'disabled'}>⬇ ดาวน์โหลด CSV</button></div>
  ${risk.length?`<div class="announce urgent"><i data-lucide="triangle-alert"></i><div><b>เวลาเรียนต่ำกว่า 80% (เสี่ยง มส.) ${risk.length} คน</b><p>${risk.map(r=>`${r.u._no<999?r.u._no+'. ':''}${E(r.u._nick||r.u.nick)} (${r.pct}%)`).join(' • ')}</p></div></div>`:''}
  ${dates.length?`<div class="card at-rep"><table class="board at-t"><tr><th>เลขที่</th><th>นักเรียน</th>${dates.slice(-14).map(d=>`<th class="d" title="${d}">${new Date(d+'T00:00:00').getDate()}/${new Date(d+'T00:00:00').getMonth()+1}</th>`).join('')}<th>มา</th><th>สาย</th><th>ขาด</th><th>ลา</th><th>%</th></tr>
- ${rows.map(r=>`<tr class="${r.tot&&r.pct<80?'risk':''}"><td>${r.u._no<999?r.u._no:'–'}</td><td><b>${E(r.u._nick||r.u.nick)}</b><br><small class="muted">${E(r.u._name)}</small></td>${dates.slice(-14).map(d=>`<td class="d">${r.a[d]?ST[r.a[d]][1]:'·'}</td>`).join('')}<td>${r.c.P}</td><td>${r.c.L}</td><td>${r.c.A}</td><td>${r.c.E}</td><td><b>${r.pct}%</b></td></tr>`).join('')}
+ ${rows.map(r=>`<tr class="${r.tot&&r.pct<80?'risk':''}"><td>${r.u._no<999?r.u._no:'–'}</td><td><b>${E(r.u._nick||r.u.nick)}</b><br><small class="muted">${E(r.u._name)}</small></td>${dates.slice(-14).map(d=>`<td class="d">${r.a[d]?ST[r.a[d]][1]:'·'}</td>`).join('')}<td>${r.c.P}</td><td>${r.c.L}</td><td>${r.c.A}</td><td>${LV(r.c)}</td><td><b>${r.pct}%</b></td></tr>`).join('')}
  <tr class="sum"><td></td><td><b>รวมรายวัน (มา)</b></td>${dates.slice(-14).map(d=>`<td class="d">${rows.filter(r=>r.a[d]==='P'||r.a[d]==='L').length}</td>`).join('')}<td colspan="5"></td></tr></table>${dates.length>14?`<p class="muted" style="margin:8px 0 0;font-size:13px">แสดง 14 ครั้งล่าสุด • ไฟล์ CSV มีครบทุกครั้ง</p>`:''}</div>`:'<p class="muted">ยังไม่มีข้อมูลการเช็คชื่อของห้องนี้</p>'}`;};
 const draw=()=>{if(!T2.ready)return;if(!T2.isTeacher()){box.innerHTML='<div class="pt-empty card"><div class="big-emoji">🔒</div><h2>สำหรับครูเท่านั้น</h2></div>';return;}
  if(!D){box.innerHTML='<p class="muted">กำลังโหลดรายชื่อ...</p>';if(!loading){loading=true;load().catch(e=>box.innerHTML='<p class="muted">โหลดไม่สำเร็จ '+E(e.code||'')+'</p>');}return;}
@@ -194,12 +204,13 @@ const draw=()=>{if(!T2.ready)return;if(!T2.isTeacher()){box.innerHTML='<div clas
 const save=async()=>{const {db,doc,setDoc}=T2.fb,b=document.getElementById('atSave');b.disabled=true;b.textContent='กำลังบันทึก...';
  try{await Promise.all(list().map(async u=>{const v=draft[u.id];await setDoc(doc(db,'bonus',u.id),{att:{[day]:v},email:u.email||''},{merge:true});D.bonus[u.id]=Object.assign({},D.bonus[u.id]||{});D.bonus[u.id].att=Object.assign({},D.bonus[u.id].att||{},{[day]:v});}));
   dirty=touched=false;const c=cnt();
-  const sent=await toSheet(list(),u=>draft[u.id]);
-  if(sent>0)T2.toast('📊 ส่งลงชีทแล้ว '+sent+' คน','ตรวจที่ชีทเช็คชื่อได้เลย');
-  else if(sent===-1)T2.toast('ส่งลงชีทไม่สำเร็จ','ข้อมูลยังอยู่ในระบบเว็บครบ','err');
-  T2.toast(tab==='bulk'?`บันทึกเช็คชื่อทุกห้องแล้ว (${list().length} คน)`:`บันทึกเช็คชื่อ ${room} แล้ว`,`มา ${c.P} • สาย ${c.L} • ขาด ${c.A} • ลา ${c.E}`);}catch(e){T2.toast('บันทึกไม่สำเร็จ',e.code||'','err');}draw();};
+  const s=await toSheet(list(),u=>draft[u.id]);
+  if(s&&s.err)T2.toast('ส่งลงชีทไม่สำเร็จ',s.err+' · ข้อมูลยังอยู่ในระบบเว็บครบ','err');
+  else if(s&&s.missed&&s.missed.length)T2.toast('📊 ลงชีทแล้ว '+s.wrote+' คน','ไม่พบในชีท '+s.missed.length+' คน: '+s.missed.slice(0,3).join(' · ')+(s.missed.length>3?' …':''),'err');
+  else if(s)T2.toast('📊 ลงชีทแล้ว '+s.wrote+' คน',s.blind?'เปิดชีทตรวจอีกครั้งเพื่อความแน่ใจ':'ตรวจที่ชีทเช็คชื่อได้เลย');
+  T2.toast(tab==='bulk'?`บันทึกเช็คชื่อทุกห้องแล้ว (${list().length} คน)`:`บันทึกเช็คชื่อ ${room} แล้ว`,`มา ${c.P} • สาย ${c.L} • ขาด ${c.A} • ลา ${LV(c)}`);}catch(e){T2.toast('บันทึกไม่สำเร็จ',e.code||'','err');}draw();};
 const csv=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();const rows=[['เลขที่','ชื่อเล่น','ชื่อ-สกุล',...dates,'มา','สาย','ขาด','ลา','ร้อยละ']];
- L.forEach(u=>{const a=attOf(u),c={P:0,L:0,A:0,E:0};dates.forEach(d=>a[d]&&c[a[d]]++);const tot=dates.filter(d=>a[d]).length;rows.push([u._no<999?u._no:'',u._nick||u.nick||'',u._name,...dates.map(d=>a[d]?ST[a[d]][0]:''),c.P,c.L,c.A,c.E,tot?Math.round((c.P+c.L)/tot*100):'']);});
+ L.forEach(u=>{const a=attOf(u),c={P:0,L:0,A:0,S:0,B:0,E:0};dates.forEach(d=>a[d]&&c[a[d]]++);const tot=dates.filter(d=>a[d]).length;rows.push([u._no<999?u._no:'',u._nick||u.nick||'',u._name,...dates.map(d=>a[d]?ST[a[d]][0]:''),c.P,c.L,c.A,LV(c),tot?Math.round((c.P+c.L)/tot*100):'']);});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download=`เช็คชื่อ-${room.replace('/','-')}.csv`;a.click();};
 document.addEventListener('click',e=>{if(!D)return;const t=e.target.closest('[data-one],#atAllP,#atAllForce,[data-roomall],[data-goroom],[data-tab],[data-room],[data-u],[data-all],[data-set],[data-selall],[data-selclr],#atSave,#atCsv');if(!t)return;
  if(t.dataset.goroom){room=t.dataset.goroom;tab='check';

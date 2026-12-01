@@ -18,5 +18,5 @@ window.DB_NS = '';
 /* ---- ส่งเช็คชื่อไปลงชีทโดยตรง ----
    ติดตั้งตามขั้นตอนในไฟล์ sheet-sync.gs แล้วนำค่าสองตัวนี้มาวาง
    เว้นว่างไว้ = ปิดการส่ง (เว็บยังเช็คชื่อและเก็บใน Firebase ตามปกติ) */
-window.SHEET_HOOK  = '';   // Web app URL ที่ได้จาก Apps Script
-window.SHEET_TOKEN = '';   // TOKEN ที่ตั้งไว้ในไฟล์ sheet-sync.gs
+window.SHEET_HOOK  = 'https://script.google.com/macros/s/AKfycbzoSKctXR3oK-gyTXHZfn99w4pPN_car-phqalsinyW0bT9jisbyKwmsBUic2fj2Tc/exec';
+window.SHEET_TOKEN = 'pythonia-1dc8cbb8b1830596f9da';

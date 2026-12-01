@@ -18,16 +18,19 @@
  * หมายเหตุ: ทุกครั้งที่แก้ไฟล์นี้ ต้อง Deploy ใหม่เป็น New version
  */
 
-const TOKEN = 'เปลี่ยนรหัสนี้เป็นของครูเอง';
+const TOKEN = 'pythonia-1dc8cbb8b1830596f9da';
 
 /* ---- ตำแหน่งในชีท ---- */
+/* แปลงเป็นรหัสย่อที่ชีทใช้: มา / ส / ข / ล  (ลาป่วยและลากิจลงเป็น ล เหมือนเดิม) */
+const SHORT = { 'มา': 'มา', 'สาย': 'ส', 'ขาด': 'ข', 'ลาป่วย': 'ล', 'ลากิจ': 'ล', 'ลา': 'ล' };
+
 const CFG = {
   sheetName: 'เพิ่มเติม ม4',
   dateRow: 5,      // แถวที่เก็บวันที่ของแต่ละคาบ
   firstCol: 5,     // คอลัมน์ E คือคาบแรก
   keyCol: 4,       // คอลัมน์ D คือ "4/1 เลขที่ 7"
   firstRow: 8,     // แถวแรกของรายชื่อนักเรียน
-  noteCol: 31      // คอลัมน์ AE สำหรับหมายเหตุ (ตั้ง 0 ถ้าไม่ต้องการ)
+  noteCol: 32      // คอลัมน์ AF สำหรับหมายเหตุ (ตั้ง 0 ถ้าไม่ต้องการ)
 };
 
 function doPost(e) {
@@ -57,8 +60,14 @@ function doPost(e) {
       const k = normKey(x.room + ' เลขที่ ' + x.no);
       const row = rowOf[k];
       if (!row) { missed.push(x.room + ' เลขที่ ' + x.no + ' (' + (x.name || '') + ')'); return; }
-      sh.getRange(row, col).setValue(x.status);
-      if (CFG.noteCol && x.note) sh.getRange(row, CFG.noteCol).setValue(x.note);
+      sh.getRange(row, col).setValue(SHORT[x.status] || x.status);
+      /* ลาป่วยกับลากิจ ลงรหัส ล เหมือนกัน จึงบันทึกชนิดการลาไว้ในหมายเหตุ */
+      if (CFG.noteCol && (x.status === 'ลาป่วย' || x.status === 'ลากิจ')) {
+        const cell = sh.getRange(row, CFG.noteCol);
+        const old = String(cell.getValue() || '');
+        const tag = fmtThai(body.date) + ' ' + x.status;
+        if (old.indexOf(tag) < 0) cell.setValue(old ? old + ' · ' + tag : tag);
+      }
       wrote++;
     });
 
@@ -118,6 +127,10 @@ function findDateCol(sh, iso) {
 }
 
 function pad(n) { return ('0' + n).slice(-2); }
+function fmtThai(iso) {
+  const p = String(iso).slice(0, 10).split('-');
+  return p.length === 3 ? (+p[2]) + '/' + (+p[1]) + '/' + (String(+p[0] + 543).slice(-2)) : iso;
+}
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
