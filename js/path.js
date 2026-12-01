@@ -59,6 +59,23 @@ window.go = go;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
+/* ---------- อธิบายเมนู: เก็บไว้หลังปุ่ม ไม่กินพื้นที่หน้าหลัก ---------- */
+function openWhat() {
+  modal('เมนูนี้คืออะไร', `
+    <p class="pw-lead"><b>สนามฝึกพื้นฐานไพทอนของคุณเอง</b>
+      ไล่จากคำสั่งแรกสุดไปจนถึงการวนซ้ำ ทีละขั้น ขั้นต่อไปเปิดเมื่อผ่านขั้นก่อนหน้า</p>
+    <div class="pw-g">
+      <div><span>⚡</span><b>ตอบแล้วรู้ผลทันที</b>ไม่ต้องรอโหลด</div>
+      <div><span>✍️</span><b>ไม่มีข้อให้กดผ่าน</b>ทุกข้อต้องตอบหรือเขียนเอง</div>
+      <div><span>🎖</span><b>ได้ XP และเหรียญตรา</b>เข้าโปรไฟล์เดียวกับภารกิจ</div>
+      <div><span>🔁</span><b>ผิดได้ไม่จำกัด</b>ไม่มีคะแนนเก็บ ไม่มีวันส่ง</div>
+      <div><span>💡</span><b>ติดแล้วมีทางออก</b>มีคำใบ้และปุ่มฉันยังไม่รู้</div>
+      <div><span>🧭</span><b>ต่อยอดเข้าคาบ</b>แต่ละขั้นบอกว่าใช้กับภารกิจไหน</div>
+    </div>
+    <p class="pwhat-n">ต่างจาก <b>ภารกิจในคาบ</b> ที่เป็นชิ้นงาน 90 นาทีบน Colab มีคะแนนและวันส่ง
+      (<a href="index.html#units">แผนที่เขตปฏิบัติการ</a>)</p>`);
+}
+
 /* ---------- ไอคอนพิกเซลประจำขั้น วาดด้วย SVG ในชุดสี Pythonia ---------- */
 const PX = (cells, bg) => {
   const C = { k:'#1A2430', g:'#F6C544', G:'#D9A017', b:'#4C8FD4', B:'#2F6AA8',
@@ -909,6 +926,7 @@ function drawHead() {
 function boot() {
   loadState(); LS(); touchDay();
   const bk = $('subBack'); if (bk) bk.onclick = () => go('path');
+  const pw = $('pwBtn'); if (pw) pw.onclick = openWhat;
   go('path');
   const rs = $('pReset');
   if (rs) rs.onclick = () => {

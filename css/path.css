@@ -545,3 +545,19 @@
   box-shadow:0 2px 7px rgba(26,36,48,.28),inset 0 0 0 1px rgba(246,197,68,.3)}
 .pyui .ucard.lock .pxico{filter:grayscale(.75);opacity:.6}
 @media(max-width:560px){.pxico{width:33px;height:33px}}
+
+/* --- ปุ่มอธิบายเมนูในแบนเนอร์ --- */
+.pb-what{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#DCE8F4;
+  border-radius:99px;padding:4px 13px;font:inherit;font-size:12.5px;cursor:pointer;transition:.13s}
+.pb-what::before{content:"ℹ️ "}
+.pb-what:hover{background:rgba(246,197,68,.16);border-color:rgba(246,197,68,.6);color:#F6C544}
+.pmod .pw-lead{margin:0 0 14px;font-size:15px;line-height:1.8;color:#44525F}
+.pmod .pw-lead b{color:#2F6AA8}
+.pmod .pw-g{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pmod .pw-g>div{background:#fff;border:1px solid #DCE7F2;border-radius:11px;padding:10px 13px;
+  font-size:12.5px;line-height:1.6;color:#5C6B78}
+.pmod .pw-g>div span{font-size:19px;display:block;margin-bottom:2px}
+.pmod .pw-g>div b{display:block;font-size:14px;color:#2B3A4A;margin-bottom:1px}
+.pmod .pwhat-n{margin:13px 0 0;background:#FFF8E6;border:1px solid #F0DFAE;border-radius:10px;
+  padding:10px 14px;font-size:13px;line-height:1.75;color:#7A5A12}
+@media(max-width:620px){.pmod .pw-g{grid-template-columns:1fr}}
