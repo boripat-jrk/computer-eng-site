@@ -141,16 +141,16 @@ window.DAILY = [
 
 /* 4 สาย (ใช้คีย์ตัวละครเดิมของระบบ) ↔ สมรรถนะสำคัญ */
 window.HERO_CLASSES = {
-  mage: { comp: 'SOL', comp2: 'COM', name: 'World Builder', th: 'ช่างสร้างโลกจำลอง', en: 'Game Maker', c1: '#22C55E', c2: '#14532D', outfit: '#15803D', trim: '#FDE047', units: [4, 5], item: 'staff',
+  mage: { comp: 'SOL', comp2: 'COM', name: 'World Builder', th: 'ช่างสร้างโลกจำลอง', en: 'World Builder', c1: '#22C55E', c2: '#14532D', outfit: '#15803D', trim: '#FDE047', units: [4, 5], item: 'staff',
     desc: 'ออกแบบกติกา เรื่องราว และสร้างโลกจำลองที่คนอยากเข้าไปลอง', stat: 'CRE',
     why: 'ฝึกแยกเกมออกเป็นเป้าหมาย กติกา และกลไก เขียนเอกสารออกแบบเกม และปรับสมดุลจากผลทดลองเล่น จึงเด่นด้านการแก้ปัญหา และเสริมการสื่อสาร' },
-  strategist: { comp: 'THK', comp2: 'SOL', name: 'Core Analyst', th: 'ผู้อ่านใจจักรกล', en: 'AI Builder', c1: '#A855F7', c2: '#581C87', outfit: '#7E22CE', trim: '#F0ABFC', units: [4, 5], item: 'orb',
+  strategist: { comp: 'THK', comp2: 'SOL', name: 'Core Analyst', th: 'ผู้อ่านใจจักรกล', en: 'Core Analyst', c1: '#A855F7', c2: '#581C87', outfit: '#7E22CE', trim: '#F0ABFC', units: [4, 5], item: 'orb',
     desc: 'สอนเครื่องให้ตัดสินใจ ค้นหาเส้นทาง และเรียนรู้จากข้อมูล สายเดียวที่เข้าใจวิธีคิดของ DAVINCI', stat: 'INT',
     why: 'ฝึกออกแบบกฎของเอเจนต์ ใช้อัลกอริทึมค้นหา และฝึกโมเดลจากข้อมูลพร้อมวัดความแม่นยำ จึงเด่นด้านการคิด และเสริมการแก้ปัญหา' },
-  engineer: { comp: 'TEC', comp2: 'SOL', name: 'Salvage Engineer', th: 'ช่างกู้ซาก', en: 'Mecha Smith', c1: '#F97316', c2: '#7C2D12', outfit: '#EA580C', trim: '#FEF08A', units: [4, 5], item: 'wrench',
+  engineer: { comp: 'TEC', comp2: 'SOL', name: 'Salvage Engineer', th: 'ช่างกู้ซาก', en: 'Salvage Engineer', c1: '#F97316', c2: '#7C2D12', outfit: '#EA580C', trim: '#FEF08A', units: [4, 5], item: 'wrench',
     desc: 'กู้วงจรจากซากเก่า ต่อ Arduino ให้ไฟ ปุ่ม และเซนเซอร์กลับมาทำงานตามโค้ด', stat: 'TEC',
     why: 'ฝึกต่อวงจรและเขียนโค้ดควบคุมอุปกรณ์จริง ตั้งแต่ไฟดวงแรกจนถึงเกมวัดความไว จึงเด่นด้านการใช้เทคโนโลยี และเสริมการแก้ปัญหา' },
-  guardian: { comp: 'LIF', comp2: 'THK', name: 'Signal Ranger', th: 'หน่วยไขสัญญาณ', en: 'Cipher Ranger', c1: '#3B82F6', c2: '#1E3A8A', outfit: '#2563EB', trim: '#FACC15', units: [4, 5], item: 'shield',
+  guardian: { comp: 'LIF', comp2: 'THK', name: 'Signal Ranger', th: 'หน่วยไขสัญญาณ', en: 'Signal Ranger', c1: '#3B82F6', c2: '#1E3A8A', outfit: '#2563EB', trim: '#FACC15', units: [4, 5], item: 'shield',
     desc: 'ไขรหัสที่ DAVINCI ทิ้งไว้ ตรวจความแข็งแรงของรหัสผ่าน และจับกลลวงในเครือข่าย', stat: 'DEF',
     why: 'ฝึกเข้ารหัสและถอดรหัส ตรวจความแข็งแรงของรหัสผ่าน และแยกแยะข้อความหลอกลวง จึงเด่นด้านการใช้ทักษะชีวิต และเสริมการคิด' }
 };

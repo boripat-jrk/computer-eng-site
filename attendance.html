@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201pye">
-<script src="js/icons.js?v=20261201pye"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201pye">
+<link rel="stylesheet" href="css/style.css?v=20261201pyf">
+<script src="js/icons.js?v=20261201pyf"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201pyf">
 </head>
 <body class="cq">
 <main class="wrap pt-wrap" id="at"><p class="muted">กำลังโหลด...</p></main>
-<script src="js/config.js?v=20261201pye"></script><script src="js/data.js?v=20261201pye"></script><script src="js/hero.js?v=20261201pye"></script><script src="js/core.js?v=20261201pye"></script><script src="js/addons.js?v=20261201pye"></script><script src="js/live.js?v=20261201pye"></script><script src="js/v3.js?v=20261201pye"></script><script src="js/v4.js?v=20261201pye"></script><script src="js/v5.js?v=20261201pye"></script><script src="js/pets.js?v=20261201pye"></script>
+<script src="js/config.js?v=20261201pyf"></script><script src="js/data.js?v=20261201pyf"></script><script src="js/hero.js?v=20261201pyf"></script><script src="js/core.js?v=20261201pyf"></script><script src="js/addons.js?v=20261201pyf"></script><script src="js/live.js?v=20261201pyf"></script><script src="js/v3.js?v=20261201pyf"></script><script src="js/v4.js?v=20261201pyf"></script><script src="js/v5.js?v=20261201pyf"></script><script src="js/pets.js?v=20261201pyf"></script>
 <script>
 addEventListener('DOMContentLoaded',()=>{T2.boot('att');
 const E=s=>T2.esc(s==null?'':String(s)),box=document.getElementById('at');
@@ -125,30 +125,35 @@ const saveAll=async(onlyEmpty)=>{
    'เข้าไปแก้เฉพาะคนที่ขาดหรือสายได้เลย');
 };
 
-/* ---------- เช็คชื่อรวมทุกห้องในหน้าเดียว เรียงตามแบบฟอร์มเช็คชื่อ ---------- */
+/* ---------- เช็คชื่อรวมทุกห้อง: แถวรายการเหมือนไฟล์รายชื่อ ---------- */
 const bulkView=()=>{
- const L=list(),c=cnt(),n=asel.size;
+ const L=list(),c=cnt();
  const saved=L.some(u=>attOf(u)[day]);
  const groups=ROOMS.map(r=>({r,us:L.filter(u=>u._room===r)})).filter(g=>g.us.length);
+ const row=u=>{const v=draft[u.id];
+   return `<div class="rw st-${v}">
+     <span class="rw-no">${u._no<999?u._no:'–'}</span>
+     <span class="rw-nm"><b>${E(u._nick||u.nick||'-')}</b><small>${E(u._name||'')}</small></span>
+     <span class="rw-bt">${['P','L','A','E'].map(k=>
+       `<button data-one="${u.id}" data-v="${k}" class="${v===k?'on':''}" style="--c:${ST[k][2]}"
+         title="${ST[k][0]}">${ST[k][1]}<i>${ST[k][0]}</i></button>`).join('')}</span>
+   </div>`;};
  return `<div class="row at-bar">
    <label>วันที่ <input type="date" id="atDay" value="${day}" max="${today()}"></label>
-   <button class="btn sm ghost" data-selall>☑️ เลือกทุกคน</button>
-   <button class="btn sm ghost" data-selclr ${n?'':'disabled'}>ล้างที่เลือก</button>
    <button class="btn sm ghost" data-all="P">✅ ทุกคนมา</button>
-   <span class="at-state ${dirty?'warn':'ok'}">${dirty?(saved?'● มีการแก้ไขที่ยังไม่บันทึก':'● ยังไม่ได้บันทึกวันนี้'):'✓ บันทึกแล้ว'}</span></div>
+   <span class="at-state ${dirty?'warn':'ok'}">${dirty?(saved?'● มีการแก้ไขที่ยังไม่บันทึก':'● ยังไม่ได้บันทึกวันนี้'):'✓ บันทึกแล้ว'}</span>
+   <span class="bulk-tot">${['P','L','A','E'].map(k=>`<i style="--c:${ST[k][2]}">${ST[k][1]} ${c[k]}</i>`).join('')}</span></div>
 
-  <div class="at-pick ${n?'armed':''}">
-   <div class="at-pick-h">${n?`ตั้งสถานะให้ <b>${n} คน</b> ที่เลือก`:'① แตะเลือกนักเรียน (เลือกข้ามห้องได้) ② กดสถานะที่นี่'}</div>
-   <div class="at-sum">${CYC.concat(['E']).map(k=>`<button data-set="${k}" style="--c:${ST[k][2]}" ${n?'':'disabled'}><b>${c[k]}</b><span>${ST[k][1]} ${ST[k][0]}</span></button>`).join('')}</div></div>
+  <p class="muted bulk-hint">แตะสถานะในแถวของนักเรียนได้เลย · เรียงตามห้องและเลขที่เหมือนไฟล์รายชื่อ</p>
 
   <div class="bulk-wrap">${groups.map(g=>{
     const gc={P:0,L:0,A:0,E:0};g.us.forEach(u=>gc[draft[u.id]]++);
     return `<section class="bulk-room">
       <div class="bulk-h"><b>${g.r}</b><small>${g.us.length} คน</small>
-        <span class="bulk-mini">${CYC.concat(['E']).map(k=>`<i style="--c:${ST[k][2]}">${ST[k][1]}${gc[k]}</i>`).join('')}</span>
+        <span class="bulk-mini">${['P','L','A','E'].map(k=>`<i style="--c:${ST[k][2]}">${ST[k][1]}${gc[k]}</i>`).join('')}</span>
         <button class="btn sm ghost" data-roomall="${g.r}">ทั้งห้องมา</button></div>
-      <div class="at-grid">${g.us.map(u=>{const v=draft[u.id],on=asel.has(u.id);
-        return `<button class="at-c st-${v} ${on?'sel':''}" data-u="${u.id}" style="--c:${ST[v][2]}"><span class="at-ck">${on?'✓':''}</span><span class="at-no">${u._no<999?u._no:'–'}</span><span class="at-n"><b>${E(u._nick||u.nick||'-')}</b><small>${E(u._name)}</small></span><span class="at-s">${ST[v][1]}<small>${ST[v][0]}</small></span></button>`;}).join('')}</div>
+      <div class="rw-head"><span>เลขที่</span><span>ชื่อ</span><span>สถานะ</span></div>
+      <div class="rw-list">${g.us.map(row).join('')}</div>
     </section>`;}).join('')}</div>
 
   <div class="at-save"><button class="btn gold lg" id="atSave" ${L.length?'':'disabled'}>💾 บันทึกทั้งหมด ${L.length} คน ${groups.length} ห้อง</button></div>`;
@@ -173,9 +178,10 @@ const save=async()=>{const {db,doc,setDoc}=T2.fb,b=document.getElementById('atSa
 const csv=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();const rows=[['เลขที่','ชื่อเล่น','ชื่อ-สกุล',...dates,'มา','สาย','ขาด','ลา','ร้อยละ']];
  L.forEach(u=>{const a=attOf(u),c={P:0,L:0,A:0,E:0};dates.forEach(d=>a[d]&&c[a[d]]++);const tot=dates.filter(d=>a[d]).length;rows.push([u._no<999?u._no:'',u._nick||u.nick||'',u._name,...dates.map(d=>a[d]?ST[a[d]][0]:''),c.P,c.L,c.A,c.E,tot?Math.round((c.P+c.L)/tot*100):'']);});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download=`เช็คชื่อ-${room.replace('/','-')}.csv`;a.click();};
-document.addEventListener('click',e=>{if(!D)return;const t=e.target.closest('#atAllP,#atAllForce,[data-roomall],[data-goroom],[data-tab],[data-room],[data-u],[data-all],[data-set],[data-selall],[data-selclr],#atSave,#atCsv');if(!t)return;
+document.addEventListener('click',e=>{if(!D)return;const t=e.target.closest('[data-one],#atAllP,#atAllForce,[data-roomall],[data-goroom],[data-tab],[data-room],[data-u],[data-all],[data-set],[data-selall],[data-selclr],#atSave,#atCsv');if(!t)return;
  if(t.dataset.goroom){room=t.dataset.goroom;tab='check';
    sessionStorage.setItem('at-room',room);sessionStorage.setItem('at-tab',tab);initDraft();}
+ else if(t.dataset.one){draft[t.dataset.one]=t.dataset.v;dirty=touched=true;}
  else if(t.dataset.roomall){roomList(t.dataset.roomall).forEach(u=>draft[u.id]='P');asel.clear();dirty=touched=true;}
  else if(t.dataset.tab){tab=t.dataset.tab;sessionStorage.setItem('at-tab',tab);initDraft();}
  else if(t.dataset.room){room=t.dataset.room;sessionStorage.setItem('at-room',room);initDraft();}

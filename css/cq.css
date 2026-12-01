@@ -312,16 +312,42 @@ details.xtra>summary span{display:block;font:400 12.5px var(--b);color:var(--mut
 details.xtra[open]{padding-bottom:12px;background:#fff}
 details.xtra>*:not(summary){margin-top:12px}
 
-/* --- เช็คชื่อรวมทุกห้อง: หัวห้องเหนียวติดขอบบน --- */
-.bulk-wrap{margin-top:14px}
-.bulk-room{margin-bottom:22px}
-.bulk-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:11px;flex-wrap:wrap;
-  background:linear-gradient(180deg,#fff 70%,rgba(255,255,255,.92));
-  border-bottom:2px solid var(--line);padding:9px 2px;margin-bottom:9px}
+/* --- เช็คชื่อรวมทุกห้อง: แถวรายการเหมือนไฟล์รายชื่อ --- */
+.bulk-hint{margin:10px 0 4px;font-size:13px}
+.bulk-tot{display:flex;gap:8px;margin-left:auto}
+.bulk-tot i{font-style:normal;font-size:13px;font-weight:600;color:var(--c);
+  background:color-mix(in srgb,var(--c) 11%,#fff);border:1px solid color-mix(in srgb,var(--c) 30%,#fff);
+  border-radius:8px;padding:3px 10px}
+.bulk-wrap{margin-top:8px}
+.bulk-room{margin-bottom:26px}
+.bulk-h{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:11px;flex-wrap:wrap;
+  background:#fff;border-bottom:2px solid var(--navy);padding:10px 4px;margin-bottom:0}
 .bulk-h b{font:700 18px var(--h);color:var(--ink)}
 .bulk-h small{font-size:12.5px;color:var(--muted)}
-.bulk-h .bulk-mini{display:flex;gap:7px;margin-left:auto}
+.bulk-h .bulk-mini{display:flex;gap:6px;margin-left:auto}
 .bulk-h .bulk-mini i{font-style:normal;font-size:12.5px;color:var(--c);font-weight:600;
   background:color-mix(in srgb,var(--c) 11%,#fff);border-radius:7px;padding:2px 8px}
-.bulk-h .btn{margin-left:4px}
-@media(max-width:620px){.bulk-h .bulk-mini{margin-left:0;width:100%}}
+.rw-head,.rw{display:grid;grid-template-columns:54px 1fr 232px;align-items:center;gap:10px}
+.rw-head{padding:7px 12px;font:600 12px var(--h);color:var(--muted);
+  background:#F5F7FB;border-bottom:1px solid var(--line);letter-spacing:.3px}
+.rw-head span:last-child{text-align:center}
+.rw-list{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
+.rw{padding:7px 12px;border-top:1px solid #EEF1F7;background:#fff}
+.rw:nth-child(even){background:#FBFCFE}
+.rw-no{font:600 14px var(--h);color:var(--muted);text-align:center}
+.rw-nm b{display:block;font:600 15px var(--h);color:var(--ink);line-height:1.3}
+.rw-nm small{font-size:12px;color:var(--muted)}
+.rw-bt{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.rw-bt button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:5px 2px;
+  cursor:pointer;font:inherit;font-size:14px;line-height:1.15;color:#64748B;transition:.1s}
+.rw-bt button i{display:block;font-style:normal;font-size:10.5px;margin-top:1px}
+.rw-bt button:hover{border-color:var(--c);color:var(--c)}
+.rw-bt button.on{background:color-mix(in srgb,var(--c) 13%,#fff);border-color:var(--c);
+  color:var(--c);font-weight:700;box-shadow:inset 0 0 0 1px var(--c)}
+.rw.st-A{background:#FEF5F5}.rw.st-L{background:#FFFBF0}.rw.st-E{background:#F3F7FE}
+@media(max-width:680px){
+  .rw-head{display:none}
+  .rw{grid-template-columns:40px 1fr;row-gap:6px;padding:9px 11px}
+  .rw-bt{grid-column:1/-1}
+  .bulk-h .bulk-mini{margin-left:0;width:100%}
+}
