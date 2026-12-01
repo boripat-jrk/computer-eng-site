@@ -6,19 +6,19 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201py5">
-<script src="js/icons.js?v=20261201py5"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201py5">
+<link rel="stylesheet" href="css/style.css?v=20261201py6">
+<script src="js/icons.js?v=20261201py6"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201py6">
 </head>
 <body class="cq">
 <main class="wrap pt-wrap" id="at"><p class="muted">กำลังโหลด...</p></main>
-<script src="js/config.js?v=20261201py5"></script><script src="js/data.js?v=20261201py5"></script><script src="js/hero.js?v=20261201py5"></script><script src="js/core.js?v=20261201py5"></script><script src="js/addons.js?v=20261201py5"></script><script src="js/live.js?v=20261201py5"></script><script src="js/v3.js?v=20261201py5"></script><script src="js/v4.js?v=20261201py5"></script><script src="js/v5.js?v=20261201py5"></script><script src="js/pets.js?v=20261201py5"></script>
+<script src="js/config.js?v=20261201py6"></script><script src="js/data.js?v=20261201py6"></script><script src="js/hero.js?v=20261201py6"></script><script src="js/core.js?v=20261201py6"></script><script src="js/addons.js?v=20261201py6"></script><script src="js/live.js?v=20261201py6"></script><script src="js/v3.js?v=20261201py6"></script><script src="js/v4.js?v=20261201py6"></script><script src="js/v5.js?v=20261201py6"></script><script src="js/pets.js?v=20261201py6"></script>
 <script>
 addEventListener('DOMContentLoaded',()=>{T2.boot('att');
 const E=s=>T2.esc(s==null?'':String(s)),box=document.getElementById('at');
 const ST={P:['มา','✅','#16A34A'],L:['สาย','⏰','#D97706'],A:['ขาด','❌','#DC2626'],E:['ลา','📝','#2563EB']},CYC=['P','L','A','E'];
 const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
-let tab=sessionStorage.getItem('at-tab')||'check',room=sessionStorage.getItem('at-room')||ROOMS[0],day=today(),D=null,loading=false,draft={},dirty=false,touched=false,asel=new Set();
+let tab=sessionStorage.getItem('at-tab')||'all',room=sessionStorage.getItem('at-room')||ROOMS[0],day=today(),D=null,loading=false,draft={},dirty=false,touched=false,asel=new Set();
 const thd=d=>new Date(d+'T00:00:00').toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'});
 const load=async()=>{const {db,collection,getDocs}=T2.fb;const g=async c=>(await getDocs(collection(db,c))).docs;const [u,b,r]=await Promise.all([g('users'),g('bonus'),g('roster')]);
  const bonus={};b.forEach(d=>bonus[d.id]=d.data());const ro={};r.forEach(d=>ro[d.id]=d.data());
@@ -34,6 +34,63 @@ const checkView=()=>{const L=list(),c=cnt(),saved=L.some(u=>attOf(u)[day]),n=ase
   <div class="at-sum">${CYC.map(k=>`<button data-set="${k}" style="--c:${ST[k][2]}" ${n?'':'disabled'}><b>${c[k]}</b><span>${ST[k][1]} ${ST[k][0]}</span></button>`).join('')}<div class="at-pct"><b>${L.length?Math.round((c.P+c.L)/L.length*100):0}%</b><span>มาเรียน</span></div></div></div>
  ${L.length?`<div class="at-grid">${L.map(u=>{const v=draft[u.id],on=asel.has(u.id);return `<button class="at-c st-${v} ${on?'sel':''}" data-u="${u.id}" style="--c:${ST[v][2]}"><span class="at-ck">${on?'✓':''}</span><span class="at-no">${u._no<999?u._no:'–'}</span><span class="at-n"><b>${E(u._nick||u.nick||'-')}</b><small>${E(u._name)}</small></span><span class="at-s">${ST[v][1]}<small>${ST[v][0]}</small></span></button>`}).join('')}</div>`:'<p class="muted">ยังไม่มีนักเรียนห้องนี้เข้าใช้งาน</p>'}
  <div class="at-save"><button class="btn gold lg" id="atSave" ${L.length?'':'disabled'}>💾 บันทึกการเช็คชื่อ ${E(room)} • ${thd(day)}</button></div>`;};
+
+const allList=()=>D.users.slice().sort((a,b)=>String(a._room).localeCompare(String(b._room),'th')||a._no-b._no);
+const roomStat=(r,d)=>{const L=D.users.filter(u=>u._room===r);
+ const c={P:0,L:0,A:0,E:0};let got=0;
+ L.forEach(u=>{const v=attOf(u)[d];if(v){got++;c[v]++}});
+ return {r,n:L.length,got,c};};
+const overView=()=>{
+ const stats=ROOMS.map(r=>roomStat(r,day));
+ const have=stats.filter(x=>x.n>0);
+ const doneR=have.filter(x=>x.got>0), waitR=have.filter(x=>x.got===0);
+ const tot=have.reduce((a,x)=>a+x.n,0);
+ const sum=have.reduce((a,x)=>({P:a.P+x.c.P,L:a.L+x.c.L,A:a.A+x.c.A,E:a.E+x.c.E}),{P:0,L:0,A:0,E:0});
+ const checked=sum.P+sum.L+sum.A+sum.E;
+ /* นักเรียนเสี่ยง มส. ทุกห้องรวมกัน */
+ const risk=allList().map(u=>{const a=attOf(u),ds=Object.keys(a);
+   const ok=ds.filter(d=>a[d]==='P'||a[d]==='L').length;
+   return {u,tot:ds.length,pct:ds.length?Math.round(ok/ds.length*100):null};})
+  .filter(x=>x.tot>=2&&x.pct<80).sort((a,b)=>a.pct-b.pct);
+ return `<div class="row at-bar">
+   <label>วันที่ <input type="date" id="atDay" value="${day}" max="${today()}"></label>
+   <span class="muted">ภาพรวมทุกห้องของวันที่เลือก</span></div>
+
+  <div class="ov-kpi">
+    <div><b>${doneR.length}/${have.length}</b><span>ห้องที่เช็คแล้ว</span></div>
+    <div><b>${checked}/${tot}</b><span>คนที่เช็คแล้ว</span></div>
+    <div style="--c:#16A34A"><b>${sum.P}</b><span>มา</span></div>
+    <div style="--c:#D97706"><b>${sum.L}</b><span>สาย</span></div>
+    <div style="--c:#DC2626"><b>${sum.A}</b><span>ขาด</span></div>
+    <div style="--c:#2563EB"><b>${sum.E}</b><span>ลา</span></div>
+  </div>
+
+  ${waitR.length?`<div class="announce"><i data-lucide="clock"></i><div><b>ยังไม่ได้เช็ค ${waitR.length} ห้อง</b>
+    <p>${waitR.map(x=>x.r).join(' · ')}</p></div></div>`:
+    (have.length?`<div class="announce ok-note"><i data-lucide="circle-check"></i><div><b>เช็คครบทุกห้องแล้วสำหรับ ${thd(day)}</b></div></div>`:'')}
+
+  <h3 class="ov-h">รายห้อง · ${thd(day)}</h3>
+  <div class="ov-grid">${have.map(x=>{
+    const pend=x.got===0, rate=x.n?Math.round((x.c.P+x.c.L)/x.n*100):0;
+    return `<button class="ov-card ${pend?'pend':'done'}" data-goroom="${x.r}">
+      <div class="ov-r">${x.r}<small>${x.n} คน</small></div>
+      ${pend?`<div class="ov-pend">ยังไม่เช็ค<span>แตะเพื่อเช็ค →</span></div>`
+       :`<div class="ov-mini">
+          <span style="--c:#16A34A">${x.c.P}</span><span style="--c:#D97706">${x.c.L}</span>
+          <span style="--c:#DC2626">${x.c.A}</span><span style="--c:#2563EB">${x.c.E}</span></div>
+        <div class="ov-bar"><i style="width:${rate}%"></i></div>
+        <div class="ov-rate">มาเรียน ${rate}%</div>`}
+    </button>`;}).join('')}</div>
+
+  ${risk.length?`<h3 class="ov-h">เวลาเรียนต่ำกว่า 80% ทุกห้องรวมกัน · ${risk.length} คน</h3>
+   <div class="card at-rep"><table class="board at-t">
+     <tr><th>ห้อง</th><th>เลขที่</th><th>นักเรียน</th><th>มา+สาย</th><th>เช็คแล้ว</th><th>ร้อยละ</th></tr>
+     ${risk.map(x=>`<tr class="risk"><td>${E(x.u._room)}</td><td>${x.u._no<999?x.u._no:'–'}</td>
+       <td><b>${E(x.u._nick||x.u.nick)}</b><br><small class="muted">${E(x.u._name||'')}</small></td>
+       <td>${Math.round(x.pct*x.tot/100)}</td><td>${x.tot}</td>
+       <td><b style="color:#DC2626">${x.pct}%</b></td></tr>`).join('')}
+   </table></div>`:''}`;
+};
 const reportView=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();
  const rows=L.map(u=>{const a=attOf(u),c={P:0,L:0,A:0,E:0};dates.forEach(d=>{if(a[d])c[a[d]]++;});const tot=dates.filter(d=>a[d]).length,pct=tot?Math.round((c.P+c.L)/tot*100):100;return {u,a,c,tot,pct};});
  const risk=rows.filter(r=>r.tot&&r.pct<80);
@@ -45,17 +102,19 @@ const reportView=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(
 const draw=()=>{if(!T2.ready)return;if(!T2.isTeacher()){box.innerHTML='<div class="pt-empty card"><div class="big-emoji">🔒</div><h2>สำหรับครูเท่านั้น</h2></div>';return;}
  if(!D){box.innerHTML='<p class="muted">กำลังโหลดรายชื่อ...</p>';if(!loading){loading=true;load().catch(e=>box.innerHTML='<p class="muted">โหลดไม่สำเร็จ '+E(e.code||'')+'</p>');}return;}
  box.innerHTML=`<div class="pt-head"><div><small class="kick">ATTENDANCE • ครู</small><h1>เช็คชื่อ</h1><p class="muted">เก็บในระบบของรายวิชา • ดูรายงานรายห้องและสรุปเวลาเรียนได้ทันที</p></div>
- <div class="pt-tabs">${[['check','✅ เช็คชื่อ'],['report','📊 รายงาน']].map(([k,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div></div>
- <div class="tabs pt-rooms">${ROOMS.map(r=>`<button data-room="${r}" class="${r===room?'on':''}">${r} <small>${D.users.filter(u=>u._room===r).length}</small></button>`).join('')}</div>
- ${tab==='check'?checkView():reportView()}`;T2.icons();};
+ <div class="pt-tabs">${[['all','🗂 ภาพรวมทุกห้อง'],['check','✅ เช็คชื่อรายห้อง'],['report','📊 รายงาน']].map(([k,t])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t}</button>`).join('')}</div></div>
+ ${tab==='all'?'':`<div class="tabs pt-rooms">${ROOMS.map(r=>`<button data-room="${r}" class="${r===room?'on':''}">${r} <small>${D.users.filter(u=>u._room===r).length}</small></button>`).join('')}</div>`}
+ ${tab==='all'?overView():tab==='check'?checkView():reportView()}`;T2.icons();};
 const save=async()=>{const {db,doc,setDoc}=T2.fb,b=document.getElementById('atSave');b.disabled=true;b.textContent='กำลังบันทึก...';
  try{await Promise.all(list().map(async u=>{const v=draft[u.id];await setDoc(doc(db,'bonus',u.id),{att:{[day]:v},email:u.email||''},{merge:true});D.bonus[u.id]=Object.assign({},D.bonus[u.id]||{});D.bonus[u.id].att=Object.assign({},D.bonus[u.id].att||{},{[day]:v});}));
   dirty=touched=false;const c=cnt();T2.toast(`บันทึกเช็คชื่อ ${room} แล้ว`,`มา ${c.P} • สาย ${c.L} • ขาด ${c.A} • ลา ${c.E}`);}catch(e){T2.toast('บันทึกไม่สำเร็จ',e.code||'','err');}draw();};
 const csv=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();const rows=[['เลขที่','ชื่อเล่น','ชื่อ-สกุล',...dates,'มา','สาย','ขาด','ลา','ร้อยละ']];
  L.forEach(u=>{const a=attOf(u),c={P:0,L:0,A:0,E:0};dates.forEach(d=>a[d]&&c[a[d]]++);const tot=dates.filter(d=>a[d]).length;rows.push([u._no<999?u._no:'',u._nick||u.nick||'',u._name,...dates.map(d=>a[d]?ST[a[d]][0]:''),c.P,c.L,c.A,c.E,tot?Math.round((c.P+c.L)/tot*100):'']);});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download=`เช็คชื่อ-${room.replace('/','-')}.csv`;a.click();};
-document.addEventListener('click',e=>{if(!D)return;const t=e.target.closest('[data-tab],[data-room],[data-u],[data-all],[data-set],[data-selall],[data-selclr],#atSave,#atCsv');if(!t)return;
- if(t.dataset.tab){tab=t.dataset.tab;sessionStorage.setItem('at-tab',tab);}
+document.addEventListener('click',e=>{if(!D)return;const t=e.target.closest('[data-goroom],[data-tab],[data-room],[data-u],[data-all],[data-set],[data-selall],[data-selclr],#atSave,#atCsv');if(!t)return;
+ if(t.dataset.goroom){room=t.dataset.goroom;tab='check';
+   sessionStorage.setItem('at-room',room);sessionStorage.setItem('at-tab',tab);initDraft();}
+ else if(t.dataset.tab){tab=t.dataset.tab;sessionStorage.setItem('at-tab',tab);}
  else if(t.dataset.room){room=t.dataset.room;sessionStorage.setItem('at-room',room);initDraft();}
  else if(t.dataset.u){asel.has(t.dataset.u)?asel.delete(t.dataset.u):asel.add(t.dataset.u);}
  else if(t.dataset.set){asel.forEach(id=>draft[id]=t.dataset.set);const n=asel.size;asel.clear();dirty=touched=true;T2.toast(`${ST[t.dataset.set][1]} ${ST[t.dataset.set][0]} • ${n} คน`,'อย่าลืมกดบันทึก');}

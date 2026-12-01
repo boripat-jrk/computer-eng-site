@@ -277,3 +277,27 @@
 .askbox li{font-size:14.5px;line-height:1.95;color:#3C4C5C}
 pre.codeblk{background:#0F1640;color:#E6EBFF;border-radius:12px;padding:14px 18px;
   font:14.5px/1.8 var(--mono);overflow:auto;margin:12px 0}
+
+/* --- หน้ารวมเช็คชื่อทุกห้อง --- */
+.ov-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin:14px 0 16px}
+.ov-kpi>div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+.ov-kpi b{display:block;font:700 24px var(--h);color:var(--c,#2F6AA8);line-height:1.15}
+.ov-kpi span{font-size:12px;color:var(--muted)}
+.ov-h{margin:22px 0 10px;font-size:18px;color:var(--ink)}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:11px}
+.ov-card{text-align:left;border:2px solid var(--line);border-radius:14px;background:#fff;padding:13px 15px;
+  cursor:pointer;font:inherit;transition:transform .13s,box-shadow .13s,border-color .13s}
+.ov-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(17,26,94,.1);border-color:#8FC1F0}
+.ov-card.pend{border-style:dashed;border-color:#E3B341;background:#FFFBF0}
+.ov-card .ov-r{font:700 17px var(--h);color:var(--ink);display:flex;align-items:baseline;gap:8px}
+.ov-card .ov-r small{font:400 12px var(--b);color:var(--muted)}
+.ov-pend{margin-top:7px;font-size:13.5px;color:#B07A12;font-weight:600}
+.ov-pend span{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.ov-mini{display:flex;gap:6px;margin:8px 0 7px}
+.ov-mini span{flex:1;text-align:center;font:700 15px var(--h);color:var(--c);
+  background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:8px;padding:3px 0}
+.ov-bar{height:6px;background:#EAEFF7;border-radius:4px;overflow:hidden}
+.ov-bar i{display:block;height:100%;background:linear-gradient(90deg,#4ADE80,#16A34A)}
+.ov-rate{font-size:12px;color:var(--muted);margin-top:4px}
+.announce.ok-note{background:#F1FAF4;border-color:#BFE5CD}
+@media(max-width:560px){.ov-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}

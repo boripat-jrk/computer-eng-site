@@ -444,3 +444,11 @@
 .pyui .askb{display:flex;gap:8px;margin-top:14px}
 .pyui .askb .f{flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px}
 .pyui .aifoot{font-size:12.5px;color:var(--mut);margin-top:7px}
+
+/* --- จัดเนื้อหาเส้นทางให้อยู่กึ่งกลางหน้า --- */
+.pyui{max-width:860px;margin-left:auto;margin-right:auto}
+.pyui #v-path,.pyui #v-sub,.pyui .phead,.pyui .note{max-width:860px;margin-left:auto;margin-right:auto}
+.pyui #path{max-width:860px;margin:0 auto}
+.pyui .learnsum,.pyui .s{text-align:center}
+.pyui .unitrow{max-width:860px;margin-left:auto;margin-right:auto}
+@media(min-width:900px){.pyui .ucard{margin-right:0}}
