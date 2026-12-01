@@ -538,3 +538,10 @@
   .ph-go{flex-wrap:wrap}.ph-go .btn{margin-left:0;width:100%}
   .pwhat{padding:17px 18px}
 }
+
+/* --- ไอคอนพิกเซลประจำขั้น --- */
+.pyui .ucard h4{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.pxico{width:40px;height:40px;flex:none;border-radius:9px;image-rendering:pixelated;
+  box-shadow:0 2px 7px rgba(26,36,48,.28),inset 0 0 0 1px rgba(246,197,68,.3)}
+.pyui .ucard.lock .pxico{filter:grayscale(.75);opacity:.6}
+@media(max-width:560px){.pxico{width:33px;height:33px}}
