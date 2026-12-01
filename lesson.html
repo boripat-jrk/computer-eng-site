@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201py9">
-<script src="js/icons.js?v=20261201py9"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201py9">
+<link rel="stylesheet" href="css/style.css?v=20261201pya">
+<script src="js/icons.js?v=20261201pya"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201pya">
 </head>
 <body class="cq">
 <div id="lessonRoot"></div>
-<script src="js/config.js?v=20261201py9"></script><script src="js/data.js?v=20261201py9"></script><script src="js/hero.js?v=20261201py9"></script><script src="js/core.js?v=20261201py9"></script><script src="js/widgets.js?v=20261201py9"></script><script src="js/w2.js?v=20261201py9"></script><script src="js/addons.js?v=20261201py9"></script><script src="js/live.js?v=20261201py9"></script><script src="js/v3.js?v=20261201py9"></script><script src="js/v4.js?v=20261201py9"></script><script src="js/v5.js?v=20261201py9"></script><script src="js/pets.js?v=20261201py9"></script><script src="js/ico.js?v=20261201py9"></script><script src="js/rpg.js?v=20261201py9"></script><script src="js/rpg_l3.js?v=20261201py9"></script><script src="js/rpg_l4.js?v=20261201py9"></script><script src="js/photos.js?v=20261201py9"></script><script src="js/scene.js?v=20261201py9"></script><script src="js/w6.js?v=20261201py9"></script><script src="js/classlive.js?v=20261201py9"></script>
+<script src="js/config.js?v=20261201pya"></script><script src="js/data.js?v=20261201pya"></script><script src="js/hero.js?v=20261201pya"></script><script src="js/core.js?v=20261201pya"></script><script src="js/widgets.js?v=20261201pya"></script><script src="js/w2.js?v=20261201pya"></script><script src="js/addons.js?v=20261201pya"></script><script src="js/live.js?v=20261201pya"></script><script src="js/v3.js?v=20261201pya"></script><script src="js/v4.js?v=20261201pya"></script><script src="js/v5.js?v=20261201pya"></script><script src="js/pets.js?v=20261201pya"></script><script src="js/ico.js?v=20261201pya"></script><script src="js/rpg.js?v=20261201pya"></script><script src="js/rpg_l3.js?v=20261201pya"></script><script src="js/rpg_l4.js?v=20261201pya"></script><script src="js/photos.js?v=20261201pya"></script><script src="js/scene.js?v=20261201pya"></script><script src="js/w6.js?v=20261201pya"></script><script src="js/classlive.js?v=20261201pya"></script>
 <script>
 (function () {
   const id = +new URLSearchParams(location.search).get('id') || 1;
   const meta = LESSONS.find(l => l.id === id) || LESSONS[0];
   const unit = UNITS.find(u => u.n === meta.unit);
   document.title = `ภารกิจ ${ACT(meta.id)} ${meta.title} | ${COURSE.short}`;
-  const s = document.createElement('script'); const CL = new URLSearchParams(location.search).get('classic'); s.src = `js/lessons/l${meta.id}${!CL && (window.LITE_IDS || []).includes(meta.id) ? 'p' : ''}.js?v=20261201py9`;
+  const s = document.createElement('script'); const CL = new URLSearchParams(location.search).get('classic'); s.src = `js/lessons/l${meta.id}${!CL && (window.LITE_IDS || []).includes(meta.id) ? 'p' : ''}.js?v=20261201pya`;
   const gate = L => {
     if (meta.ready || !L) return go(L);
     let done = false;
@@ -38,12 +38,12 @@
     const hero = `<div class="lhero" style="--uc:${unit.color}"><div class="wrap">
       <div class="crumb"><a href="index.html">หน้าแรก</a> › <a href="index.html#units">เขตที่ ${unit.n} ${unit.title}</a> › ภารกิจ ${ACT(meta.id)}</div>
       <h1>${meta.title}</h1>
-      <div class="tags"><span>🗡️ ภารกิจ ${ACT(meta.id)}</span>${meta.date ? `<span>📅 ${meta.date}</span>` : ''}<span class="tv-only">🗂️ แผนที่ ${meta.plan || meta.id} • สัปดาห์ที่ ${meta.week}</span><span>⏱️ 90 นาที</span>${meta.mode ? `<span>👥 ${meta.mode}</span>` : ''}${meta.pts ? `<span>🏆 ${meta.pts} คะแนน</span>` : ''}${meta.ind.map(i => `<span>🎯 ${i}</span>`).join('')}${meta.ext ? '<span>✨ แผนขยายความรู้</span>' : ''}</div>
+      <div class="tags"><span>🗡️ ภารกิจ ${ACT(meta.id)}</span>${meta.date ? `<span>📅 ${meta.date}</span>` : ''}<span class="tv-only">🗂️ แผนที่ ${meta.plan || meta.id} • สัปดาห์ที่ ${meta.week}</span><span class="tv-only">⏱️ 90 นาที</span>${meta.mode ? `<span>👥 ${meta.mode}</span>` : ''}${meta.pts ? `<span>🏆 ${meta.pts} คะแนน</span>` : ''}${meta.ind.map(i => `<span class="tv-only">🎯 ${i}</span>`).join('')}${meta.ext ? '<span>✨ แผนขยายความรู้</span>' : ''}</div>
       <div class="big-ico"><i data-lucide="${meta.icon}"></i></div></div></div>`;
     const R = (window.LESSON_RES || {})[meta.id] || {};
-    const planBox = `<div class="plan-box"><div><small>รูปแบบการเรียนรู้</small><b>${meta.model || '-'}</b></div><div><small>ภาระงาน / ชิ้นงาน</small><b>${meta.task || '-'}</b></div><div><small>รูปแบบการทำงาน</small><b>${meta.mode || '-'}</b></div></div>`;
+    const planBox = `<div class="plan-box tv-only"><div><small>รูปแบบการเรียนรู้</small><b>${meta.model || '-'}</b></div><div><small>ภาระงาน / ชิ้นงาน</small><b>${meta.task || '-'}</b></div><div><small>รูปแบบการทำงาน</small><b>${meta.mode || '-'}</b></div></div>`;
     const LCm = (window.LESSON_COMP || {})[meta.id] || { c: [], main: [], attr: [] };
-    const compBox = `<div class="cmp-box"><h4>⚔️ สมรรถนะที่ได้ฝึกในภารกิจนี้</h4>
+    const compBox = `<div class="cmp-box tv-only"><h4>⚔️ สมรรถนะที่ได้ฝึกในภารกิจนี้</h4>
         <div class="cmp-chips">${LCm.c.map(k => `<span style="--c:${COMPETENCIES[k].color}">${COMPETENCIES[k].icon} ${COMPETENCIES[k].full}</span>`).join('')}</div>
         ${LCm.main.length ? `<ul>${LCm.main.map(m => `<li><b>${m[0]}</b> ${m[1]}</li>`).join('')}</ul>` : ''}
         <div class="cmp-attr">🌟 คุณลักษณะอันพึงประสงค์: ${LCm.attr.map(a => `<span>${a}</span>`).join('')}</div></div>`;
@@ -68,7 +68,7 @@
     /* ---------- จัดหัวข้อเข้าแท็บ: เนื้อหา → คลังสื่อ → ภารกิจในคาบเรียน → แบบทดสอบท้ายภารกิจ → สรุปและ E-Ticket ---------- */
     const isET = x => x.id === 'eticket' || /data-w="et"/.test(x.html || '');
     const secHTML = sec => `<section class="card lsec" id="s-${sec.id}">
-        <h2><span class="tile" style="--c1:color-mix(in srgb,${unit.color} 60%,#fff);--c2:${unit.color}"><i data-lucide="${sec.icon || 'book-open'}"></i></span>${sec.phase ? `<span class="ph ph-${sec.phase} tv-only">${sec.phase}</span>` : ''}${sec.title}${sec.min ? `<small class="sec-min">⏱ ${sec.min} นาที</small>` : ''}</h2>
+        <h2><span class="tile" style="--c1:color-mix(in srgb,${unit.color} 60%,#fff);--c2:${unit.color}"><i data-lucide="${sec.icon || 'book-open'}"></i></span>${sec.phase ? `<span class="ph ph-${sec.phase} tv-only">${sec.phase}</span>` : ''}${sec.title}${sec.min ? `<small class="sec-min tv-only">⏱ ${sec.min} นาที</small>` : ''}</h2>
         ${sec.html}
         <div class="read-btn"><button class="btn sm" data-sec="${sec.id}"><i data-lucide="check"></i>เข้าใจแล้ว +${XP.section} XP</button></div></section>`;
     const inTask = x => x.at === 'task' || (x.at == null && x.phase === 'Elaborate'), sContent = L.sections.filter(x => !isET(x) && !inTask(x)), sTask = L.sections.filter(x => !isET(x) && inTask(x)), sET = L.sections.filter(isET);
@@ -125,7 +125,7 @@
       { id: 'quiz', ico: 'graduation-cap', t: 'แบบทดสอบท้ายภารกิจ', secs: [], html: quiz },
       { id: 'sum', ico: 'ticket', t: sET.length ? 'สรุปและ E-Ticket' : 'สรุปรวบยอด', secs: sET.map(x => x.id), html: sum }]);
     const P5 = L.plan5e;
-    const liteTop = L.lite ? `<div class="card lsec" style="padding:16px 22px"><div class="lite-chips"><span>⏱ ${L.time || ''}</span>${meta.ind.map(i => `<span>🎯 ${i}</span>`).join('')}${(R.book || [])[1] ? `<span>📘 ${R.book[1]}</span>` : ''}</div>
+    const liteTop = L.lite ? `<div class="card lsec" style="padding:16px 22px"><div class="lite-chips tv-only"><span>⏱ ${L.time || ''}</span>${meta.ind.map(i => `<span>🎯 ${i}</span>`).join('')}${(R.book || [])[1] ? `<span>📘 ${R.book[1]}</span>` : ''}</div>
         <details class="lite-more tv-only"><summary>ℹ️ รายละเอียดภารกิจ: ผลการเรียนรู้ • จุดประสงค์ K P A • การประเมิน</summary>
         ${meta.ind.map(i => `<div class="ind"><b>${i}</b><span>${INDICATORS[i]}</span></div>`).join('')}
         <div class="kpa"><div><b>K ความรู้</b><ul>${L.kpa.K.map(x => `<li>${x}</li>`).join('')}</ul></div><div><b>P ทักษะ/กระบวนการ</b><ul>${L.kpa.P.map(x => `<li>${x}</li>`).join('')}</ul></div><div><b>A เจตคติ</b><ul>${L.kpa.A.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
