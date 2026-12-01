@@ -452,3 +452,8 @@
 .pyui .learnsum,.pyui .s{text-align:center}
 .pyui .unitrow{max-width:860px;margin-left:auto;margin-right:auto}
 @media(min-width:900px){.pyui .ucard{margin-right:0}}
+
+/* แก้ชนกับคลาส .st/.sk/.sp ของธีมหลัก ที่บังคับ display:grid */
+.pyui .subrow .st,.pyui .subrow .sk,.pyui .subrow .sp{display:block!important}
+.pyui .subrow .st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.pyui .subrow .st{white-space:normal}}
