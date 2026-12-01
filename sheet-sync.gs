@@ -27,10 +27,11 @@ const SHORT = { 'มา': 'มา', 'สาย': 'ส', 'ขาด': 'ข', 'ล
 const CFG = {
   sheetName: 'เพิ่มเติม ม4',
   dateRow: 5,      // แถวที่เก็บวันที่ของแต่ละคาบ
-  firstCol: 5,     // คอลัมน์ E คือคาบแรก
-  keyCol: 4,       // คอลัมน์ D คือ "4/1 เลขที่ 7"
+  firstCol: 6,     // คอลัมน์ F คือคาบแรก
+  keyCol: 4,       // คอลัมน์ D คือห้อง เช่น "ม.4/1"
+  numCol: 5,       // คอลัมน์ E คือเลขที่ เช่น 7
   firstRow: 8,     // แถวแรกของรายชื่อนักเรียน
-  noteCol: 32      // คอลัมน์ AF สำหรับหมายเหตุ (ตั้ง 0 ถ้าไม่ต้องการ)
+  noteCol: 33      // คอลัมน์ AG สำหรับหมายเหตุ (ตั้ง 0 ถ้าไม่ต้องการ)
 };
 
 function doPost(e) {
@@ -47,10 +48,11 @@ function doPost(e) {
 
     /* แผนที่ "4/1 เลขที่ 7" → หมายเลขแถว */
     const last = sh.getLastRow();
-    const keys = sh.getRange(CFG.firstRow, CFG.keyCol, last - CFG.firstRow + 1, 1).getValues();
+    /* อ่านสองคอลัมน์พร้อมกัน: ห้อง และ เลขที่ */
+    const keys = sh.getRange(CFG.firstRow, CFG.keyCol, last - CFG.firstRow + 1, 2).getValues();
     const rowOf = {};
     keys.forEach((r, i) => {
-      const k = normKey(r[0]);
+      const k = normKey(r[0] + ' เลขที่ ' + r[1]);
       if (k) rowOf[k] = CFG.firstRow + i;
     });
 
@@ -91,6 +93,9 @@ function doGet() {
  * "4/10 เลขที่ 9 "                      → "4/10 เลขที่ 9"
  * "4/1 เลขที่ 12 · ลาออกจากโรงเรียนแล้ว" → "4/1 เลขที่ 12"
  * "ม.4/1 เลขที่ 7"                      → "4/1 เลขที่ 7"
+ *
+ * หมายเหตุ: ในชีทคอลัมน์ห้องเก็บเป็น "ม.4/1" ไม่ใช่ "4/1"
+ * เพราะ Google ชีตจะตีความ "4/1" เป็นวันที่ 4 มกราคม แล้วจับคู่ไม่ติด
  */
 function normKey(s) {
   if (!s) return '';
