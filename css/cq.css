@@ -249,3 +249,31 @@
 .tl-foot .em{font-size:30px}
 .tl-foot b{display:block;font:700 17px var(--h);color:var(--py-ink);margin-bottom:5px}
 .tl-foot p{margin:0;font-size:14.5px;line-height:1.95;color:#5F6E7C}
+
+/* --- กล่องคำถามที่พบบ่อยในบทเรียน --- */
+.faqbox{background:var(--py-parch);border:1px solid #E7DCC2;border-radius:14px;padding:16px 20px;margin:16px 0}
+.faqbox h3{margin:0 0 10px;font-size:17px;color:var(--py-ink)}
+.faqbox details{border-top:1px dashed #DED3BA;padding:9px 0}
+.faqbox details:first-of-type{border-top:none}
+.faqbox summary{cursor:pointer;font:600 15px var(--h);color:var(--py-blue-d);list-style:none}
+.faqbox summary::-webkit-details-marker{display:none}
+.faqbox summary::before{content:"▸ ";color:var(--py-gold-d)}
+.faqbox details[open] summary::before{content:"▾ "}
+.faqbox p{margin:7px 0 2px 16px;font-size:14.5px;line-height:1.9;color:#5C6B78}
+.rules{display:grid;gap:9px;margin:12px 0}
+.rules>div{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:11px;padding:11px 14px}
+.rules>div b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--py-gold);
+  color:#5A3F00;display:grid;place-items:center;font:700 13px var(--h)}
+.rules>div span{font-size:14.5px;line-height:1.75;color:#44525F}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.roles>div{background:#fff;border:1px solid var(--line);border-left:4px solid var(--py-blue);
+  border-radius:11px;padding:11px 14px}
+.roles>div b{display:block;font:700 15px var(--h);color:var(--py-blue-d);margin-bottom:3px}
+.roles>div span{font-size:13.5px;line-height:1.7;color:#5C6B78}
+.askbox{background:#F2F7FC;border:1px solid #CFE0F0;border-radius:12px;padding:13px 18px;margin:14px 0}
+.askbox b{color:var(--py-blue-d);font-size:14px}
+.askbox ul{margin:7px 0 0;padding-left:20px}
+.askbox li{font-size:14.5px;line-height:1.95;color:#3C4C5C}
+pre.codeblk{background:#0F1640;color:#E6EBFF;border-radius:12px;padding:14px 18px;
+  font:14.5px/1.8 var(--mono);overflow:auto;margin:12px 0}
