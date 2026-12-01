@@ -157,26 +157,77 @@ function bindAsk(){
 
 /* ===================== ตัวแปลไพทอนรุ่นย่อ ===================== */
 function PyErr(m){this.msg=m}
-const KW2=['**','//','==','!=','<=','>='];
+
+/* พจนานุกรม: ใช้ Map เพื่อคงลำดับการใส่ และแยก 1 กับ "1" ออกจากกัน */
+function PyDict(){this.m=new Map()}
+const dkey=k=>(typeof k)+'\u0000'+String(k);
+PyDict.prototype.setv=function(k,v){this.m.set(dkey(k),[k,v]);return this};
+PyDict.prototype.hasv=function(k){return this.m.has(dkey(k))};
+PyDict.prototype.getv=function(k){const e=this.m.get(dkey(k));return e?e[1]:undefined};
+PyDict.prototype.delv=function(k){return this.m.delete(dkey(k))};
+PyDict.prototype.keys=function(){return [...this.m.values()].map(e=>e[0])};
+PyDict.prototype.vals=function(){return [...this.m.values()].map(e=>e[1])};
+PyDict.prototype.ents=function(){return [...this.m.values()].map(e=>new PyTup([e[0],e[1]]))};
+PyDict.prototype.size=function(){return this.m.size};
+
+/* ทูเพิล: ใช้กับ .items() เป็นหลัก */
+function PyTup(a){this.a=a}
+
+const KW2=['**','//','==','!=','<=','>=','+=','-=','*='];
 function tokenize(s){const t=[];let i=0;
   while(i<s.length){const c=s[i];
     if(/\s/.test(c)){i++;continue}
     if(KW2.includes(s.slice(i,i+2))){t.push({k:'op',v:s.slice(i,i+2)});i+=2;continue}
-    if((c==='f'||c==='F')&&(s[i+1]==='"'||s[i+1]==="'")){const q=s[i+1];let j=i+2;
-      while(j<s.length&&s[j]!==q)j++;if(j>=s.length)throw new PyErr('ลืมปิดเครื่องหมายคำพูด');
+    if(c==='f'&&(s[i+1]==='"'||s[i+1]==="'")){const q=s[i+1];let j=i+2;
+      while(j<s.length&&s[j]!==q)j++;
+      if(j>=s.length)throw new PyErr('ลืมปิดเครื่องหมายคำพูด');
       t.push({k:'fstr',v:s.slice(i+2,j)});i=j+1;continue}
-    if(c==='"'||c==="'"){let j=i+1;while(j<s.length&&s[j]!==c)j++;
+    if(c==='"'||c==="'"){let j=i+1;
+      while(j<s.length&&s[j]!==c)j++;
       if(j>=s.length)throw new PyErr('ลืมปิดเครื่องหมายคำพูด');
       t.push({k:'str',v:s.slice(i+1,j)});i=j+1;continue}
     if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
       t.push({k:'num',v:parseFloat(s.slice(i,j))});i=j;continue}
     if(/[A-Za-z_฀-๿]/.test(c)){let j=i;while(j<s.length&&/[A-Za-z0-9_฀-๿]/.test(s[j]))j++;
       t.push({k:'id',v:s.slice(i,j)});i=j;continue}
-    if('+-*/%(),<>'.includes(c)){t.push({k:'op',v:c});i++;continue}
+    if('+-*/%(),<>[]{}:.'.includes(c)){t.push({k:'op',v:c});i++;continue}
     throw new PyErr('ยังไม่รู้จักเครื่องหมาย '+c)}
   return t}
-function fmt(v){if(v===true)return 'True';if(v===false)return 'False';return String(v)}
-function truthy(v){if(typeof v==='number')return v!==0;if(typeof v==='string')return v!=='';return !!v}
+
+function repr(v){
+  if(typeof v==='string')return "'"+v.replace(/'/g,"\\'")+"'";
+  return fmt(v)}
+function fmt(v){
+  if(v===true)return 'True';
+  if(v===false)return 'False';
+  if(v===null||v===undefined)return 'None';
+  if(Array.isArray(v))return '['+v.map(repr).join(', ')+']';
+  if(v instanceof PyTup)return '('+v.a.map(repr).join(', ')+(v.a.length===1?',':'')+')';
+  if(v instanceof PyDict)return '{'+v.ents().map(e=>repr(e.a[0])+': '+repr(e.a[1])).join(', ')+'}';
+  return String(v)}
+function truthy(v){
+  if(typeof v==='number')return v!==0;
+  if(typeof v==='string')return v!=='';
+  if(Array.isArray(v))return v.length>0;
+  if(v instanceof PyTup)return v.a.length>0;
+  if(v instanceof PyDict)return v.size()>0;
+  if(v===null||v===undefined)return false;
+  return !!v}
+function same(a,b){
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>same(x,b[i]));
+  if(a instanceof PyTup&&b instanceof PyTup)return same(a.a,b.a);
+  if(a instanceof PyDict&&b instanceof PyDict){
+    if(a.size()!==b.size())return false;
+    return a.ents().every(e=>b.hasv(e.a[0])&&same(b.getv(e.a[0]),e.a[1]))}
+  return a===b}
+const tyName=v=>Array.isArray(v)?'ลิสต์':v instanceof PyDict?'พจนานุกรม':v instanceof PyTup?'ทูเพิล':
+  typeof v==='string'?'ข้อความ':typeof v==='number'?'ตัวเลข':typeof v==='boolean'?'ค่าจริงเท็จ':'ค่านี้';
+const seqOf=v=>Array.isArray(v)?v:v instanceof PyTup?v.a:null;
+
+let _INQ=[];          /* คิวของค่าที่ผู้ใช้พิมพ์เข้ามา */
+let _FUNCS=null;      /* ฟังก์ชันที่ผู้เรียนนิยามเอง */
+let _CALL=null;       /* ตัวเรียกฟังก์ชันเหล่านั้น ตั้งค่าโดย runPy */
+
 function parseExpr(t,vars){let p=0;
   const at=()=>t[p], eat=v=>{if(t[p]&&t[p].v===v){p++;return true}return false};
   function fstr(raw){let o='',i=0;
@@ -185,32 +236,172 @@ function parseExpr(t,vars){let p=0;
         if(d)throw new PyErr('ลืมปิดวงเล็บปีกกา');
         o+=fmt(parseExpr(tokenize(raw.slice(i+1,j)),vars));i=j+1}else{o+=raw[i];i++}}
     return o}
-  function factor(){const x=at();
+  function args(close){const a=[];
+    if(!(at()&&at().v===close)){a.push(orE());while(eat(','))a.push(orE())}
+    if(!eat(close))throw new PyErr('ลืมปิดวงเล็บ');
+    return a}
+  function num(v,what){if(typeof v!=='number')throw new PyErr(what+'ต้องเป็นตัวเลข');return v}
+  function callBuiltin(name,a){
+    switch(name){
+      case 'input':return _INQ.length?String(_INQ.shift()):'';
+      case 'float':return Number(a[0])||0;
+      case 'round':return Math.round(Number(a[0])||0);
+      case 'int':{const v=a[0];
+        if(typeof v==='string'){const n=parseFloat(v);
+          if(isNaN(n))throw new PyErr('แปลงข้อความ "'+v+'" เป็นตัวเลขไม่ได้');return Math.trunc(n)}
+        return Math.trunc(Number(v)||0)}
+      case 'str':return fmt(a[0]);
+      case 'bool':return truthy(a[0]);
+      case 'abs':return Math.abs(num(a[0],'abs() '));
+      case 'len':{const v=a[0];
+        if(typeof v==='string')return v.length;
+        const s=seqOf(v);if(s)return s.length;
+        if(v instanceof PyDict)return v.size();
+        throw new PyErr('len() ใช้กับ'+tyName(v)+'ไม่ได้')}
+      case 'range':{const n=a.map(x=>num(x,'range() '));
+        let lo=0,hi=n[0],st=1;
+        if(n.length>=2){lo=n[0];hi=n[1]}
+        if(n.length>=3)st=n[2];
+        if(st===0)throw new PyErr('range step เป็น 0 ไม่ได้');
+        const out=[];for(let c=lo;st>0?c<hi:c>hi;c+=st){out.push(c);
+          if(out.length>5000)throw new PyErr('range ยาวเกินไป')}
+        return out}
+      case 'list':{const v=a[0];
+        if(v===undefined)return [];
+        if(typeof v==='string')return v.split('');
+        const s=seqOf(v);if(s)return s.slice();
+        if(v instanceof PyDict)return v.keys();
+        throw new PyErr('list() ใช้กับ'+tyName(v)+'ไม่ได้')}
+      case 'sum':{const s=seqOf(a[0]);
+        if(!s)throw new PyErr('sum() ต้องการลิสต์');
+        return s.reduce((x,y)=>x+num(y,'สมาชิกในลิสต์ของ sum() '),0)}
+      case 'max':
+      case 'min':{let s=a.length===1?seqOf(a[0]):a;
+        if(!s)throw new PyErr(name+'() ต้องการลิสต์หรือหลายค่า');
+        if(!s.length)throw new PyErr(name+'() ใช้กับลิสต์ว่างไม่ได้');
+        return s.reduce((x,y)=>(name==='max'?(y>x):(y<x))?y:x)}
+      case 'sorted':{const s=seqOf(a[0]);
+        if(!s)throw new PyErr('sorted() ต้องการลิสต์');
+        return sortArr(s.slice())}
+    }
+    return undefined}
+  function sortArr(arr){
+    if(arr.every(x=>typeof x==='number'))return arr.sort((x,y)=>x-y);
+    if(arr.every(x=>typeof x==='string'))return arr.sort((x,y)=>x<y?-1:x>y?1:0);
+    throw new PyErr('เรียงลำดับได้เฉพาะลิสต์ที่เป็นตัวเลขล้วนหรือข้อความล้วน');
+  }
+  function idx(v,i){
+    if(typeof v==='string'||seqOf(v)){
+      const s=typeof v==='string'?v:seqOf(v);
+      const n=num(i,'ตำแหน่งในลิสต์ ');
+      const j=n<0?s.length+n:n;
+      if(j<0||j>=s.length)throw new PyErr('ตำแหน่ง '+n+' เกินขอบเขต ('+tyName(v)+'มี '+s.length+' ตัว)');
+      return typeof v==='string'?v[j]:s[j]}
+    if(v instanceof PyDict){
+      if(!v.hasv(i))throw new PyErr('ไม่มีคีย์ '+repr(i)+' ในพจนานุกรม');
+      return v.getv(i)}
+    throw new PyErr('ใช้วงเล็บเหลี่ยมกับ'+tyName(v)+'ไม่ได้')}
+  function slice(v,a1,a2){
+    const s=typeof v==='string'?v:seqOf(v);
+    if(!s)throw new PyErr('ตัดช่วงกับ'+tyName(v)+'ไม่ได้');
+    let lo=a1===null?0:num(a1,'ช่วงเริ่ม '),hi=a2===null?s.length:num(a2,'ช่วงจบ ');
+    if(lo<0)lo+=s.length;if(hi<0)hi+=s.length;
+    const r=typeof v==='string'?v.slice(lo,hi):s.slice(lo,hi);
+    return r}
+  function method(v,name,a){
+    const s=seqOf(v);
+    if(Array.isArray(v)){
+      if(name==='append'){v.push(a[0]);return null}
+      if(name==='pop'){if(!v.length)throw new PyErr('ลิสต์ว่าง pop() ไม่ได้');
+        return a.length?v.splice(num(a[0],'ตำแหน่ง '),1)[0]:v.pop()}
+      if(name==='insert'){v.splice(num(a[0],'ตำแหน่ง '),0,a[1]);return null}
+      if(name==='remove'){const k=v.findIndex(x=>same(x,a[0]));
+        if(k<0)throw new PyErr('ไม่มีค่า '+repr(a[0])+' ในลิสต์');v.splice(k,1);return null}
+      if(name==='sort'){sortArr(v);return null}
+      if(name==='reverse'){v.reverse();return null}
+      if(name==='count')return v.filter(x=>same(x,a[0])).length;
+      if(name==='index'){const k=v.findIndex(x=>same(x,a[0]));
+        if(k<0)throw new PyErr('ไม่มีค่า '+repr(a[0])+' ในลิสต์');return k}
+    }
+    if(typeof v==='string'){
+      if(name==='upper')return v.toUpperCase();
+      if(name==='lower')return v.toLowerCase();
+      if(name==='strip')return v.trim();
+      if(name==='split'){const sep=a.length?a[0]:null;
+        return sep===null?v.trim().split(/\s+/).filter(x=>x!==''):v.split(String(sep))}
+      if(name==='join'){const q=seqOf(a[0]);
+        if(!q)throw new PyErr('join() ต้องการลิสต์');
+        return q.map(x=>{if(typeof x!=='string')throw new PyErr('join() ต่อได้เฉพาะข้อความ');return x}).join(v)}
+      if(name==='replace')return v.split(String(a[0])).join(String(a[1]));
+      if(name==='startswith')return v.startsWith(String(a[0]));
+      if(name==='endswith')return v.endsWith(String(a[0]));
+      if(name==='count')return a[0]===''?0:v.split(String(a[0])).length-1;
+      if(name==='find')return v.indexOf(String(a[0]));
+    }
+    if(v instanceof PyDict){
+      if(name==='keys')return v.keys();
+      if(name==='values')return v.vals();
+      if(name==='items')return v.ents();
+      if(name==='get')return v.hasv(a[0])?v.getv(a[0]):(a.length>1?a[1]:null);
+      if(name==='pop'){if(!v.hasv(a[0])){if(a.length>1)return a[1];
+          throw new PyErr('ไม่มีคีย์ '+repr(a[0])+' ในพจนานุกรม')}
+        const old=v.getv(a[0]);v.delv(a[0]);return old}
+    }
+    throw new PyErr(tyName(v)+'ไม่มีเมธอดชื่อ '+name+'()')}
+  function primary(){const x=at();
     if(!x)throw new PyErr('นิพจน์ไม่สมบูรณ์');
-    if(x.k==='id'&&x.v==='not'){p++;return !truthy(factor())}
-    if(x.k==='op'&&x.v==='-'){p++;const v=power();
-      if(typeof v!=='number')throw new PyErr('ใส่ลบหน้าข้อความไม่ได้');return -v}
-    if(x.k==='op'&&x.v==='('){p++;const v=orE();if(!eat(')'))throw new PyErr('ลืมปิดวงเล็บ');return v}
+    if(x.k==='id'&&x.v==='not'){p++;return !truthy(unary())}
+    if(x.k==='op'&&x.v==='-'){p++;const v=unary();
+      if(typeof v!=='number')throw new PyErr('ใส่ลบหน้า'+tyName(v)+'ไม่ได้');return -v}
+    if(x.k==='op'&&x.v==='('){p++;
+      const first=orE();
+      if(at()&&at().v===','){const items=[first];
+        while(eat(','))if(!(at()&&at().v===')'))items.push(orE());
+        if(!eat(')'))throw new PyErr('ลืมปิดวงเล็บ');
+        return new PyTup(items)}
+      if(!eat(')'))throw new PyErr('ลืมปิดวงเล็บ');
+      return first}
+    if(x.k==='op'&&x.v==='['){p++;return args(']')}
+    if(x.k==='op'&&x.v==='{'){p++;const d=new PyDict();
+      if(!(at()&&at().v==='}')){
+        for(;;){const k=orE();
+          if(!eat(':'))throw new PyErr('พจนานุกรมต้องเขียนเป็น คีย์: ค่า');
+          d.setv(k,orE());
+          if(!eat(','))break}}
+      if(!eat('}'))throw new PyErr('ลืมปิดวงเล็บปีกกา');
+      return d}
     if(x.k==='num'||x.k==='str'){p++;return x.v}
     if(x.k==='fstr'){p++;return fstr(x.v)}
     if(x.k==='id'){p++;
       if(x.v==='True')return true;
       if(x.v==='False')return false;
-      if(t[p]&&t[p].v==='('){p++;const a=[];
-        if(!(t[p]&&t[p].v===')')){a.push(orE());while(eat(','))a.push(orE())}
-        if(!eat(')'))throw new PyErr('ลืมปิดวงเล็บของ '+x.v);
-        if(x.v==='input')return _INQ.length?String(_INQ.shift()):'';
-        if(x.v==='float')return Number(a[0])||0;
-        if(x.v==='round')return Math.round(Number(a[0])||0);
-        if(x.v==='int')return Math.trunc(Number(a[0])||0);
-        if(x.v==='str')return fmt(a[0]);
-        if(x.v==='len')return String(a[0]).length;
-        if(x.v==='abs')return Math.abs(Number(a[0])||0);
+      if(x.v==='None')return null;
+      if(t[p]&&t[p].v==='('){p++;const a=args(')');
+        if(_FUNCS&&Object.prototype.hasOwnProperty.call(_FUNCS,x.v))return _CALL(x.v,a);
+        const r=callBuiltin(x.v,a);
+        if(r!==undefined)return r;
+        if(r===undefined&&['input','str','len','list','sorted','sum'].includes(x.v))return r;
         throw new PyErr('ยังไม่รู้จักฟังก์ชัน '+x.v+'()')}
       if(!(x.v in vars))throw new PyErr('ยังไม่มีตัวแปรชื่อ '+x.v);
       return vars[x.v]}
     throw new PyErr('อ่านไม่ออกตรง '+x.v)}
-  function power(){let v=factor();
+  function unary(){let v=primary();
+    for(;;){const x=at();
+      if(!x)break;
+      if(x.k==='op'&&x.v==='['){p++;
+        let a1=null,a2=null,isSl=false;
+        if(!(at()&&at().v===':'))a1=orE();
+        if(at()&&at().v===':'){isSl=true;p++;if(!(at()&&at().v===']'))a2=orE()}
+        if(!eat(']'))throw new PyErr('ลืมปิดวงเล็บเหลี่ยม');
+        v=isSl?slice(v,a1,a2):idx(v,a1);continue}
+      if(x.k==='op'&&x.v==='.'){p++;const nm=at();
+        if(!nm||nm.k!=='id')throw new PyErr('หลังจุดต้องเป็นชื่อเมธอด');
+        p++;
+        if(!(at()&&at().v==='('))throw new PyErr('เมธอด '+nm.v+' ต้องมีวงเล็บต่อท้าย');
+        p++;v=method(v,nm.v,args(')'));continue}
+      break}
+    return v}
+  function power(){let v=unary();
     if(at()&&at().k==='op'&&at().v==='**'){p++;const r=power();
       if(typeof v!=='number'||typeof r!=='number')throw new PyErr('ยกกำลังต้องเป็นตัวเลขทั้งสองข้าง');
       return Math.pow(v,r)}
@@ -218,47 +409,127 @@ function parseExpr(t,vars){let p=0;
   function term(){let v=power();
     while(at()&&at().k==='op'&&['*','/','%','//'].includes(at().v)){const o=at().v;p++;const r=power();
       if(typeof v==='string'&&typeof r==='number'&&o==='*'){v=v.repeat(Math.max(0,Math.trunc(r)));continue}
-      if(typeof v!=='number'||typeof r!=='number')throw new PyErr('คูณหารกับข้อความไม่ได้');
+      if(Array.isArray(v)&&typeof r==='number'&&o==='*'){const b=[];
+        for(let c=0;c<Math.max(0,Math.trunc(r));c++)b.push(...v);v=b;continue}
+      if(typeof v!=='number'||typeof r!=='number')throw new PyErr('คูณหารกับ'+tyName(typeof v!=='number'?v:r)+'ไม่ได้');
       if((o==='/'||o==='%'||o==='//')&&r===0)throw new PyErr('หารด้วยศูนย์ไม่ได้');
       v=o==='*'?v*r:o==='/'?v/r:o==='//'?Math.floor(v/r):((v%r)+r)%r}
     return v}
   function add(){let v=term();
     while(at()&&at().k==='op'&&['+','-'].includes(at().v)){const o=at().v;p++;const r=term();
+      if(Array.isArray(v)&&Array.isArray(r)){
+        if(o==='-')throw new PyErr('ลบลิสต์ไม่ได้');
+        v=v.concat(r);continue}
       if(typeof v==='string'||typeof r==='string'){
         if(o==='-')throw new PyErr('ลบข้อความไม่ได้');
-        if(typeof v!==typeof r)throw new PyErr('เอาข้อความบวกกับตัวเลขตรง ๆ ไม่ได้ ต้องใช้ str() ครอบก่อน');
+        if(typeof v!==typeof r)throw new PyErr('เอาข้อความบวกกับ'+tyName(typeof v==='string'?r:v)+'ตรง ๆ ไม่ได้ ต้องใช้ str() ครอบก่อน');
         v=v+r;continue}
+      if(typeof v!=='number'||typeof r!=='number')throw new PyErr('บวกลบกับ'+tyName(typeof v!=='number'?v:r)+'ไม่ได้');
       v=o==='+'?v+r:v-r}
     return v}
+  function contains(box,x){
+    if(typeof box==='string')return box.indexOf(String(x))>=0;
+    const s=seqOf(box);if(s)return s.some(y=>same(y,x));
+    if(box instanceof PyDict)return box.hasv(x);
+    throw new PyErr('ใช้ in กับ'+tyName(box)+'ไม่ได้')}
   function cmp(){let v=add();
-    while(at()&&at().k==='op'&&['==','!=','<','>','<=','>='].includes(at().v)){const o=at().v;p++;const r=add();
-      v=o==='=='?v===r:o==='!='?v!==r:o==='<'?v<r:o==='>'?v>r:o==='<='?v<=r:v>=r}
+    for(;;){const x=at();
+      if(!x)break;
+      if(x.k==='id'&&x.v==='in'){p++;v=contains(add(),v);continue}
+      if(x.k==='id'&&x.v==='not'&&t[p+1]&&t[p+1].v==='in'){p+=2;v=!contains(add(),v);continue}
+      if(x.k==='op'&&['==','!=','<','>','<=','>='].includes(x.v)){const o=x.v;p++;const r=add();
+        if(o==='==')  {v=same(v,r);continue}
+        if(o==='!=')  {v=!same(v,r);continue}
+        if(typeof v!==typeof r||typeof v==='boolean')
+          throw new PyErr('เทียบ'+tyName(v)+'กับ'+tyName(r)+'ด้วย '+o+' ไม่ได้');
+        v=o==='<'?v<r:o==='>'?v>r:o==='<='?v<=r:v>=r;continue}
+      break}
     return v}
   function andE(){let v=cmp();while(at()&&at().k==='id'&&at().v==='and'){p++;const r=cmp();v=truthy(v)&&truthy(r)}return v}
   function orE(){let v=andE();while(at()&&at().k==='id'&&at().v==='or'){p++;const r=andE();v=truthy(v)||truthy(r)}return v}
   const out=orE();if(p<t.length)throw new PyErr('มีบางอย่างเกินมาตรง '+t[p].v);return out}
-let _INQ=[];
+
+const NAME='[A-Za-z_\\u0E00-\\u0E7F][A-Za-z0-9_\\u0E00-\\u0E7F]*';
+
 function runPy(src,preVars,inputs){
   _INQ=(inputs||[]).slice();
   const raw=String(src||'').replace(/\t/g,'    ').split('\n');
-  const vars=Object.assign({},preVars||{}),out=[];let steps=0;
+  const vars=Object.assign({},preVars||{}),out=[];let steps=0,depth=0;
+  const funcs={};_FUNCS=funcs;
   const ind=l=>l.length-l.replace(/^ +/,'').length;
   function bodyOf(i,myInd,to){let j=i+1,bi=null;
     while(j<to){const l=raw[j];if(!l.trim()){j++;continue}
       const k=ind(l);if(k<=myInd)break;if(bi===null)bi=k;j++}
     return {s:i+1,e:j,bi}}
-  function block(from,to,indent){let i=from;
+  function splitArgs(str){const parts=[];let d=0,cur='',q=null;
+    for(const ch of str){
+      if(q){cur+=ch;if(ch===q)q=null;continue}
+      if(ch==='"'||ch==="'"){q=ch;cur+=ch;continue}
+      if('([{'.includes(ch))d++;
+      if(')]}'.includes(ch))d--;
+      if(ch===','&&d===0){parts.push(cur);cur=''}else cur+=ch}
+    if(cur.trim())parts.push(cur);
+    return parts}
+  _CALL=(name,a)=>{
+    const f=funcs[name];
+    if(++depth>60){depth--;throw new PyErr('ฟังก์ชันเรียกตัวเองลึกเกินไป อาจลืมเงื่อนไขหยุด')}
+    if(a.length>f.ps.length)throw new PyErr(name+'() รับ '+f.ps.length+' ค่า แต่ส่งมา '+a.length+' ค่า');
+    const local=Object.assign({},vars);
+    f.ps.forEach((pn,k)=>{
+      if(k<a.length)local[pn]=a[k];
+      else if(f.df[pn]!==undefined)local[pn]=f.df[pn];
+      else throw new PyErr(name+'() ยังขาดค่าของ '+pn)});
+    let rv=null;
+    try{block(f.s,f.e,f.bi,local)}
+    catch(e){if(e&&e.__ret)rv=e.v;else{depth--;throw e}}
+    depth--;return rv};
+  function assignTo(target,val,sc){
+    let m;
+    if(m=new RegExp('^('+NAME+')$').exec(target)){sc[m[1]]=val;return}
+    if(m=new RegExp('^('+NAME+')\\s*\\[(.+)\\]$').exec(target)){
+      if(!(m[1] in sc))throw new PyErr('ยังไม่มีตัวแปรชื่อ '+m[1]);
+      const box=sc[m[1]],key=parseExpr(tokenize(m[2]),sc);
+      if(Array.isArray(box)){
+        const n=typeof key==='number'?key:NaN;
+        if(isNaN(n))throw new PyErr('ตำแหน่งในลิสต์ต้องเป็นตัวเลข');
+        const j=n<0?box.length+n:n;
+        if(j<0||j>=box.length)throw new PyErr('ตำแหน่ง '+n+' เกินขอบเขต (ลิสต์มี '+box.length+' ตัว)');
+        box[j]=val;return}
+      if(box instanceof PyDict){box.setv(key,val);return}
+      throw new PyErr('กำหนดค่าใส่'+tyName(box)+'ด้วยวงเล็บเหลี่ยมไม่ได้')}
+    throw new PyErr('ยังไม่รองรับการกำหนดค่าแบบนี้: '+target)}
+  function iterOf(v){
+    if(typeof v==='string')return v.split('');
+    const s=seqOf(v);if(s)return s.slice();
+    if(v instanceof PyDict)return v.keys();
+    throw new PyErr('วนซ้ำกับ'+tyName(v)+'ไม่ได้')}
+  function runLoopBody(bd,sc){
+    try{block(bd.s,bd.e,bd.bi,sc)}
+    catch(e){if(e&&e.__cont)return 'c';if(e&&e.__brk)return 'b';throw e}
+    return ''}
+  function block(from,to,indent,sc){let i=from;
     while(i<to){const line=raw[i],txt=line.trim();
       if(!txt||txt.startsWith('#')){i++;continue}
       if(ind(line)<indent)return;
-      if(++steps>20000)throw new PyErr('โปรแกรมทำงานนานเกินไป น่าจะมีลูปที่ไม่จบ');
+      if(++steps>40000)throw new PyErr('โปรแกรมทำงานนานเกินไป น่าจะมีลูปที่ไม่จบ');
       let m;
-      if(m=/^for\s+([A-Za-z_\u0E00-\u0E7F][A-Za-z0-9_\u0E00-\u0E7F]*)\s+in\s+range\s*\((.+)\)\s*:$/.exec(txt)){
-        const parts=[];let d=0,cur='';
-        for(const ch of m[2]){if(ch==='(')d++;if(ch===')')d--;
-          if(ch===','&&d===0){parts.push(cur);cur=''}else cur+=ch}
-        if(cur.trim())parts.push(cur);
-        const nums=parts.map(x=>parseExpr(tokenize(x),vars));
+      if(m=new RegExp('^def\\s+('+NAME+')\\s*\\((.*)\\)\\s*:$').exec(txt)){
+        const bd=bodyOf(i,ind(line),to);
+        if(bd.bi===null)throw new PyErr('หลัง def ต้องมีบรรทัดที่ย่อหน้าเข้าไป');
+        const ps=[],df={};
+        splitArgs(m[2]).forEach(x=>{const q=x.trim();if(!q)return;
+          const eq=q.indexOf('=');
+          if(eq>0){const nm=q.slice(0,eq).trim();ps.push(nm);df[nm]=parseExpr(tokenize(q.slice(eq+1)),sc)}
+          else ps.push(q)});
+        funcs[m[1]]={ps,df,s:bd.s,e:bd.e,bi:bd.bi};
+        i=bd.e;continue}
+      if(m=/^return\b(.*)$/.exec(txt)){
+        const v=m[1].trim()?parseExpr(tokenize(m[1]),sc):null;
+        throw {__ret:true,v}}
+      if(/^break$/.test(txt))throw {__brk:true};
+      if(/^continue$/.test(txt))throw {__cont:true};
+      if(m=new RegExp('^for\\s+('+NAME+')\\s+in\\s+range\\s*\\((.+)\\)\\s*:$').exec(txt)){
+        const nums=splitArgs(m[2]).map(x=>parseExpr(tokenize(x),sc));
         if(nums.some(n=>typeof n!=='number'))throw new PyErr('range ต้องการตัวเลข');
         let a=0,b=nums[0],st=1;
         if(nums.length>=2){a=nums[0];b=nums[1]}
@@ -268,15 +539,30 @@ function runPy(src,preVars,inputs){
         if(bd.bi===null)throw new PyErr('หลัง for ต้องมีบรรทัดที่ย่อหน้าเข้าไป');
         let gu=0;
         for(let c=a;st>0?c<b:c>b;c+=st){if(++gu>5000)throw new PyErr('ลูปยาวเกินไป');
-          vars[m[1]]=c;block(bd.s,bd.e,bd.bi)}
+          sc[m[1]]=c;if(runLoopBody(bd,sc)==='b')break}
+        i=bd.e;continue}
+      if(m=new RegExp('^for\\s+('+NAME+'(?:\\s*,\\s*'+NAME+')*)\\s+in\\s+(.+):$').exec(txt)){
+        const names=m[1].split(',').map(x=>x.trim());
+        const seq=iterOf(parseExpr(tokenize(m[2]),sc));
+        const bd=bodyOf(i,ind(line),to);
+        if(bd.bi===null)throw new PyErr('หลัง for ต้องมีบรรทัดที่ย่อหน้าเข้าไป');
+        let gu=0,stop=false;
+        for(const item of seq){
+          if(++gu>5000)throw new PyErr('ลูปยาวเกินไป');
+          if(names.length===1)sc[names[0]]=item;
+          else{const parts=seqOf(item);
+            if(!parts||parts.length!==names.length)
+              throw new PyErr('แยกค่าเป็น '+names.length+' ตัวไม่ได้ เพราะแต่ละรอบได้'+tyName(item));
+            names.forEach((nm,k)=>sc[nm]=parts[k])}
+          if(runLoopBody(bd,sc)==='b'){stop=true;break}}
         i=bd.e;continue}
       if(m=/^while\s+(.+):$/.exec(txt)){
         const bd=bodyOf(i,ind(line),to);
         if(bd.bi===null)throw new PyErr('หลัง while ต้องมีบรรทัดที่ย่อหน้าเข้าไป');
         let gu=0;
-        while(truthy(parseExpr(tokenize(m[1]),vars))){
+        while(truthy(parseExpr(tokenize(m[1]),sc))){
           if(++gu>5000)throw new PyErr('while วนไม่จบ ลืมทำให้เงื่อนไขเป็นเท็จหรือเปล่า');
-          block(bd.s,bd.e,bd.bi)}
+          if(runLoopBody(bd,sc)==='b')break}
         i=bd.e;continue}
       if(m=/^if\s+(.+):$/.exec(txt)){
         const myInd=ind(line),brs=[];
@@ -292,26 +578,47 @@ function runPy(src,preVars,inputs){
             if(b2.bi===null)throw new PyErr('หลัง else ต้องมีบรรทัดที่ย่อหน้าเข้าไป');
             brs.push({c:null,b:b2});k=b2.e}
           break}
-        for(const br of brs){if(br.c===null||truthy(parseExpr(tokenize(br.c),vars))){block(br.b.s,br.b.e,br.b.bi);break}}
+        for(const br of brs){if(br.c===null||truthy(parseExpr(tokenize(br.c),sc))){block(br.b.s,br.b.e,br.b.bi,sc);break}}
         i=k;continue}
       if(/^(elif|else)\b/.test(txt))throw new PyErr(txt.split(/\s/)[0]+' ต้องมี if อยู่ข้างบนที่ย่อหน้าตรงกัน');
       if(m=/^print\s*\((.*)\)$/.exec(txt)){
         const inner=m[1].trim();
         if(!inner){out.push('');i++;continue}
-        const parts=[];let d=0,cur='',q=null;
-        for(const ch of inner){
-          if(q){cur+=ch;if(ch===q)q=null;continue}
-          if(ch==='"'||ch==="'"){q=ch;cur+=ch;continue}
-          if(ch==='(')d++;if(ch===')')d--;
-          if(ch===','&&d===0){parts.push(cur);cur=''}else cur+=ch}
-        if(cur.trim())parts.push(cur);
-        out.push(parts.map(x=>fmt(parseExpr(tokenize(x),vars))).join(' '));
+        out.push(splitArgs(inner).map(x=>fmt(parseExpr(tokenize(x),sc))).join(' '));
         if(out.length>500)throw new PyErr('พิมพ์ออกมาเกิน 500 บรรทัด — ลูปอาจจะไม่จบ');
         i++;continue}
-      if(m=/^([A-Za-z_\u0E00-\u0E7F][A-Za-z0-9_\u0E00-\u0E7F]*)\s*=(?!=)\s*(.+)$/.exec(txt)){vars[m[1]]=parseExpr(tokenize(m[2]),vars);i++;continue}
+      if(m=/^(.+?)\s*(\+=|-=|\*=)\s*(.+)$/.exec(txt)){
+        const tgt=m[1].trim();
+        if(new RegExp('^'+NAME+'(\\s*\\[.+\\])?$').test(tgt)){
+          const curv=parseExpr(tokenize(tgt),sc);
+          const addv=parseExpr(tokenize(m[3]),sc);
+          const op=m[2][0];
+          let nv;
+          if(op==='+'){
+            if(Array.isArray(curv)&&Array.isArray(addv))nv=curv.concat(addv);
+            else if(typeof curv==='string'||typeof addv==='string'){
+              if(typeof curv!==typeof addv)throw new PyErr('เอาข้อความบวกกับ'+tyName(typeof curv==='string'?addv:curv)+'ตรง ๆ ไม่ได้ ต้องใช้ str() ครอบก่อน');
+              nv=curv+addv}
+            else nv=curv+addv}
+          else{
+            if(typeof curv!=='number'||typeof addv!=='number')throw new PyErr('ใช้ '+m[2]+' ได้เฉพาะกับตัวเลข');
+            nv=op==='-'?curv-addv:curv*addv}
+          assignTo(tgt,nv,sc);i++;continue}}
+      if(m=/^(.+?)\s*=(?!=)\s*(.+)$/.exec(txt)){
+        const tgt=m[1].trim();
+        if(new RegExp('^'+NAME+'(\\s*\\[.+\\])?$').test(tgt)){
+          assignTo(tgt,parseExpr(tokenize(m[2]),sc),sc);i++;continue}}
+      /* บรรทัดที่เป็นการเรียกใช้อย่างเดียว เช่น a.append(5) หรือ ฟังก์ชันที่นิยามเอง */
+      if(/[.(]/.test(txt)){parseExpr(tokenize(txt),sc);i++;continue}
       throw new PyErr('ยังไม่รองรับคำสั่งนี้: '+txt)}}
   let err=null;
-  try{block(0,raw.length,0)}catch(e){err=e&&e.msg?e.msg:String(e)}
+  try{block(0,raw.length,0,vars)}
+  catch(e){
+    if(e&&e.__ret)err='return อยู่นอกฟังก์ชัน';
+    else if(e&&e.__brk)err='break อยู่นอกลูป';
+    else if(e&&e.__cont)err='continue อยู่นอกลูป';
+    else err=e&&e.msg?e.msg:String(e)}
+  _FUNCS=null;_CALL=null;
   return {out,err,vars}}
 
 
