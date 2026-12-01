@@ -311,3 +311,17 @@ details.xtra[open]>summary::before{content:"▾ "}
 details.xtra>summary span{display:block;font:400 12.5px var(--b);color:var(--muted);margin-top:2px}
 details.xtra[open]{padding-bottom:12px;background:#fff}
 details.xtra>*:not(summary){margin-top:12px}
+
+/* --- เช็คชื่อรวมทุกห้อง: หัวห้องเหนียวติดขอบบน --- */
+.bulk-wrap{margin-top:14px}
+.bulk-room{margin-bottom:22px}
+.bulk-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:11px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#fff 70%,rgba(255,255,255,.92));
+  border-bottom:2px solid var(--line);padding:9px 2px;margin-bottom:9px}
+.bulk-h b{font:700 18px var(--h);color:var(--ink)}
+.bulk-h small{font-size:12.5px;color:var(--muted)}
+.bulk-h .bulk-mini{display:flex;gap:7px;margin-left:auto}
+.bulk-h .bulk-mini i{font-style:normal;font-size:12.5px;color:var(--c);font-weight:600;
+  background:color-mix(in srgb,var(--c) 11%,#fff);border-radius:7px;padding:2px 8px}
+.bulk-h .btn{margin-left:4px}
+@media(max-width:620px){.bulk-h .bulk-mini{margin-left:0;width:100%}}
