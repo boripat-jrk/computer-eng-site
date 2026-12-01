@@ -59,6 +59,17 @@ window.go = go;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
+/* ---------- ขั้นฝึกทักษะนี้ ไปใช้กับภารกิจไหนในคาบ ---------- */
+const STEP2MISSION = {
+  1: ['1.2 สัญญาณแรกจากฐานพาลาดิน'],
+  2: ['2.1 ยูนิตผู้ช่วยที่จำชื่อเราได้'],
+  3: ['2.1 ยูนิตผู้ช่วยที่จำชื่อเราได้'],
+  4: ['2.1 ยูนิตผู้ช่วยที่จำชื่อเราได้', '3.1 ด่านตรวจอัตโนมัติ TOI-Zero'],
+  5: ['2.2 ด่านตรวจประตูฐาน'],
+  6: ['2.3 ตราสัญลักษณ์ของหน่วย', '4.1 บันทึกภารกิจที่ฉันเขียนเอง', '4.2 แผนผังเขตกักกัน']
+};
+
+
 /* ---------- กล่องถาม: ส่งเข้าระบบยกมือเดิมของเว็บ ครูเห็นในแผงห้องเรียนสด ---------- */
 function askBox(){
   return `<div class="askb">
@@ -563,8 +574,9 @@ function drawLearn(){
       <div class="unode ${up>=80?'done':(cur?'cur':'')}">${u.n}</div>
       <div class="ucard ${open?'':'lock'}">
         <h4>${UM[u.n]?UM[u.n].em+' ':''}${u.t} ${up>=80?'<span class="okmark">ผ่านแล้ว</span>':''}</h4>
-        <div class="uop">${UM[u.n]?UM[u.n].op:''}</div>
+        <div class="uop">ขั้นที่ ${u.n} · ฝึกทักษะ</div>
         <div class="ud">${u.d}</div>
+        ${STEP2MISSION[u.n]?`<div class="umap">ได้ใช้จริงใน ${STEP2MISSION[u.n].map(x=>`<b>${x}</b>`).join(' · ')}</div>`:''}
         ${open&&UM[u.n]?`<div class="ust">${UM[u.n].st}</div>
           <button class="btn ghost sm uwhy" data-u="${u.n}">❓ เรียนไปทำไม · ที่มา · ใช้จริงที่ไหน</button>`:''}
         <div class="ubar"><i style="width:${up}%"></i></div>
@@ -575,7 +587,7 @@ function drawLearn(){
             <span class="st">${s.t}</span>
             <span class="sp">${un?p+'%':'🔒'}</span>
             <div class="sbar"><i style="width:${p}%;background:${p>=80?'var(--green)':'var(--blue)'}"></i></div>
-          </div>`}).join(''):'<div class="ud" style="margin-top:8px">🔒 ผ่านหน่วยก่อนหน้าให้ได้ 80% ก่อน</div>'}
+          </div>`}).join(''):'<div class="ud" style="margin-top:8px">🔒 ผ่านขั้นก่อนหน้าให้ได้ 80% ก่อน</div>'}
       </div></div>`});
   box.innerHTML=html;
   box.onclick=e=>{const r=e.target.closest('.subrow[data-s]');if(r)openSub(r.dataset.s)};
@@ -671,7 +683,7 @@ function openSub(k){
 function renderStage(){
   const sb=SBK;
   $('subTitle').textContent=sb.k+' '+sb.t;
-  $('subUnit').textContent='หน่วยที่ '+sb.u+' '+sb.ut;
+  $('subUnit').textContent='ขั้นที่ '+sb.u+' '+sb.ut;
   $('stageBar').innerHTML=STAGE.map((s,i)=>
     `<div class="stg ${i<ST?'done':(i===ST?'now':'')}"><i>${i<ST?'✓':i+1}</i><span>${s.n}</span></div>`).join('');
   const pct=pctOf(sb.k);

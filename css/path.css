@@ -457,3 +457,13 @@
 .pyui .subrow .st,.pyui .subrow .sk,.pyui .subrow .sp{display:block!important}
 .pyui .subrow .st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:560px){.pyui .subrow .st{white-space:normal}}
+
+/* --- กล่องอธิบายว่าเส้นทางต่างจากภารกิจในคาบอย่างไร --- */
+.pwhat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pwhat>div{background:#F2F7FC;border:1px solid #CFE0F0;border-radius:12px;padding:11px 15px;
+  font-size:14px;line-height:1.75;color:#3C4C5C}
+.pwhat>div b{color:#2F6AA8}
+.pwhat .pwhat-n{grid-column:1/-1;background:#FFF8E6;border-color:#F0DFAE;color:#7A5A12;text-align:center}
+.pyui .umap{margin-top:6px;font-size:12.5px;color:#6B8299}
+.pyui .umap b{color:#2F6AA8;font-weight:600}
+@media(max-width:700px){.pwhat{grid-template-columns:1fr}}
