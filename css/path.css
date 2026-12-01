@@ -459,14 +459,8 @@
 @media(max-width:560px){.pyui .subrow .st{white-space:normal}}
 
 /* --- กล่องอธิบายว่าเส้นทางต่างจากภารกิจในคาบอย่างไร --- */
-.pwhat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.pwhat>div{background:#F2F7FC;border:1px solid #CFE0F0;border-radius:12px;padding:11px 15px;
-  font-size:14px;line-height:1.75;color:#3C4C5C}
-.pwhat>div b{color:#2F6AA8}
-.pwhat .pwhat-n{grid-column:1/-1;background:#FFF8E6;border-color:#F0DFAE;color:#7A5A12;text-align:center}
 .pyui .umap{margin-top:6px;font-size:12.5px;color:#6B8299}
 .pyui .umap b{color:#2F6AA8;font-weight:600}
-@media(max-width:700px){.pwhat{grid-template-columns:1fr}}
 
 /* ===== แบนเนอร์ธีม Pythonia บนหน้าเส้นทาง ===== */
 .pbanner{position:relative;overflow:hidden;background:#121A24;border-bottom:3px solid #D9A017}
@@ -485,7 +479,7 @@
   background:rgba(246,197,68,.12);border:1px solid rgba(246,197,68,.4);color:#F6C544}
 
 /* ===== กล่องอธิบายเมนู ===== */
-.pwhat{background:#fff;border:2px solid #E6EAF5;border-radius:18px;padding:22px 26px;margin-bottom:18px}
+.pwhat{display:block!important;background:#fff;border:2px solid #E6EAF5;border-radius:18px;padding:22px 26px;margin-bottom:18px}
 .pwhat h2{margin:0 0 8px;font-size:20px;color:#2B3A4A}
 .pw-lead{margin:0 0 16px;font-size:15.5px;line-height:1.85;color:#44525F}
 .pw-lead b{color:#2F6AA8}
