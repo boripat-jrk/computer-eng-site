@@ -1,4 +1,4 @@
-/* ระบบสัตว์เลี้ยง: ปลดล็อกตาม XP • รับเลี้ยง ตั้งชื่อ • ความผูกพันและวิวัฒนาการ 3 ร่าง */
+/* ระบบยูนิตผู้ช่วย: ปลดล็อกตาม XP • รับเลี้ยง ตั้งชื่อ • ความผูกพันและวิวัฒนาการ 3 ร่าง */
 (function () {
   const T = window.T2, W = window.WARDROBE_SVG;
   /* ร่าง 1–3: ร่าง 2 มีผ้าพันคอ ร่าง 3 มีออร่าและมงกุฎเล็ก */
@@ -72,7 +72,7 @@
   window.PETS.sort((a, b) => (a.xp - b.xp) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0));
   const P = id => PETS.find(p => p.id === id);
   window.petSVG = (id, st = 1, size = 80, cls = '') => { const p = P(id); if (!p) return ''; return `<svg class="pet-svg ${cls}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-label="${p.name}">${p.svg(st)}</svg>`; };
-  /* ให้รูปหน่วย (อวตาร) แสดงสัตว์เลี้ยงที่มุมซ้ายล่าง */
+  /* ให้รูปหน่วย (อวตาร) แสดงยูนิตผู้ช่วยที่มุมซ้ายล่าง */
   PETS.forEach(p => { W.pet['p_' + p.id] = (c, h) => `<g transform="translate(-2 82) scale(.36)">${p.svg((h.eq || {}).petSt || 1)}</g>`; });
   const STAGES = [[0, 'ร่างแรก'], [120, 'ร่างเติบโต'], [400, 'ร่างตำนาน']];
   delete window.WARDROBE.pet;
@@ -94,5 +94,5 @@
     T.save(); T.petSync(); return 'ok'; };
   let lastOpen = -1;
   T.on(() => { if (!T.ready || !T.user) return; T.petSync(); const n = PETS.filter(p => !p.starter && T.petOpen(p)).length;
-    if (lastOpen >= 0 && n > lastOpen) { const p = PETS.filter(p => !p.starter && T.petOpen(p)).pop(); setTimeout(() => T.toast(`🐾 ปลดล็อกสัตว์เลี้ยงใหม่: ${p.name}`, 'ไปรับเลี้ยงที่เมนูนักเรียน › สัตว์เลี้ยง', 'badge'), 2200); } lastOpen = n; });
+    if (lastOpen >= 0 && n > lastOpen) { const p = PETS.filter(p => !p.starter && T.petOpen(p)).pop(); setTimeout(() => T.toast(`🐾 ปลดล็อกยูนิตผู้ช่วยใหม่: ${p.name}`, 'ไปรับเลี้ยงที่เมนูนักเรียน › ยูนิตผู้ช่วย', 'badge'), 2200); } lastOpen = n; });
 })();

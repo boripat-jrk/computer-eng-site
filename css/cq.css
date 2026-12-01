@@ -201,3 +201,51 @@
 .cq-world .ustory{margin:-4px 0 14px;padding:10px 14px;background:var(--py-parch);
   border-left:3px solid var(--py-gold);border-radius:0 10px 10px 0;
   font-size:14px;line-height:1.75;color:#6B5A34;max-width:900px}
+
+/* --- หอจดหมายเหตุ เส้นเวลามนุษยชาติ --- */
+.tl-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:14px}
+.tl-top>div b{display:block;font:700 30px var(--h);color:var(--py-blue-d);line-height:1}
+.tl-top>div span{font-size:13px;color:var(--muted)}
+.tl-top .tl-note{flex:1;min-width:240px;background:var(--py-parch);border:1px solid #E7DCC2;
+  border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.7;color:#6B5A34}
+.tl-bar{height:9px;background:#EBE2CC;border-radius:6px;overflow:hidden;margin-bottom:6px}
+.tl-bar i{display:block;height:100%;border-radius:6px;
+  background:linear-gradient(90deg,#C8A24A,#B07A12,#4C8FD4,#1F7A5C,#7A5ACF,#B0333A)}
+.tl-era{display:flex;align-items:baseline;gap:10px;margin:26px 0 10px;padding-left:13px;
+  border-left:5px solid var(--ec)}
+.tl-era b{font:700 18px var(--h);color:var(--ec)}
+.tl-era span{font-size:13px;color:var(--muted)}
+.tl-node{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:14px;
+  border:2px solid var(--line);border-left:6px solid var(--ec);border-radius:14px;background:#fff;
+  padding:13px 18px;margin:0 0 9px;cursor:pointer;transition:transform .14s,box-shadow .14s}
+.tl-node:hover{transform:translateX(4px);box-shadow:0 10px 26px rgba(17,26,94,.1)}
+.tl-node .yr{font:700 15px var(--h);color:var(--ec)}
+.tl-node .ti{font:600 16.5px var(--h);line-height:1.35;color:var(--ink)}
+.tl-node .ti small{display:block;font:400 13px var(--b);color:var(--muted);margin-top:3px;line-height:1.6}
+.tl-node .ti em{font-style:normal;font-size:11.5px;background:#E8F3EA;color:#1F7A5C;
+  border-radius:6px;padding:2px 7px;margin-left:5px;vertical-align:2px}
+.tl-node .ar{font:600 13px var(--h);color:var(--muted);text-align:right}
+.tl-node.lk{background:#F7F5EF;border-color:#E2DAC8;border-left-color:#CFC4AA;cursor:default}
+.tl-node.lk:hover{transform:none;box-shadow:none}
+.tl-node.lk .yr,.tl-node.lk .ti{color:#A79B82;letter-spacing:1px}
+.tl-node.lk .ti small{letter-spacing:0;color:#B3A992}
+@media(max-width:700px){.tl-node{grid-template-columns:1fr 46px;gap:8px}
+  .tl-node .yr{grid-column:1/-1}}
+.tl-modal{position:fixed;inset:0;z-index:300;background:rgba(14,22,32,.62);
+  display:grid;place-items:center;padding:20px;animation:tlf .16s ease}
+@keyframes tlf{from{opacity:0}to{opacity:1}}
+.tl-card{position:relative;max-width:620px;width:100%;background:var(--py-parch);
+  border:1px solid var(--py-gold-d);border-radius:18px;padding:28px 30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);max-height:86vh;overflow:auto}
+.tl-card h3{margin:4px 0 14px;font-size:24px;color:var(--py-ink)}
+.tl-card p{margin:0 0 16px;font-size:16px;line-height:2;color:#43525F}
+.tl-eb{font:600 12px var(--h);letter-spacing:1.4px;color:var(--ec);text-transform:uppercase}
+.tl-x{position:absolute;top:14px;right:16px;border:0;background:rgba(0,0,0,.06);
+  width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px;color:#6B5A34}
+.tl-why{background:#F2F7FC;border:1px solid #CFE0F0;border-radius:12px;padding:14px 16px;
+  font-size:14.5px;line-height:1.9;color:#2F4A66}
+.tl-why b{color:var(--py-blue-d);font-size:12.5px;letter-spacing:.3px}
+.tl-foot{display:flex;gap:16px;align-items:flex-start;background:var(--py-parch)}
+.tl-foot .em{font-size:30px}
+.tl-foot b{display:block;font:700 17px var(--h);color:var(--py-ink);margin-bottom:5px}
+.tl-foot p{margin:0;font-size:14.5px;line-height:1.95;color:#5F6E7C}

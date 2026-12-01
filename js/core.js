@@ -188,16 +188,18 @@
       <a class="brand" href="index.html"><span class="logo"><i data-lucide="cpu"></i></span><span><b>${COURSE.short}</b><small>${COURSE.lv} • เตรียมวิศวะคอมฯ</small></span></a>
       <nav class="mainnav">
         <a href="index.html" class="${active === 'home' ? 'on' : ''}"><i data-lucide="house"></i>หน้าแรก</a>
-        <div class="dd"><button class="dd-btn ${active === 'units' ? 'on' : ''}"><i data-lucide="map"></i>แผนที่โลก<i data-lucide="chevron-down" class="sm"></i></button><div class="dd-menu lmenu" id="lmenu"></div></div>
+        <div class="dd"><button class="dd-btn ${active === 'units' ? 'on' : ''}"><i data-lucide="map"></i>แผนที่เขต<i data-lucide="chevron-down" class="sm"></i></button><div class="dd-menu lmenu" id="lmenu"></div></div>
         <a href="missions.html" class="${active === 'missions' ? 'on' : ''}"><i data-lucide="target"></i>ภารกิจทั้งหมด<span class="ncnt" id="msCnt"></span></a>
         <a href="sidequests.html" class="${active === 'side' ? 'on' : ''}"><i data-lucide="compass"></i>ภารกิจรอง</a>
         <a href="leaderboard.html" class="${active === 'board' ? 'on' : ''}"><i data-lucide="route"></i>การเดินทาง</a>
+        <a href="timeline.html" class="${active === 'timeline' ? 'on' : ''}"><i data-lucide="history"></i>หอจดหมายเหตุ</a>
         <a href="points.html" class="${active === 'points' ? 'on' : ''}"><i data-lucide="star"></i>แต้มสะสม</a>
         <div class="dd"><button class="dd-btn"><i data-lucide="backpack"></i>เมนูนักเรียน<i data-lucide="chevron-down" class="sm"></i></button>
           <div class="dd-menu">
             <a href="profile.html"><i data-lucide="medal"></i>โปรไฟล์และเหรียญของฉัน</a>
-            <div class="dd-grp"><small><i data-lucide="sparkles"></i>ตัวละครของฉัน</small><div class="dd-tabs"><a href="#" data-wardrobe>🎨 แต่งตัว</a><a href="pets.html">🐾 สัตว์เลี้ยง</a></div></div>
+            <div class="dd-grp"><small><i data-lucide="sparkles"></i>ตัวละครของฉัน</small><div class="dd-tabs"><a href="#" data-wardrobe>🎨 แต่งตัว</a><a href="pets.html">🐾 ยูนิตผู้ช่วย</a></div></div>
             <a href="index.html#units"><i data-lucide="book-open"></i>หน่วยการเรียนทั้งหมด</a>
+            <a href="timeline.html"><i data-lucide="history"></i>หอจดหมายเหตุ เส้นเวลามนุษยชาติ</a>
             <a href="sidequests.html"><i data-lucide="compass"></i>ภารกิจรองตามสาย</a>
             <a href="leaderboard.html"><i data-lucide="route"></i>กระดานการเดินทาง</a>
             <a href="${COURSE.links.score}" target="_blank" rel="noopener"><i data-lucide="clipboard-list"></i>ตรวจสอบคะแนน</a>

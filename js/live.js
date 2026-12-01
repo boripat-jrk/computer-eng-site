@@ -2,7 +2,7 @@
 (function () {
   const T = window.T2; if (!T) return;
   const esc = s => T.esc(s == null ? '' : String(s));
-  const PAGE = { 'index': 'หน้าแรก', 'missions': 'ภารกิจทั้งหมด', 'unit': 'หน่วยการเรียน', 'profile': 'โปรไฟล์', 'points': 'แต้มสะสม', 'leaderboard': 'อันดับ', 'pets': 'สัตว์เลี้ยง', 'attendance': 'เช็กชื่อ', 'teacher': 'เมนูครู', 'game': 'เกม' };
+  const PAGE = { 'index': 'หน้าแรก', 'missions': 'ภารกิจทั้งหมด', 'unit': 'หน่วยการเรียน', 'profile': 'โปรไฟล์', 'points': 'แต้มสะสม', 'leaderboard': 'อันดับ', 'pets': 'ยูนิตผู้ช่วย', 'timeline': 'หอจดหมายเหตุ', 'attendance': 'เช็กชื่อ', 'teacher': 'เมนูครู', 'game': 'เกม' };
   const page = (location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
   const onLesson = page === 'lesson', lessonId = +new URLSearchParams(location.search).get('id') || 0;
   const where = () => onLesson ? { lid: 'l' + lessonId, sec: window.LESSON_CUR ? LESSON_CUR() : '' } : { lid: 'p:' + page, sec: '' };
