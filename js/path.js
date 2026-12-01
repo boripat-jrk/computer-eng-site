@@ -28,7 +28,7 @@ function save() {
     }
   }, 900);
 }
-window.PATH_XP = n => { try { if (window.T2 && T2.addXP) T2.addXP(n, 'path'); } catch (e) {} };
+window.PATH_XP = n => { try { if (window.T2 && T2.addXP) T2.addXP(n, 'เส้นทางการเรียนรู้ไพทอน'); } catch (e) {} };
 
 /* ---------- หน้าต่างและข้อความแจ้ง ---------- */
 function modal(title, html) {
@@ -823,16 +823,46 @@ function finishSub(){
 window.openSub=openSub;
 
 
-/* ---------- แถบหัว: ระดับ ความต่อเนื่อง ภารกิจรายวัน ---------- */
+/* ---------- แถบหัว: ความคืบหน้า เหรียญตรา และเป้าหมายถัดไป ---------- */
+function nextGoal() {
+  const s = LS();
+  const b = BADGE.find(x => s.badges.indexOf(x.id) < 0 && !x.chk(statOf()));
+  if (b) return { t: 'เหรียญตราถัดไป · ' + b.n, d: b.d };
+  const nx = SUBS.find(x => !subDone(x.k));
+  return nx ? { t: 'บทถัดไป · ' + nx.k + ' ' + nx.t, d: 'ทำให้ถูกตั้งแต่ครั้งแรก 80% เพื่อผ่าน' }
+            : { t: 'ผ่านครบทุกบทแล้ว', d: 'กลับมาทบทวนบทไหนก็ได้ ไม่เสียคะแนน' };
+}
+function statOf() { const s = LS(); return { items: s.items, subs: s.subs, maxcombo: s.maxcombo, retry: s.retry, streak: streak() }; }
+function nextSub() { return SUBS.find(x => !subDone(x.k) && unlockedSub(x.k)) || SUBS[0]; }
+
 function drawHead() {
   const s = LS(), L = lvl(), done = SUBS.filter(x => subDone(x.k)).length;
   const h = $('pHead'); if (!h) return;
+  const inLv = s.xp % 100, g = nextGoal(), nx = nextSub();
   h.innerHTML = `
-    <div class="ph-s"><b>${done}</b><span>บทที่ผ่าน</span></div>
-    <div class="ph-s"><b>${s.xp}</b><span>XP</span></div>
-    <div class="ph-s"><b>${L}</b><span>ระดับ</span></div>
-    <div class="ph-s"><b>🔥 ${streak()}</b><span>วันต่อเนื่อง</span></div>
-    <div class="ph-d">${dailyList().map(d => `<span class="${d.a >= d.b ? 'ok' : ''}">${d.a >= d.b ? '✓' : '○'} ${d.t}</span>`).join('')}</div>`;
+    <div class="ph-top">
+      <div class="ph-lv"><span class="ph-badge">Lv ${L}</span>
+        <div class="ph-xpw"><div class="ph-xpb"><i style="width:${inLv}%"></i></div>
+          <small>${s.xp} XP · อีก ${100 - inLv} XP ขึ้นระดับ ${L + 1}</small></div></div>
+      <div class="ph-stats">
+        <div><b>${done}/${SUBS.length}</b><span>บทที่ผ่าน</span></div>
+        <div><b>${s.items}</b><span>โจทย์ที่ถูก</span></div>
+        <div><b>🔥 ${streak()}</b><span>วันต่อเนื่อง</span></div>
+        <div><b>${s.maxcombo}</b><span>คอมโบสูงสุด</span></div>
+      </div>
+    </div>
+    <div class="ph-go">
+      <div><small>ทำต่อจากตรงนี้</small><b>${nx.k} ${nx.t}</b></div>
+      <button class="btn gold" id="pGo">▶ เริ่มเลย</button>
+    </div>
+    <div class="ph-next">🎯 ${g.t}<span>${g.d}</span></div>
+    <div class="ph-daily">${dailyList().map(d => `<span class="${d.a >= d.b ? 'ok' : ''}">
+      ${d.a >= d.b ? '✓' : '○'} ${d.t} <i>${d.a}/${d.b}</i></span>`).join('')}</div>
+    <details class="ph-bd"><summary>🎖 เหรียญตรา ${s.badges.length}/${BADGE.length}</summary>
+      <div class="bdgrid">${BADGE.map(b => { const got = s.badges.indexOf(b.id) >= 0;
+        return `<div class="bdg ${got ? 'got' : ''}"><span>${got ? '🎖' : '🔒'}</span>
+          <b>${got ? b.n : '· · ·'}</b><small>${b.d}</small></div>`; }).join('')}</div></details>`;
+  const gb = $('pGo'); if (gb) gb.onclick = () => openSub(nextSub().k);
 }
 
 /* ---------- เริ่มทำงาน ---------- */
