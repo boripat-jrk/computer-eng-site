@@ -165,14 +165,19 @@ const bulkView=()=>{
 
 /* ---------- ส่งผลเช็คชื่อไปลงชีทโดยตรง ---------- */
 const ST2TH={P:'มา',L:'สาย',A:'ขาด',S:'ลาป่วย',B:'ลากิจ',E:'ลา'};
-const sheetOn=()=>!!(window.SHEET_HOOK&&window.SHEET_TOKEN);
+const sheetOn=()=>!!window.SHEET_HOOK;
+/* พิสูจน์ว่าเป็นครูด้วยบัญชี Google ที่ล็อกอินอยู่ ไม่ใช้รหัสลับฝังในหน้าเว็บ
+   สคริปต์ฝั่งชีทจะเอา token นี้ไปตรวจกับ Firebase แล้วเทียบอีเมลกับรายชื่อครู */
+const idTok=async()=>{try{const u=T2.fb&&T2.fb.auth&&T2.fb.auth.currentUser;return u?await u.getIdToken():'';}catch(e){return '';}};
 const toSheet=async(users,getV)=>{
  if(!sheetOn())return null;
  const rows=users.map(u=>({room:String(u._room||'').replace(/^ม\.?\s*/,''),
    no:u._no<999?u._no:'', name:u._nick||u.nick||'', status:ST2TH[getV(u)]||''}))
    .filter(r=>r.no!==''&&r.status);
  if(!rows.length)return null;
- const body=JSON.stringify({token:SHEET_TOKEN,date:day,rows:rows});
+ const tok=await idTok();
+ if(!tok)return {err:'ยังไม่ได้เข้าสู่ระบบ'};
+ const body=JSON.stringify({idToken:tok,date:day,rows:rows});
  const head={'Content-Type':'text/plain;charset=utf-8'};
  try{
    const r=await fetch(SHEET_HOOK,{method:'POST',headers:head,body:body,redirect:'follow'});
@@ -207,7 +212,8 @@ const save=async()=>{const {db,doc,setDoc}=T2.fb,b=document.getElementById('atSa
   const s=await toSheet(list(),u=>draft[u.id]);
   if(s&&s.err)T2.toast('ส่งลงชีทไม่สำเร็จ',s.err+' · ข้อมูลยังอยู่ในระบบเว็บครบ','err');
   else if(s&&s.missed&&s.missed.length)T2.toast('📊 ลงชีทแล้ว '+s.wrote+' คน','ไม่พบในชีท '+s.missed.length+' คน: '+s.missed.slice(0,3).join(' · ')+(s.missed.length>3?' …':''),'err');
-  else if(s)T2.toast('📊 ลงชีทแล้ว '+s.wrote+' คน',s.blind?'เปิดชีทตรวจอีกครั้งเพื่อความแน่ใจ':'ตรวจที่ชีทเช็คชื่อได้เลย');
+  else if(s&&s.blind)T2.toast('ส่งไปที่ชีทแล้ว '+s.wrote+' คน','อ่านคำตอบจากชีทไม่ได้ จึงยังยืนยันไม่ได้ว่าลงครบ โปรดเปิดชีทตรวจ');
+  else if(s)T2.toast('📊 ลงชีทแล้ว '+s.wrote+' คน','ตรวจที่ชีทเช็คชื่อได้เลย');
   T2.toast(tab==='bulk'?`บันทึกเช็คชื่อทุกห้องแล้ว (${list().length} คน)`:`บันทึกเช็คชื่อ ${room} แล้ว`,`มา ${c.P} • สาย ${c.L} • ขาด ${c.A} • ลา ${LV(c)}`);}catch(e){T2.toast('บันทึกไม่สำเร็จ',e.code||'','err');}draw();};
 const csv=()=>{const L=list(),dates=[...new Set(L.flatMap(u=>Object.keys(attOf(u))))].sort();const rows=[['เลขที่','ชื่อเล่น','ชื่อ-สกุล',...dates,'มา','สาย','ขาด','ลา','ร้อยละ']];
  L.forEach(u=>{const a=attOf(u),c={P:0,L:0,A:0,S:0,B:0,E:0};dates.forEach(d=>a[d]&&c[a[d]]++);const tot=dates.filter(d=>a[d]).length;rows.push([u._no<999?u._no:'',u._nick||u.nick||'',u._name,...dates.map(d=>a[d]?ST[a[d]][0]:''),c.P,c.L,c.A,LV(c),tot?Math.round((c.P+c.L)/tot*100):'']);});

@@ -3,22 +3,59 @@
  * ===========================================================
  * ติดตั้งครั้งเดียว แล้วเว็บจะส่งผลเช็คชื่อมาลงชีทให้ทุกครั้งที่กดบันทึก
  *
+ * เรื่องความปลอดภัย
+ * ไม่ใช้รหัสลับ เพราะไฟล์ฝั่งเว็บเปิดอ่านได้ทุกคน รหัสที่ฝังไว้จึงไม่เป็นความลับจริง
+ * แทนที่ด้วยการให้เว็บส่ง Firebase ID token ของบัญชี Google ที่ล็อกอินอยู่มาด้วย
+ * สคริปต์นี้เอา token ไปถาม Firebase ว่าเป็นของจริงและเป็นของใคร
+ * แล้วเขียนลงชีทเฉพาะเมื่ออีเมลอยู่ในรายชื่อ TEACHERS ด้านล่าง
+ * ใครที่ไม่ได้ล็อกอินด้วยบัญชีครู ต่อให้รู้ URL นี้ก็เขียนอะไรไม่ได้
+ *
  * วิธีติดตั้ง
  * 1. เปิดชีท "เช็คชื่อนักเรียน ภาคเรียนที่ 2-2569"
  * 2. เมนู ส่วนขยาย (Extensions) → Apps Script
  * 3. ลบโค้ดเดิมในไฟล์ Code.gs ทิ้ง แล้ววางโค้ดทั้งหมดนี้ลงไป
- * 4. แก้ TOKEN ด้านล่างเป็นรหัสลับของครูเอง (ตั้งเองได้ ห้ามบอกใคร)
+ * 4. ตรวจ TEACHERS และ FB_KEY ด้านล่างให้ตรงกับโปรเจกต์ Firebase ของเว็บ
  * 5. กด Deploy → New deployment → เลือก Web app
  *      Execute as:        Me
  *      Who has access:    Anyone
- *    แล้วกด Deploy และอนุญาตสิทธิ์
- * 6. คัดลอก Web app URL ที่ได้ มาวางใน js/config.js ของเว็บ
- *    ที่บรรทัด window.SHEET_HOOK = '...'  และวาง TOKEN ที่ SHEET_TOKEN
+ *    แล้วกด Deploy และอนุญาตสิทธิ์ (ครั้งแรกจะขอสิทธิ์เรียกเว็บภายนอกด้วย)
+ * 6. คัดลอก Web app URL ที่ได้ มาวางใน js/config.js ที่ window.SHEET_HOOK
  *
  * หมายเหตุ: ทุกครั้งที่แก้ไฟล์นี้ ต้อง Deploy ใหม่เป็น New version
  */
 
-const TOKEN = 'pythonia-1dc8cbb8b1830596f9da';
+/* อีเมลที่มีสิทธิ์เขียนลงชีท ต้องตรงกับ TEACHER_EMAILS ใน js/config.js */
+const TEACHERS = ['kruboripat.jrk@gmail.com', 'boripat@kw.ac.th'];
+
+/* Web API key ของโปรเจกต์ Firebase computer-eng-kw
+   ค่านี้เปิดเผยได้ตามปกติของ Firebase ลำพังตัวมันเองใช้เขียนอะไรไม่ได้ */
+const FB_KEY = 'AIzaSyDcYyj8BXLKLjKJOAlgzmmJ7HEkoK3uKHU';
+
+/**
+ * ถาม Firebase ว่า ID token นี้ของจริงไหม และเป็นของใคร
+ * คืนอีเมลถ้าเป็นครู คืน null ถ้าไม่ใช่
+ */
+/* รันฟังก์ชันนี้หนึ่งครั้งจากหน้า Apps Script เมื่อ Google ขอสิทธิ์ใหม่
+   (เช่น หลังแก้โค้ดให้เรียกเว็บภายนอกเป็นครั้งแรก) */
+function authorise() { return teacherOf('trigger-consent'); }
+
+function teacherOf(idToken) {
+  if (!idToken) return null;
+  try {
+    const res = UrlFetchApp.fetch(
+      'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY,
+      { method: 'post', contentType: 'application/json',
+        payload: JSON.stringify({ idToken: idToken }), muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return null;
+    const u = (JSON.parse(res.getContentText()).users || [])[0];
+    /* ต้องยืนยันอีเมลแล้ว กันคนสมัครบัญชีด้วยอีเมลครูแล้วไม่ยืนยัน */
+    if (!u || !u.email || u.emailVerified !== true) return null;
+    const email = String(u.email).toLowerCase();
+    return TEACHERS.indexOf(email) >= 0 ? email : null;
+  } catch (err) {
+    return null;
+  }
+}
 
 /* ---- ตำแหน่งในชีท ---- */
 /* แปลงเป็นรหัสย่อที่ชีทใช้: มา / ส / ข / ล  (ลาป่วยและลากิจลงเป็น ล เหมือนเดิม) */
@@ -37,7 +74,8 @@ const CFG = {
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
-    if (body.token !== TOKEN) return out({ ok: false, error: 'token ไม่ถูกต้อง' });
+    const teacher = teacherOf(body.idToken);
+    if (!teacher) return out({ ok: false, error: 'ต้องเข้าสู่ระบบด้วยบัญชีครูก่อน' });
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sh = ss.getSheetByName(CFG.sheetName);
@@ -77,7 +115,7 @@ function doPost(e) {
     const stRow = CFG.dateRow + 2;
     if (sh.getRange(stRow, col).getValue() !== 'งด') sh.getRange(stRow, col).setValue('เรียน');
 
-    return out({ ok: true, wrote: wrote, missed: missed, col: col, date: body.date });
+    return out({ ok: true, wrote: wrote, missed: missed, col: col, date: body.date, by: teacher });
   } catch (err) {
     return out({ ok: false, error: String(err) });
   }
