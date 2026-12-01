@@ -2,17 +2,17 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>แต้มสะสม | Code Quest • เตรียมวิศวกรรมคอมพิวเตอร์ (ม.4)</title>
-<meta name="theme-color" content="#0B2E5C">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231F77D0'/><text x='50' y='67' font-size='46' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>CQ</text></svg>">
+<title>แต้มสะสม | Pythonia • เตรียมวิศวกรรมคอมพิวเตอร์ (ม.4)</title>
+<meta name="theme-color" content="#1A2430">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261124cq3">
-<script src="js/icons.js?v=20261124cq3"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261124cq3">
+<link rel="stylesheet" href="css/style.css?v=20261201py1">
+<script src="js/icons.js?v=20261201py1"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201py1">
 </head>
 <body class="pt-page">
 <main class="wrap pt-wrap" id="pt"><p class="muted">กำลังโหลด...</p></main>
-<script src="js/config.js?v=20261124cq3"></script><script src="js/data.js?v=20261124cq3"></script><script src="js/hero.js?v=20261124cq3"></script><script src="js/core.js?v=20261124cq3"></script><script src="js/addons.js?v=20261124cq3"></script><script src="js/live.js?v=20261124cq3"></script><script src="js/v3.js?v=20261124cq3"></script><script src="js/v4.js?v=20261124cq3"></script><script src="js/v5.js?v=20261124cq3"></script><script src="js/pets.js?v=20261124cq3"></script>
+<script src="js/config.js?v=20261201py1"></script><script src="js/data.js?v=20261201py1"></script><script src="js/hero.js?v=20261201py1"></script><script src="js/core.js?v=20261201py1"></script><script src="js/addons.js?v=20261201py1"></script><script src="js/live.js?v=20261201py1"></script><script src="js/v3.js?v=20261201py1"></script><script src="js/v4.js?v=20261201py1"></script><script src="js/v5.js?v=20261201py1"></script><script src="js/pets.js?v=20261201py1"></script>
 <script>
 addEventListener('DOMContentLoaded',()=>{T2.boot('points');
 const E=s=>T2.esc(s==null?'':String(s)),$=s=>document.querySelector(s),box=$('#pt');
@@ -60,7 +60,7 @@ const give=async()=>{const r=RS(why),n=+amt,note=(whyTxt.trim()||r[2]),comp=r[0]
 const giveTab=()=>{const L=D.users.filter(u=>u._room===room).sort((a,b)=>a._no-b._no);
  return `<div class="tabs pt-rooms">${ROOMS.map(r=>`<button data-room="${r}" class="${r===room?'on':''}">${r} <small>${D.users.filter(u=>u._room===r).length}</small></button>`).join('')}</div>
  <div class="row pt-tools"><button class="btn sm ghost" data-selall>เลือกทั้งห้อง</button><button class="btn sm ghost" data-clr>ล้างที่เลือก</button><input class="pt-num" id="ptNum" inputmode="numeric" autocomplete="off" placeholder="พิมพ์เลขที่ แล้วกด Enter" title="เลือกหลายคนได้ เช่น 3,7,12 หรือ 5-9"><button class="btn sm ghost ${T2.rnOn()?'on':''}" data-rn>👤 ชื่อจริง ${T2.rnOn()?'เปิด':'ปิด'}</button><span class="muted">รวมห้อง ${L.reduce((a,u)=>a+tot(u),0)} แต้ม</span></div>
- ${L.length?`<div class="pt-stu">${L.map(u=>`<button class="pt-s ${sel.has(u.id)?'on':''}" data-s="${u.id}"><span class="pt-no">${u._no<999?u._no:'-'}</span>${heroSVG(u.hero,0,40)}<span class="pt-n"><b>${E(u.nick||'ยังไม่ตั้งชื่อฮีโร่')}</b>${nameOf(u)?`<small class="rn">${nameOf(u)}</small>`:''}</span><em>${tot(u)}</em></button>`).join('')}</div>`:'<p class="muted">ยังไม่มีนักเรียนห้องนี้เข้าใช้งาน</p>'}
+ ${L.length?`<div class="pt-stu">${L.map(u=>`<button class="pt-s ${sel.has(u.id)?'on':''}" data-s="${u.id}"><span class="pt-no">${u._no<999?u._no:'-'}</span>${heroSVG(u.hero,0,40)}<span class="pt-n"><b>${E(u.nick||'ยังไม่ตั้งชื่อหน่วย')}</b>${nameOf(u)?`<small class="rn">${nameOf(u)}</small>`:''}</span><em>${tot(u)}</em></button>`).join('')}</div>`:'<p class="muted">ยังไม่มีนักเรียนห้องนี้เข้าใช้งาน</p>'}
  ${sel.size?'':'<div class="pt-hintbar">👆 แตะชื่อนักเรียนเพื่อเปิดแผงให้แต้ม</div>'}<div class="pt-bar-give card ${mode==='m'?'minus':''} ${mini?'mini':''} ${sel.size?'':'hide'}"><button class="pt-x" data-clr title="ปิดแผงให้แต้ม">✕</button><button class="pt-mini" data-mini title="${mini?'ขยายแผง':'ย่อแผงเพื่อเลือกชื่อ'}">${mini?'▴ ขยาย':'▾ ย่อ'}</button><div class="pt-mode"><button class="${mode==='p'?'on':''}" data-mode="p">➕ ให้แต้มตาม 6 สมรรถนะ</button><button class="${mode==='m'?'on':''}" data-mode="m">➖ ข้อตกลงห้องเรียน</button></div><div class="pt-why">${mode==='p'?Object.entries(PT_COMP).filter(([k])=>k!=='RULE').map(([k,c])=>`<div class="pt-cg" style="--c:${c.c}"><small title="${c.t}">${c.em} ${c.t}</small>${PT_REASONS.map((r,i)=>r[0]===k?`<button class="chip ${'p'+i===why?'on':''}" data-why="p${i}">${r[2]} <i>+${r[1]}</i></button>`:'').join('')}</div>`).join(''):PT_MINUS.map((r,i)=>`<button class="chip ${'m'+i===why?'on':''} ${r[1]<0?'neg':''}" data-why="m${i}">${r[2]} <i>${r[1]>0?'+':''}${r[1]}</i></button>`).join('')}</div><div class="pt-why2"><input id="whyC" maxlength="40" value="${E(whyTxt)}" placeholder="หรือพิมพ์เหตุผลเอง"></div>
  <div class="pt-amt">${(mode==='m'?[-1,-2,-3,1]:[1,2,3,5]).map(n=>`<button class="${n===amt?'on':''} ${n<0?'neg':''}" data-amt="${n}">${n>0?'+':''}${n}</button>`).join('')}<button class="btn ${amt<0?'danger':'gold'}" id="giveB">${amt<0?'หักแต้ม':'ให้แต้ม'} ${sel.size?sel.size+' คน':''}</button></div></div>`;};
 const codeTab=()=>{const now=Date.now(),cnt={};D.users.forEach(u=>Object.keys(u.claims||{}).forEach(h=>cnt[h]=(cnt[h]||0)+1));
@@ -96,7 +96,7 @@ const makeCodes=async()=>{const pts=+$('#cP').value,note=$('#cN').value.trim()||
  draw();};
 const printCodes=list=>{const C=T2.codes(),w=open('','_blank');if(!w){T2.toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์','อนุญาตป๊อปอัปแล้วลองใหม่','err');return;}
  w.document.write(`<!doctype html><meta charset="utf-8"><title>รหัสรับแต้ม</title><style>body{font-family:Kanit,Sarabun,sans-serif;margin:16px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.c{border:2px dashed #94A3B8;border-radius:14px;padding:14px;text-align:center;break-inside:avoid}.c b{display:block;font-size:34px;letter-spacing:6px;font-family:monospace}.c small{color:#475569}h1{font-size:18px}@media print{button{display:none}}</style><h1>รหัสรับแต้ม • เทคโนโลยี 2 • technology-2.boripat.com/points.html</h1><button onclick="print()">พิมพ์</button><div class="g">${list.map(c=>{const m=C[c.h]||c;return `<div class="c"><small>🌟 ${m.pts} แต้ม • ${T2.esc(m.note||'')}</small><b>${c.code}</b><small>${m.room||'ทุกห้อง'} • ใช้ได้ถึง ${m.exp?dt(m.exp):'-'}</small></div>`}).join('')}</div>`);w.document.close();};
-const csv=()=>{const d=sessionStorage.getItem('pt-day')||dayKey(Date.now()),codes=T2.codes();const rows=[['ห้อง','เลขที่','ชื่อ-สกุล','ชื่อเล่น','ชื่อฮีโร่','ครูให้','รหัส','รวมวันนี้','สะสม']];
+const csv=()=>{const d=sessionStorage.getItem('pt-day')||dayKey(Date.now()),codes=T2.codes();const rows=[['ห้อง','เลขที่','ชื่อ-สกุล','ชื่อเล่น','ชื่อหน่วย','ครูให้','รหัส','รวมวันนี้','สะสม']];
  D.users.forEach(u=>{const b=D.bonus[u.id]||{};const g=(b.plog||[]).filter(x=>dayKey(x.at)===d).reduce((a,x)=>a+x.pts,0);const c=Object.entries(u.claims||{}).filter(([h,at])=>dayKey(at)===d).reduce((a,[h])=>a+((codes[h]||{}).pts||0),0);if(g+c)rows.push([u._room,u._no<999?u._no:'',u._name,u._nick,u.nick||'',g,c,g+c,tot(u)]);});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));a.download=`แต้มสะสม-${d}.csv`;a.click();};
 

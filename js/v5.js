@@ -31,7 +31,7 @@
   });
   const add = (k, list) => WD[k].items.push(...list);
   add('hat', [['catears', 'หูแมว', 2], ['hardhat', 'หมวกนิรภัยวิศวกร', 3], ['antenna', 'เสาอากาศหุ่นยนต์', 4], ['flame', 'ผมไฟ', null, s => ub(s, 'streak3'), 'เข้าเรียนต่อเนื่อง 3 วัน']]);
-  add('eyes', [['mask', 'หน้ากากฮีโร่', 4], ['matrix', 'แว่นโค้ดเดอร์', 5]]);
+  add('eyes', [['mask', 'หน้ากากหน่วย', 4], ['matrix', 'แว่นโค้ดเดอร์', 5]]);
   add('neck', [['tie', 'เนกไทนักธุรกิจ', 3], ['chain', 'สร้อยพลังงาน', 4]]);
   WD.skin.items.splice(1, 0, ['student', 'ชุดนักเรียน', 0]); add('skin', [['pixel', 'ชุดพิกเซล', 3], ['silk', 'ชุดลายผ้าไหม', 4], ['ninja', 'ชุดนินจาไซเบอร์', 5]]);
   add('bg', [['clouds', 'ท้องฟ้าใส', 1], ['night', 'ท้องฟ้ายามค่ำ', 5]]);
@@ -144,6 +144,6 @@
   T && (T.heroPhoto = (h, lv, name) => { const c = HERO_CLASSES[(h || {}).cls] || Object.values(HERO_CLASSES)[0], E = (h || {}).eq || {};
     const svg = heroFull(h, lv).replace('<svg class="hf-svg" viewBox="0 0 200 300"', `<svg viewBox="0 0 200 300" width="600" height="900"><defs><radialGradient id="pbg" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></radialGradient></defs><rect width="200" height="300" fill="url(#pbg)"/>${E.bg && W.bg[E.bg] ? `<g transform="scale(2.5) translate(-20 0)">${W.bg[E.bg](c, h)}</g>` : ''}${E.pet && W.pet[E.pet] ? `<text x="140" y="272" font-size="34">${(W.pet[E.pet]().match(/>([^<]+)</) || [])[1]}</text>` : ''}<text x="100" y="292" text-anchor="middle" font-size="11" fill="#fff" font-family="Kanit,sans-serif">Lv.${lv + 1} ${T.esc(name || '')} • เทคโนโลยี 2</text><svg viewBox="0 0 200 300"`).replace(/<\/svg>$/, '</svg></svg>');
     const img = new Image(), cv = document.createElement('canvas'); cv.width = 600; cv.height = 900;
-    img.onload = () => { cv.getContext('2d').drawImage(img, 0, 0, 600, 900); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `ฮีโร่-${name || 'ของฉัน'}.png`; a.click(); };
+    img.onload = () => { cv.getContext('2d').drawImage(img, 0, 0, 600, 900); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `หน่วย-${name || 'ของฉัน'}.png`; a.click(); };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
 })();

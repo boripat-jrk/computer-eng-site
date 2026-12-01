@@ -50,7 +50,7 @@
     e.preventDefault(); e.stopImmediatePropagation();
     if (!T.isTeacher()) return;
     const on = !T.rnOn(); localStorage.setItem('t2-rn', on ? '1' : '0');
-    T.toast(on ? 'แสดงชื่อจริง (ชื่อเล่น) แล้ว' : 'ซ่อนชื่อจริงแล้ว', on ? 'เห็นเฉพาะบัญชีครู' : 'แสดงเฉพาะชื่อฮีโร่');
+    T.toast(on ? 'แสดงชื่อจริง (ชื่อเล่น) แล้ว' : 'ซ่อนชื่อจริงแล้ว', on ? 'เห็นเฉพาะบัญชีครู' : 'แสดงเฉพาะชื่อหน่วย');
     if (on) T.rnLoad(); rnSync(); T.emit();
   });
   T.on(() => { if (T.ready) rnSync(); });

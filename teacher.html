@@ -2,14 +2,14 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>เมนูครู | Code Quest • เตรียมวิศวกรรมคอมพิวเตอร์ (ม.4)</title>
-<meta name="theme-color" content="#0B2E5C">
+<title>เมนูครู | Pythonia • เตรียมวิศวกรรมคอมพิวเตอร์ (ม.4)</title>
+<meta name="theme-color" content="#1A2430">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231F77D0'/><text x='50' y='67' font-size='46' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>CQ</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261124cq3">
-<script src="js/icons.js?v=20261124cq3"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261124cq3">
+<link rel="stylesheet" href="css/style.css?v=20261201py1">
+<script src="js/icons.js?v=20261201py1"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201py1">
 </head>
 <body class="cq">
 
@@ -19,13 +19,13 @@
     <a href="#progress" data-t="progress"><i data-lucide="gauge"></i>ความคืบหน้า</a>
     <a href="#users" data-t="users"><i data-lucide="users"></i>จัดการผู้ใช้</a>
     <a href="#faces" data-t="faces"><i data-lucide="scan-face"></i>รูปนักเรียน</a>
-    <a href="#lessons" data-t="lessons"><i data-lucide="book-open"></i>เปิด–ปิดเควส</a>
+    <a href="#lessons" data-t="lessons"><i data-lucide="book-open"></i>เปิด–ปิดภารกิจ</a>
     <a href="#eticket" data-t="eticket"><i data-lucide="ticket"></i>E-Ticket</a>
     <a href="#announce" data-t="announce"><i data-lucide="megaphone"></i>ประกาศ & ตั้งค่า</a>
   </nav>
   <div id="panel"><p class="muted">กำลังตรวจสอบสิทธิ์...</p></div>
 </div></div>
-<script src="js/config.js?v=20261124cq3"></script><script src="js/data.js?v=20261124cq3"></script><script src="js/hero.js?v=20261124cq3"></script><script src="js/core.js?v=20261124cq3"></script><script src="js/addons.js?v=20261124cq3"></script><script src="js/live.js?v=20261124cq3"></script><script src="js/v3.js?v=20261124cq3"></script><script src="js/v4.js?v=20261124cq3"></script><script src="js/v5.js?v=20261124cq3"></script><script src="js/pets.js?v=20261124cq3"></script>
+<script src="js/config.js?v=20261201py1"></script><script src="js/data.js?v=20261201py1"></script><script src="js/hero.js?v=20261201py1"></script><script src="js/core.js?v=20261201py1"></script><script src="js/addons.js?v=20261201py1"></script><script src="js/live.js?v=20261201py1"></script><script src="js/v3.js?v=20261201py1"></script><script src="js/v4.js?v=20261201py1"></script><script src="js/v5.js?v=20261201py1"></script><script src="js/pets.js?v=20261201py1"></script>
 <script>
 addEventListener('DOMContentLoaded', () => {
 T2.boot('teacher');
@@ -73,7 +73,7 @@ const drawProgress = () => {
   P.innerHTML = `${roomTabs()}
   <div class="grid3" style="margin-bottom:16px"><div class="mini"><div class="em">👥</div><h4>${L.length} คน</h4><p>เข้าใช้งานแล้ว</p></div><div class="mini"><div class="em">⭐</div><h4>${avg} XP</h4><p>XP เฉลี่ย (รวม XP พิเศษ)</p></div><div class="mini"><div class="em">✅</div><h4>${L.reduce((a, u) => a + Object.keys(u.done || {}).length, 0)}</h4><p>จำนวนกิจกรรมที่เรียนจบรวม</p></div></div>
   <div class="row" style="margin:0 0 10px"><small class="muted">กด 👁 ดูรายละเอียด • ✏️ แก้ชื่อ/ห้อง • 🏆 มอบ XP/เหรียญ • 🗑 ลบผู้ใช้</small><button class="btn sm ghost" id="csv" style="margin-left:auto"><i data-lucide="download"></i>ส่งออก CSV</button></div>
-  <div style="overflow:auto"><table class="board"><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อเล่น / ฮีโร่</th><th>บัญชี</th><th>XP</th><th>สมรรถนะ<br><small>${COMP_KEYS.map(k => COMPETENCIES[k].icon).join(' ')}</small></th>${built.map(l => `<th>บท ${l.id}</th>`).join('')}${Object.keys(UNIT_TESTS).map(n => `<th>สอบหน่วย ${n}</th>`).join('')}<th>ล่าสุด</th><th></th></tr>
+  <div style="overflow:auto"><table class="board"><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อเล่น / หน่วย</th><th>บัญชี</th><th>XP</th><th>สมรรถนะ<br><small>${COMP_KEYS.map(k => COMPETENCIES[k].icon).join(' ')}</small></th>${built.map(l => `<th>บท ${l.id}</th>`).join('')}${Object.keys(UNIT_TESTS).map(n => `<th>สอบหน่วย ${n}</th>`).join('')}<th>ล่าสุด</th><th></th></tr>
   ${L.map(u => { const inR = roster[lowerMail(u.email)]; const bx = (bonus[u.id] || {}).total || 0;
     return `<tr><td>${E(u.room || '')}</td><td>${E(u.no || '')}</td><td><span class="lb-hero">${heroSVG(u.hero, lvOf(u), 34)}<span><b>${E(nn(u) || '-')}</b><small>⚔️ ${E(u.nick || '')}${u.hero && HERO_CLASSES[u.hero.cls] ? ' • ' + HERO_CLASSES[u.hero.cls].name : ''}${u.career ? ' • ' + careerOf(u.career, (u.hero || {}).g).em + ' ' + E(u.career) : ''}</small></span></span>${!u.nick ? '<span class="tag warn">ยังไม่ตั้งชื่อ</span>' : ''}</td>
     <td><small>${E(u.name || '')}<br>${E(u.email || '')}</small>${restrict && !inR && !TEACHER_EMAILS.includes(lowerMail(u.email)) ? '<span class="tag no">ไม่อยู่ในรายชื่อ</span>' : ''}</td>
@@ -88,7 +88,7 @@ const drawProgress = () => {
   P.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const u = users.find(x => x.id === b.dataset.id); ({ view: viewUser, edit: editUser, xp: xpUser, del: delUser })[b.dataset.a](u); });
 };
 const csv = L => {
-  const head = ['ห้อง', 'เลขที่', 'ชื่อเล่น', 'ชื่อฮีโร่', 'ชื่อบัญชี', 'อีเมล', 'XP กิจกรรม', 'XP พิเศษ', 'XP รวม', ...COMP_KEYS.map(k => COMPETENCIES[k].full), ...built.flatMap(l => ['บท' + l.id + '_จบ', 'บท' + l.id + '_ทดสอบ'])];
+  const head = ['ห้อง', 'เลขที่', 'ชื่อเล่น', 'ชื่อหน่วย', 'ชื่อบัญชี', 'อีเมล', 'XP กิจกรรม', 'XP พิเศษ', 'XP รวม', ...COMP_KEYS.map(k => COMPETENCIES[k].full), ...built.flatMap(l => ['บท' + l.id + '_จบ', 'บท' + l.id + '_ทดสอบ'])];
   const rows = L.map(u => [u.room, u.no, nn(u), u.nick, u.name, u.email, u.xp || 0, (bonus[u.id] || {}).total || 0, totalXP(u), ...heroComp(u, (bonus[u.id] || {}).badges || []).map(x => x.lvName + ' (' + x.v + ')'), ...built.flatMap(l => [(u.done || {})['l' + l.id] ? 1 : 0, (u.quiz || {})['l' + l.id] ?? ''])]);
   const s = [head, ...rows].map(a => a.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + s], { type: 'text/csv' })); a.download = 'technology2-progress.csv'; a.click();
@@ -114,7 +114,7 @@ const viewUser = u => {
 const editUser = u => {
   const m = T2.modal(`<h3>แก้ไขข้อมูลนักเรียน</h3><p class="muted">${E(u.email || '')}</p>
     <label>ชื่อเล่นจริง<input id="eNN" maxlength="20" value="${E(nn(u))}"></label>
-    <label>ชื่อฮีโร่<input id="eN" maxlength="16" value="${E(u.nick || '')}"></label>
+    <label>ชื่อหน่วย<input id="eN" maxlength="16" value="${E(u.nick || '')}"></label>
     <label>ห้องเรียน<select id="eR">${ROOMS.map(r => `<option ${r === u.room ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
     <label>เลขที่<input id="eNo" type="number" min="1" max="60" value="${E(u.no || '')}"></label>
     <button class="btn gold block" id="eS">บันทึก</button>`);
@@ -128,7 +128,7 @@ const editUser = u => {
 
 const xpUser = u => {
   const cur = bonus[u.id] || { total: 0, log: [], badges: [] }; const tb = new Set(cur.badges || []);
-  const m = T2.modal(`<h3>🏆 มอบรางวัลให้ฮีโร่</h3><div class="row" style="gap:12px;align-items:center;margin:0">${heroSVG(u.hero, lvOf(u), 56)}<div><b>${E(u.nick || u.email)}</b><br><small class="muted">${E(u.room || '')} • ตอนนี้ ${totalXP(u)} XP</small></div></div>
+  const m = T2.modal(`<h3>🏆 มอบรางวัลให้หน่วย</h3><div class="row" style="gap:12px;align-items:center;margin:0">${heroSVG(u.hero, lvOf(u), 56)}<div><b>${E(u.nick || u.email)}</b><br><small class="muted">${E(u.room || '')} • ตอนนี้ ${totalXP(u)} XP</small></div></div>
     <span class="flabel" style="margin-top:14px">เหรียญคุณลักษณะอันพึงประสงค์ (กดเพื่อมอบ / ถอน • เพิ่มแต้มสมรรถนะ +15)</span>
     <div class="tb-pick">${Object.entries(TEACHER_BADGES).map(([k, b]) => `<button data-b="${k}" class="${tb.has(k) ? 'on' : ''}" title="${E(b.desc)}"><span>${b.icon}</span>${b.name}<small>${(b.comp || []).map(c => COMPETENCIES[c].icon).join('')}</small></button>`).join('')}</div>
     <span class="flabel" style="margin-top:14px">XP พิเศษ (ติดลบ = หัก)</span>
@@ -200,7 +200,7 @@ const drawUsers = () => {
     <td><span class="iact"><button title="แก้ไขรายชื่อ" data-re="${E(r.id)}"><i data-lucide="pencil"></i></button><button class="del" title="ลบออกจากรายชื่อ" data-rd="${E(r.id)}"><i data-lucide="user-minus"></i></button>${u ? `<button class="del" title="ลบข้อมูลความคืบหน้า" data-ud="${u.id}"><i data-lucide="trash-2"></i></button>` : ''}</span></td></tr>`; }).join('')}
   </table>${R.length ? '' : '<p class="muted center">ยังไม่มีรายชื่อ — เพิ่มทีละคนหรือวางจาก Excel ด้านบน</p>'}</div>
   ${outsideAll.length ? `<div class="row" style="justify-content:space-between;align-items:center;margin-top:22px"><h3 style="margin:0"><i data-lucide="user-x"></i>นักเรียนที่เข้าใช้แล้วแต่ยังไม่อยู่ในรายชื่อ <small class="muted">(${room === 'ทั้งหมด' ? outsideAll.length : outside.length + ' คนใน ' + room + ' • ทั้งหมด ' + outsideAll.length})</small></h3>${outside.length ? `<button class="btn sm gold" id="uaAll"><i data-lucide="users"></i>เพิ่ม ${outside.length} คนนี้เข้ารายชื่อ</button>` : ''}</div>
-  <p class="muted" style="font-size:13.5px;margin:6px 0 10px">ห้องและเลขที่มาจากที่นักเรียนเลือกเองตอนสร้างฮีโร่ ตรวจแล้วกดเพิ่มเข้ารายชื่อ ระบบจะย้ายไปอยู่ในตารางรายชื่อนักเรียนของห้องนั้น</p>
+  <p class="muted" style="font-size:13.5px;margin:6px 0 10px">ห้องและเลขที่มาจากที่นักเรียนเลือกเองตอนสร้างหน่วยของคุณ ตรวจแล้วกดเพิ่มเข้ารายชื่อ ระบบจะย้ายไปอยู่ในตารางรายชื่อนักเรียนของห้องนั้น</p>
   <table class="board"><tr><th>บัญชี</th><th>ชื่อเล่น / ห้อง</th><th>XP</th><th></th></tr>${outside.length ? '' : '<tr><td colspan="4" class="muted">ไม่มีในห้องนี้</td></tr>'}${outside.map(u => `<tr><td><small>${E(u.name || '')}<br>${E(u.email || '')}</small></td><td>${E(nn(u) || '-')} <small class="muted">⚔️ ${E(u.nick || '')}</small> • ${E(u.room || '-')} ${E(u.no || '')}</td><td>${totalXP(u)}</td>
     <td><span class="iact"><button title="เพิ่มเข้ารายชื่อ" data-ua="${u.id}"><i data-lucide="user-plus"></i></button><button class="del" title="ลบผู้ใช้" data-ud="${u.id}"><i data-lucide="trash-2"></i></button></span></td></tr>`).join('')}</table>` : ''}
   </div>`;

@@ -1,4 +1,4 @@
-/* เว็บ ม.4 Code Quest ใช้โปรเจกต์ Firebase ของตัวเอง (computer-eng-kw) แยกจากเว็บ ม.2 และ ม.6
+/* เว็บ ม.4 Pythonia ใช้โปรเจกต์ Firebase ของตัวเอง (computer-eng-kw) แยกจากเว็บ ม.2 และ ม.6
    ค่านี้เปิดเผยได้ตามปกติของ Firebase Web ความปลอดภัยควบคุมด้วย Firestore Rules */
 window.FIREBASE_CONFIG = {
   apiKey: 'AIzaSyDcYyj8BXLKLjKJOAlgzmmJ7HEkoK3uKHU',

@@ -1,4 +1,4 @@
-/* ส่วนเสริม v4: ตู้เสื้อผ้าฮีโร่ (ปลดล็อกตามระดับ) • ข้อมูลหน่วยการเรียนรู้ • รายการให้/หักแต้มตามสมรรถนะ */
+/* ส่วนเสริม v4: ตู้เสื้อผ้าหน่วย (ปลดล็อกตามระดับ) • ข้อมูลหน่วยการเรียนรู้ • รายการให้/หักแต้มตามสมรรถนะ */
 (function () {
   const T = window.T2;
 
@@ -39,7 +39,7 @@
     eyes: { t: 'แว่น', em: '👓', items: [['none', 'ไม่สวม', 0], ['glasses', 'แว่นนักคิด', 1], ['shades', 'แว่นกันแดด', 2], ['vr', 'แว่น VR', 3]] },
     neck: { t: 'เครื่องประดับ', em: '🎀', items: [['none', 'ไม่สวม', 0], ['scarf', 'ผ้าพันคอ', 1], ['bowtie', 'หูกระต่าย', 2], ['medal', 'เหรียญแชมป์', null, s => ub(s, 'perfect'), 'ทำแบบทดสอบท้ายบทได้เต็ม']] },
     skin: { t: 'ชุด', em: '👕', items: [['none', 'ชุดประจำอาชีพ', 0], ['space', 'ชุดอวกาศ', 2], ['forest', 'ชุดป่าเขียว', 3], ['neon', 'ชุดนีออน', 4], ['gold', 'ชุดทองคำ', 6]] },
-    cape: { t: 'ผ้าคลุม', em: '🦸', items: [['none', 'ไม่สวม', 0], ['cape', 'ผ้าคลุมฮีโร่', 2], ['gold', 'ผ้าคลุมทองคำ', 5]] },
+    cape: { t: 'ผ้าคลุม', em: '🦸', items: [['none', 'ไม่สวม', 0], ['cape', 'ผ้าคลุมหน่วย', 2], ['gold', 'ผ้าคลุมทองคำ', 5]] },
     bg: { t: 'ฉากหลัง', em: '🖼️', items: [['none', 'สีประจำอาชีพ', 0], ['code', 'ฉากโค้ด', 2], ['grid', 'เมืองดิจิทัล', 3], ['sunset', 'พระอาทิตย์ตก', 4]] },
     aura: { t: 'ออร่า', em: '✨', items: [['none', 'ไม่มี', 0], ['stars', 'ประกายดาว', 5], ['ring', 'วงแหวนตำนาน', 6]] },
     pet: { t: 'สัตว์คู่หู', em: '🐾', items: [['none', 'ไม่มี', 0], ['bot', 'หุ่นยนต์จิ๋ว', 2], ['owl', 'นกฮูกปัญญา', 3], ['snake', 'งูไพทอน', 4], ['dragon', 'มังกรน้อย', 6], ['cat', 'แมวไซเบอร์', null, s => ub(s, 'u1'), 'เรียนจบหน่วยที่ 1']] }
@@ -51,7 +51,7 @@
   const autoEq = lv => ({ hat: lv >= 4 ? 'crown' : lv >= 1 ? 'band' : 'none', cape: lv >= 2 ? 'cape' : 'none', aura: lv >= 6 ? 'ring' : lv >= 5 ? 'stars' : 'none' });
 
   if (T) T.wardrobe = () => {
-    if (!T.user || !T.state.hero) { T.toast('สร้างฮีโร่ก่อน', 'เข้าสู่ระบบแล้วสร้างฮีโร่ประจำตัว', 'err'); return; }
+    if (!T.user || !T.state.hero) { T.toast('สร้างหน่วยของคุณก่อน', 'เข้าสู่ระบบแล้วสร้างหน่วยของคุณประจำตัว', 'err'); return; }
     const s = T.state, eq = Object.assign({}, autoEq(T.lv()), s.hero.eq || {}), fresh = T.newUnlocks();
     let tab = (fresh[0] || 'hat:').split(':')[0];
     const m = T.modal(`<div class="ch-tabs"><b class="on">🎨 แต่งตัว</b><a href="pets.html">🐾 สัตว์เลี้ยง</a></div><div class="wd-wrap"><div class="wd-prev"><div id="wdSvg"></div><b>Lv.${T.lv() + 1} ${LEVELS[T.lv()].name}</b><small class="muted">ปลดล็อกแล้ว ${T.unlockedIds().length} ชิ้น</small>${LEVELS[T.lv() + 1] ? `<small class="muted">อีก ${LEVELS[T.lv() + 1].xp - T.xp()} XP ปลดล็อกไอเท็มระดับถัดไป</small>` : ''}</div>

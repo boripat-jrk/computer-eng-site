@@ -240,15 +240,23 @@
   }));
   W.python = (el, cfg, key) => {
     el.innerHTML = head(cfg, 'terminal', 'ลองเขียนไพทอน') + doneBadge(key) + `${cfg.task ? `<div class="task">🎯 <b>ภารกิจ:</b> ${cfg.task}</div>` : ''}
-      <div class="py"><div class="py-bar"><span>main.py</span><span class="py-btns"><button class="py-reset" title="คืนค่าโค้ดเริ่มต้น"><i data-lucide="rotate-ccw"></i></button><button class="btn sm gold py-run"><i data-lucide="play"></i>Run</button></span></div>
+      <div class="py"><div class="py-bar"><span>main.py</span><span class="py-hintr">ลากมุมขวาล่างเพื่อขยายช่องเขียนโค้ด</span><span class="py-btns"><button class="py-reset" title="คืนค่าโค้ดเริ่มต้น"><i data-lucide="rotate-ccw"></i></button><button class="btn sm gold py-run"><i data-lucide="play"></i>Run</button></span></div>
       <textarea class="py-code" spellcheck="false"></textarea><div class="py-out"><span class="muted">ผลลัพธ์จะแสดงที่นี่ (ครั้งแรกใช้เวลาโหลด 5–10 วินาที)</span></div></div>
       ${cfg.hint ? `<details class="hintbox"><summary>💡 คำใบ้</summary>${cfg.hint}</details>` : ''}<div class="py-check"></div>`;
     const ta = el.querySelector('.py-code'), out = el.querySelector('.py-out');
     const saveK = 't2_code_' + key; ta.value = localStorage.getItem(saveK) || cfg.code;
-    const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight + 4) + 'px'; }; fit();
+    const hK = 't2_codeh_' + key;
+    const fit = () => { if (ta.dataset.manual) return;
+      ta._auto = 1; ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight + 4) + 'px'; ta._auto = 0; };
+    const savedH = localStorage.getItem(hK);
+    if (savedH) { ta.dataset.manual = '1'; ta.style.height = savedH; } else fit();
+    if (window.ResizeObserver) { let t0 = 0;
+      new ResizeObserver(() => { if (ta._auto) return;
+        clearTimeout(t0); t0 = setTimeout(() => { ta.dataset.manual = '1'; localStorage.setItem(hK, ta.style.height || ta.offsetHeight + 'px'); }, 300); }).observe(ta); }
     ta.oninput = () => { localStorage.setItem(saveK, ta.value); fit(); };
     ta.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 4; } if (e.key === 'Enter' && (e.ctrlKey || e.shiftKey)) { e.preventDefault(); run(); } };
-    el.querySelector('.py-reset').onclick = () => { ta.value = cfg.code; localStorage.removeItem(saveK); fit(); };
+    el.querySelector('.py-reset').onclick = () => { ta.value = cfg.code; localStorage.removeItem(saveK);
+      delete ta.dataset.manual; localStorage.removeItem(hK); fit(); };
     const run = async () => {
       out.innerHTML = '<span class="muted">⏳ กำลังเตรียมไพทอน...</span>';
       let py; try { py = await loadPy(); } catch (e) { out.innerHTML = '<span class="err">โหลดไพทอนไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต หรือใช้ Google Colab แทน</span>'; return; }

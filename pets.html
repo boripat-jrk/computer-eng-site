@@ -2,17 +2,17 @@
 <html lang="th">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>สัตว์เลี้ยง | Code Quest • เตรียมวิศวกรรมคอมพิวเตอร์ (ม.4)</title>
-<meta name="theme-color" content="#0B2E5C">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231F77D0'/><text x='50' y='67' font-size='46' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>CQ</text></svg>">
+<title>ยูนิตผู้ช่วย | Pythonia • เตรียมวิศวกรรมคอมพิวเตอร์ (ม.4)</title>
+<meta name="theme-color" content="#1A2430">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261124cq3">
-<script src="js/icons.js?v=20261124cq3"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261124cq3">
+<link rel="stylesheet" href="css/style.css?v=20261201py1">
+<script src="js/icons.js?v=20261201py1"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201py1">
 </head>
 <body class="cq">
 <main class="wrap pt-wrap" id="pe"><p class="muted">กำลังโหลด...</p></main>
-<script src="js/config.js?v=20261124cq3"></script><script src="js/data.js?v=20261124cq3"></script><script src="js/hero.js?v=20261124cq3"></script><script src="js/core.js?v=20261124cq3"></script><script src="js/addons.js?v=20261124cq3"></script><script src="js/live.js?v=20261124cq3"></script><script src="js/v3.js?v=20261124cq3"></script><script src="js/v4.js?v=20261124cq3"></script><script src="js/v5.js?v=20261124cq3"></script><script src="js/pets.js?v=20261124cq3"></script>
+<script src="js/config.js?v=20261201py1"></script><script src="js/data.js?v=20261201py1"></script><script src="js/hero.js?v=20261201py1"></script><script src="js/core.js?v=20261201py1"></script><script src="js/addons.js?v=20261201py1"></script><script src="js/live.js?v=20261201py1"></script><script src="js/v3.js?v=20261201py1"></script><script src="js/v4.js?v=20261201py1"></script><script src="js/v5.js?v=20261201py1"></script><script src="js/pets.js?v=20261201py1"></script>
 <script>
 addEventListener('DOMContentLoaded',()=>{T2.boot('pets');
 const E=s=>T2.esc(s==null?'':String(s)),box=document.getElementById('pe');
@@ -25,11 +25,11 @@ const card=p=>{const d=T2.petData()[p.id],open=T2.petOpen(p),act=T2.petActive()=
  ${d?`<span class="pe-st">ร่าง ${st}</span>`:''}</div>`};
 const draw=()=>{if(!T2.ready)return;const s=T2.state;
  if(!T2.user){box.innerHTML='<div class="pt-empty card"><div class="big-emoji">🐾</div><h2>สัตว์เลี้ยง</h2><p class="muted">เข้าสู่ระบบเพื่อรับเลี้ยงสัตว์คู่หู</p><button class="btn gold" onclick="T2.login()">เข้าสู่ระบบ</button></div>';return;}
- if(!s.hero){box.innerHTML='<div class="pt-empty card"><div class="big-emoji">🛡️</div><h2>สร้างฮีโร่ก่อน</h2><p class="muted">สัตว์เลี้ยงจะร่วมเดินทางไปกับฮีโร่</p><button class="btn gold" onclick="T2.setupProfile()">สร้างฮีโร่</button></div>';return;}
+ if(!s.hero){box.innerHTML='<div class="pt-empty card"><div class="big-emoji">🛡️</div><h2>สร้างหน่วยของคุณก่อน</h2><p class="muted">สัตว์เลี้ยงจะร่วมเดินทางไปกับหน่วย</p><button class="btn gold" onclick="T2.setupProfile()">สร้างหน่วยของคุณ</button></div>';return;}
  const k=JSON.stringify([s.pets,(s.hero.eq||{}).pet,T2.xp(),tab]);if(k===key)return;key=k;
  const id=T2.petActive(),p=id&&PETS.find(x=>x.id===id),d=id&&T2.petData()[id],owned=Object.keys(T2.petData()).length,opened=PETS.filter(x=>T2.petOpen(x)).length,next=PETS.find(x=>!T2.petOpen(x));
  let top;
- if(!p){top=`<div class="card pe-start"><h2>🐣 เลือกสัตว์คู่หูตัวแรก</h2><p class="muted">เลือกได้ 1 ตัวก่อน ตัวอื่นรับเลี้ยงเพิ่มได้ภายหลัง สัตว์คู่หูจะเดินตามฮีโร่ และเติบโตไปพร้อมกับ XP ที่สะสม</p>
+ if(!p){top=`<div class="card pe-start"><h2>🐣 เลือกสัตว์คู่หูตัวแรก</h2><p class="muted">เลือกได้ 1 ตัวก่อน ตัวอื่นรับเลี้ยงเพิ่มได้ภายหลัง สัตว์คู่หูจะเดินตามหน่วย และเติบโตไปพร้อมกับ XP ที่สะสม</p>
   <div class="pe-starters">${PETS.filter(x=>x.starter).map(x=>`<button class="pe-s" data-adopt="${x.id}" style="--pc:${x.c}"><span class="pe-bob">${petSVG(x.id,1,110)}</span><b>${E(x.name)}</b><small>${E(x.desc)}</small></button>`).join('')}</div></div>`;}
  else{const st=T2.petStage(id),b=T2.petBond(id),S=T2.petStages,nx=S[st],log=d.log&&d.log.d===T2.today()?d.log:{treat:0,pat:0};
   top=`<div class="card pe-main" style="--pc:${p.c}"><div class="pe-stage"><div class="pe-hero">${heroSVG(s.hero,T2.lv(),86)}</div><div class="pe-pet" id="pePet">${petSVG(id,st,190,'big')}</div><div class="pe-fx" id="peFx"></div><div class="pe-bub" id="peBub"></div></div>

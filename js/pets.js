@@ -72,7 +72,7 @@
   window.PETS.sort((a, b) => (a.xp - b.xp) || (b.starter ? 1 : 0) - (a.starter ? 1 : 0));
   const P = id => PETS.find(p => p.id === id);
   window.petSVG = (id, st = 1, size = 80, cls = '') => { const p = P(id); if (!p) return ''; return `<svg class="pet-svg ${cls}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-label="${p.name}">${p.svg(st)}</svg>`; };
-  /* ให้รูปฮีโร่ (อวตาร) แสดงสัตว์เลี้ยงที่มุมซ้ายล่าง */
+  /* ให้รูปหน่วย (อวตาร) แสดงสัตว์เลี้ยงที่มุมซ้ายล่าง */
   PETS.forEach(p => { W.pet['p_' + p.id] = (c, h) => `<g transform="translate(-2 82) scale(.36)">${p.svg((h.eq || {}).petSt || 1)}</g>`; });
   const STAGES = [[0, 'ร่างแรก'], [120, 'ร่างเติบโต'], [400, 'ร่างตำนาน']];
   delete window.WARDROBE.pet;

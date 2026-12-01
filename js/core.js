@@ -129,7 +129,7 @@
     const read = Object.keys(T.state.sec).filter(k => k.startsWith('l' + lid + ':')).length;
     if (read >= n && T.state.quiz['l' + lid] != null && !T.state.done['l' + lid]) {
       T.state.done['l' + lid] = Date.now();
-      T.addXP(XP.lessonDone, 'จบเควส 🎉');
+      T.addXP(XP.lessonDone, 'จบภารกิจ 🎉');
       T.award('l' + lid);
       const u = LESSONS.find(l => l.id === lid).unit;
       const unit = UNITS.find(x => x.n === u);
@@ -176,8 +176,8 @@
   T.celebrate = lid => {
     const next = LESSONS.find(l => l.id === lid + 1);
     T.confetti(160);
-    T.modal(`<div class="center"><div class="big-emoji">🏅</div><h2>ยอดเยี่ยม! จบเควส ${ACT(lid)}</h2><p>ได้รับ +${XP.lessonDone} XP และเหรียญ ${BADGES['l' + lid] ? BADGES['l' + lid].icon + ' ' + BADGES['l' + lid].name : ''}</p>
-      <div class="row-center">${next ? `<a class="btn gold" href="lesson.html?id=${next.id}">เควสถัดไป →</a>` : ''}<a class="btn ghost" href="profile.html">ดูเหรียญของฉัน</a></div></div>`);
+    T.modal(`<div class="center"><div class="big-emoji">🏅</div><h2>ยอดเยี่ยม! จบภารกิจ ${ACT(lid)}</h2><p>ได้รับ +${XP.lessonDone} XP และเหรียญ ${BADGES['l' + lid] ? BADGES['l' + lid].icon + ' ' + BADGES['l' + lid].name : ''}</p>
+      <div class="row-center">${next ? `<a class="btn gold" href="lesson.html?id=${next.id}">ภารกิจถัดไป →</a>` : ''}<a class="btn ghost" href="profile.html">ดูเหรียญของฉัน</a></div></div>`);
   };
   T.icons = () => { if (window.lucide) lucide.createIcons(); };
 
@@ -189,8 +189,8 @@
       <nav class="mainnav">
         <a href="index.html" class="${active === 'home' ? 'on' : ''}"><i data-lucide="house"></i>หน้าแรก</a>
         <div class="dd"><button class="dd-btn ${active === 'units' ? 'on' : ''}"><i data-lucide="map"></i>แผนที่โลก<i data-lucide="chevron-down" class="sm"></i></button><div class="dd-menu lmenu" id="lmenu"></div></div>
-        <a href="missions.html" class="${active === 'missions' ? 'on' : ''}"><i data-lucide="target"></i>เควสทั้งหมด<span class="ncnt" id="msCnt"></span></a>
-        <a href="sidequests.html" class="${active === 'side' ? 'on' : ''}"><i data-lucide="compass"></i>เควสรอง</a>
+        <a href="missions.html" class="${active === 'missions' ? 'on' : ''}"><i data-lucide="target"></i>ภารกิจทั้งหมด<span class="ncnt" id="msCnt"></span></a>
+        <a href="sidequests.html" class="${active === 'side' ? 'on' : ''}"><i data-lucide="compass"></i>ภารกิจรอง</a>
         <a href="leaderboard.html" class="${active === 'board' ? 'on' : ''}"><i data-lucide="route"></i>การเดินทาง</a>
         <a href="points.html" class="${active === 'points' ? 'on' : ''}"><i data-lucide="star"></i>แต้มสะสม</a>
         <div class="dd"><button class="dd-btn"><i data-lucide="backpack"></i>เมนูนักเรียน<i data-lucide="chevron-down" class="sm"></i></button>
@@ -198,7 +198,7 @@
             <a href="profile.html"><i data-lucide="medal"></i>โปรไฟล์และเหรียญของฉัน</a>
             <div class="dd-grp"><small><i data-lucide="sparkles"></i>ตัวละครของฉัน</small><div class="dd-tabs"><a href="#" data-wardrobe>🎨 แต่งตัว</a><a href="pets.html">🐾 สัตว์เลี้ยง</a></div></div>
             <a href="index.html#units"><i data-lucide="book-open"></i>หน่วยการเรียนทั้งหมด</a>
-            <a href="sidequests.html"><i data-lucide="compass"></i>เควสรองตามสาย</a>
+            <a href="sidequests.html"><i data-lucide="compass"></i>ภารกิจรองตามสาย</a>
             <a href="leaderboard.html"><i data-lucide="route"></i>กระดานการเดินทาง</a>
             <a href="${COURSE.links.score}" target="_blank" rel="noopener"><i data-lucide="clipboard-list"></i>ตรวจสอบคะแนน</a>
             <a href="${COURSE.links.classroom}" target="_blank" rel="noopener"><i data-lucide="school"></i>Google Classroom</a>
@@ -365,10 +365,10 @@
       <p>${T.esc(email)}</p><p class="muted">ครูเปิดให้เข้าใช้เฉพาะนักเรียนที่มีชื่อในรายวิชา ลองเข้าสู่ระบบด้วยบัญชีโรงเรียน (@kw.ac.th) หรือแจ้งครูให้เพิ่มรายชื่อ</p>
       <button class="btn gold" id="blkOut">ออกจากระบบ / ใช้บัญชีอื่น</button></div>`, { close: false }).el.querySelector('#blkOut').onclick = T.logout;
   };
-  /* มีฮีโร่แล้วแต่ยังไม่มีชื่อเล่นจริง: ถามเฉพาะช่องที่ขาด ครั้งเดียวต่อการเปิดเบราว์เซอร์ */
+  /* มีหน่วยแล้วแต่ยังไม่มีชื่อเล่นจริง: ถามเฉพาะช่องที่ขาด ครั้งเดียวต่อการเปิดเบราว์เซอร์ */
   T.askNickname = () => {
     sessionStorage.setItem('t2_nn', 1);
-    const m = T.modal(`<h3>✏️ เพิ่มชื่อเล่นจริง</h3><p class="muted">ฮีโร่ ${T.esc(T.state.nick)} พร้อมแล้ว เหลือเพียงชื่อเล่นจริง เพื่อให้ครูรู้ว่าเป็นใคร</p>
+    const m = T.modal(`<h3>✏️ เพิ่มชื่อเล่นจริง</h3><p class="muted">หน่วย ${T.esc(T.state.nick)} พร้อมแล้ว เหลือเพียงชื่อเล่นจริง เพื่อให้ครูรู้ว่าเป็นใคร</p>
       <label style="margin:0">ชื่อเล่นจริง<input id="nnReal" maxlength="20" placeholder="ชื่อเล่นที่ครูและเพื่อนเรียก"></label>
       <div class="row" style="margin-top:12px"><button class="btn gold" id="nnSave">บันทึก</button></div>`);
     const inp = m.el.querySelector('#nnReal'); setTimeout(() => inp.focus(), 50);
@@ -381,11 +381,11 @@
   T.setupProfile = () => {
     const s = T.state; const h = Object.assign({}, T.hero(), s.hero ? {} : { cls: '' });
     const O = HERO_OPTS;
-    const m = T.modal(`<h3>🎮 สร้างฮีโร่ของฉัน</h3>
+    const m = T.modal(`<h3>🎮 สร้างหน่วยของคุณของฉัน</h3>
       <div class="hc-wrap"><div class="hc-prev"><div id="hcSvg"></div><b id="hcName"></b><div id="hcPerk"></div></div>
       <div class="hc-form">
-        <span class="flabel">1. เลือกสายของฮีโร่ (เปลี่ยนได้ภายหลัง)</span>
-        <div class="hc-cls">${Object.entries(HERO_CLASSES).map(([k, c]) => { const A = COMPETENCIES[c.comp], B = COMPETENCIES[c.comp2]; return `<button data-c="${k}" style="--c:${c.c1}"><span class="hc-av">${heroSVG({ cls: k, skin: h.skin, style: h.style, hc: h.hc }, 0, 52)}</span><b>${c.name}</b><small>${c.th ? c.th + ' • ' : ''}${c.desc}</small><span class="hc-tags"><i class="cmp-tag" style="--c:${A.color}" title="สมรรถนะเด่น">${A.icon} ${A.name}</i><i class="cmp-tag sub" style="--c:${B.color}" title="สมรรถนะรอง">${B.icon} ${B.name}</i></span><em class="hc-w">🧭 เควสรอง: ${((window.SIDE_QUESTS || {})[k] || { q: [] }).q.map(x => x.t).join(' • ')}</em></button>`; }).join('')}</div>
+        <span class="flabel">1. เลือกสายของหน่วย (เปลี่ยนได้ภายหลัง)</span>
+        <div class="hc-cls">${Object.entries(HERO_CLASSES).map(([k, c]) => { const A = COMPETENCIES[c.comp], B = COMPETENCIES[c.comp2]; return `<button data-c="${k}" style="--c:${c.c1}"><span class="hc-av">${heroSVG({ cls: k, skin: h.skin, style: h.style, hc: h.hc }, 0, 52)}</span><b>${c.name}</b><small>${c.th ? c.th + ' • ' : ''}${c.desc}</small><span class="hc-tags"><i class="cmp-tag" style="--c:${A.color}" title="สมรรถนะเด่น">${A.icon} ${A.name}</i><i class="cmp-tag sub" style="--c:${B.color}" title="สมรรถนะรอง">${B.icon} ${B.name}</i></span><em class="hc-w">🧭 ภารกิจรอง: ${((window.SIDE_QUESTS || {})[k] || { q: [] }).q.map(x => x.t).join(' • ')}</em></button>`; }).join('')}</div>
         <span class="flabel">2. แต่งตัวละคร</span>
         <div class="hc-row"><small>เพศ</small>${[['m', '👦 ชาย'], ['f', '👧 หญิง'], ['n', '🙂 ไม่ระบุ']].map(([v, t]) => `<button class="chip" data-g="${v}">${t}</button>`).join('')}</div>
         <div class="hc-row"><small>สีผิว</small>${O.SKINS.map((c, i) => `<button class="sw" data-k="skin" data-v="${i}" style="background:${c}"></button>`).join('')}</div>
@@ -393,14 +393,14 @@
         <div class="hc-row"><small>สีผม</small>${O.HAIRS.map((c, i) => `<button class="sw" data-k="hc" data-v="${i}" style="background:${c}"></button>`).join('')}</div>
         <span class="flabel">3. ข้อมูลผู้เล่น</span>
         <div class="grid2" style="gap:10px"><label style="margin:0">ชื่อเล่นจริง<input id="pfReal" maxlength="20" value="${T.esc(s.nickname || '')}" placeholder="ชื่อเล่นที่ครูและเพื่อนเรียก"></label>
-        <label style="margin:0">ชื่อฮีโร่ (แสดงบนหอเกียรติยศ)<input id="pfNick" maxlength="16" value="${T.esc(s.nick || '')}" placeholder="เช่น มะลิผู้กล้า"></label></div>
+        <label style="margin:0">ชื่อหน่วย (แสดงบนหอเกียรติยศ)<input id="pfNick" maxlength="16" value="${T.esc(s.nick || '')}" placeholder="เช่น มะลิหน่วยกู้ความรู้"></label></div>
         <div class="grid2" style="gap:10px;margin-top:10px">
         <label style="margin:0">ห้องเรียน<select id="pfRoom">${ROOMS.map(r => `<option ${r === s.room ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
         <label style="margin:0">เลขที่<input id="pfNo" type="number" min="1" max="60" value="${s.no || ''}"></label></div>
-        <span class="flabel">4. อาชีพที่สนใจในอนาคต <small class="muted" style="font-weight:400">(พิมพ์เองได้ จะกลายเป็นไอเท็มประจำตัวฮีโร่)</small></span>
+        <span class="flabel">4. อาชีพที่สนใจในอนาคต <small class="muted" style="font-weight:400">(พิมพ์เองได้ จะกลายเป็นไอเท็มประจำตัวหน่วย)</small></span>
         <input id="pfCareer" maxlength="60" value="${T.esc(s.career || '')}" placeholder="เช่น นักออกแบบเกม, หมอฟัน, เปิดคาเฟ่, ยังไม่แน่ใจ">
         <div class="car-sugg">${CAREER_SUGG.map(x => `<button class="chip" data-sugg="${x}">${x}</button>`).join('')}</div><div id="carPrev" class="car-prev"></div>
-        <p class="muted" style="font-size:13px;margin:0 0 8px">🔒 ชื่อเล่นจริงและเลขที่ ครูเท่านั้นที่เห็น • ชื่อฮีโร่และตัวละครจะแสดงบนหอเกียรติยศ (ไม่แสดงชื่อจริงและอีเมล) • เปลี่ยนได้ภายหลัง</p>
+        <p class="muted" style="font-size:13px;margin:0 0 8px">🔒 ชื่อเล่นจริงและเลขที่ ครูเท่านั้นที่เห็น • ชื่อหน่วยและตัวละครจะแสดงบนหอเกียรติยศ (ไม่แสดงชื่อจริงและอีเมล) • เปลี่ยนได้ภายหลัง</p>
       </div></div>
       <button class="btn gold block lg" id="pfSave"><i data-lucide="swords"></i>เริ่มการผจญภัย</button>`, { close: !!s.nick, cls: 'wide' });
     const upd = () => {
@@ -421,10 +421,10 @@
     upd();
     m.el.querySelector('#pfSave').onclick = () => {
       const nick = m.el.querySelector('#pfNick').value.trim();
-      if (!h.cls) { T.toast('เลือกสายของฮีโร่ก่อน', '', 'err'); return; }
+      if (!h.cls) { T.toast('เลือกสายของหน่วยก่อน', '', 'err'); return; }
       const real = m.el.querySelector('#pfReal').value.trim();
       if (!real) { T.toast('กรุณาใส่ชื่อเล่นจริง', 'เพื่อให้ครูรู้ว่าเป็นใคร', 'err'); return; }
-      if (!nick) { T.toast('กรุณาใส่ชื่อฮีโร่', '', 'err'); return; }
+      if (!nick) { T.toast('กรุณาใส่ชื่อหน่วย', '', 'err'); return; }
       s.nickname = real;
       const first = !s.hero;
       s.career = m.el.querySelector('#pfCareer').value.trim();
@@ -432,7 +432,7 @@
       s.hero = Object.assign({}, s.hero || {}, { cls: h.cls, skin: h.skin, style: h.style, hc: h.hc, g: h.g || 'n' });
       localStorage.setItem(LS, JSON.stringify(s)); T.emit(); m.close();
       if (first) { T.confetti(120); T.toast(`⚔️ ${HERO_CLASSES[h.cls].name} ${nick} พร้อมผจญภัย!`, HERO_CLASSES[h.cls].perk, 'badge'); }
-      if (T.user && T.fb) T.pushCloud().then(ok => ok ? T.toast('บันทึกฮีโร่แล้ว', `${s.nick} • ${s.room}`) : T.toast('บันทึกขึ้นระบบไม่สำเร็จ', 'ลองใหม่อีกครั้ง หรือแจ้งครู', 'err'));
+      if (T.user && T.fb) T.pushCloud().then(ok => ok ? T.toast('บันทึกหน่วยแล้ว', `${s.nick} • ${s.room}`) : T.toast('บันทึกขึ้นระบบไม่สำเร็จ', 'ลองใหม่อีกครั้ง หรือแจ้งครู', 'err'));
     };
   };
 

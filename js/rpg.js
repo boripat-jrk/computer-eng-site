@@ -1,4 +1,4 @@
-/* เกม RPG มุมมองด้านบน: เดินสำรวจ คุยกับ NPC รับเควส ทดลอง ค้นหา เก็บความรู้ลงสมุด (canvas 2D เบา) */
+/* เกม RPG มุมมองด้านบน: เดินสำรวจ คุยกับ NPC รับภารกิจ ทดลอง ค้นหา เก็บความรู้ลงสมุด (canvas 2D เบา) */
 (function () {
   const TS = 32, VH = 380; let VW = 680;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -74,13 +74,13 @@
     G.got = id => !!S.inv.find(i => i.id === id);
     G.flag = (k, v) => v === undefined ? S.flags[k] : (S.flags[k] = v);
     G.quest = (id, title, step, target) => { S.quests[id] = S.quests[id] || { title, done: false }; if (step) S.quests[id].step = step; S.quests[id].target = target || null; drawQ(); };
-    G.done = id => { if (!S.quests[id]) return; S.quests[id].done = true; S.joy = t + 3; ents.forEach(e => { if (e.qid === id) e.joy = t + 3; }); S.quests[id].target = null; drawQ(); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .12), i * 90)); toast(`✅ เควสสำเร็จ: ${S.quests[id].title}`); };
+    G.done = id => { if (!S.quests[id]) return; S.quests[id].done = true; S.joy = t + 3; ents.forEach(e => { if (e.qid === id) e.joy = t + 3; }); S.quests[id].target = null; drawQ(); [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .12), i * 90)); toast(`✅ ภารกิจสำเร็จ: ${S.quests[id].title}`); };
     G.isDone = id => !!(S.quests[id] && S.quests[id].done);
     G.win = () => winScreen();
     const drawInv = () => R.querySelector('.rp-inv').innerHTML = S.inv.map(i => `<span title="${esc(i.name)}">${i.em}</span>`).join('');
     const drawQ = () => {
       const act = Object.entries(S.quests).filter(([k, q]) => !q.done);
-      R.querySelector('.rp-q').innerHTML = `<b>🗺️ เควส</b>${act.length ? act.map(([k, q]) => `<div>• ${esc(q.title)}${q.step ? `<small>${q.step}</small>` : ''}</div>`).join('') : '<div><small>คุยกับ NPC ที่มีเครื่องหมาย ❗</small></div>'}`;
+      R.querySelector('.rp-q').innerHTML = `<b>🗺️ ภารกิจ</b>${act.length ? act.map(([k, q]) => `<div>• ${esc(q.title)}${q.step ? `<small>${q.step}</small>` : ''}</div>`).join('') : '<div><small>คุยกับ NPC ที่มีเครื่องหมาย ❗</small></div>'}`;
       const a = act.find(([k, q]) => q.target); S.target = a ? a[1].target : null;
     };
     let toasts = [];
@@ -109,7 +109,7 @@
     R.querySelector('.rk-x').onclick = () => { KB.classList.add('hide'); KO.classList.remove('hide'); };
     KO.onclick = () => { KB.classList.remove('hide', 'min'); KO.classList.add('hide'); };
     const tmEl = R.querySelector('.rp-tm'); let warned = 0;
-    const tick = () => { if (!L.minutes || !S.started) return; const m = S.t / 60, lim = L.minutes; tmEl.textContent = `⏱ ${Math.floor(S.t / 60)}:${String(Math.floor(S.t % 60)).padStart(2, '0')} / ${lim} นาที`; tmEl.classList.toggle('over', m > lim); if (!warned && m > lim * .8) { warned = 1; toast(`⏰ ใกล้ครบเวลาแนะนำ ${lim} นาทีแล้ว`); } if (warned === 1 && m > lim) { warned = 2; toast('⏰ ครบเวลาแนะนำแล้ว ทำเควสที่เหลือให้จบ แล้วไปขั้นต่อไป'); } };
+    const tick = () => { if (!L.minutes || !S.started) return; const m = S.t / 60, lim = L.minutes; tmEl.textContent = `⏱ ${Math.floor(S.t / 60)}:${String(Math.floor(S.t % 60)).padStart(2, '0')} / ${lim} นาที`; tmEl.classList.toggle('over', m > lim); if (!warned && m > lim * .8) { warned = 1; toast(`⏰ ใกล้ครบเวลาแนะนำ ${lim} นาทีแล้ว`); } if (warned === 1 && m > lim) { warned = 2; toast('⏰ ครบเวลาแนะนำแล้ว ทำภารกิจที่เหลือให้จบ แล้วไปขั้นต่อไป'); } };
     R.querySelector('.rp-fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : R.requestFullscreen && R.requestFullscreen().catch(() => { });
     const solidAt = (x, y) => { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return true; const tl = TT[map[ty][tx]]; return tl && tl.solid; };
     const entAt = (x, y) => ents.some(e => !e.hide && !e.walk && Math.abs(e.px - x) < 14 && Math.abs(e.py - y) < 12);
@@ -125,7 +125,7 @@
     /* ---------- เริ่มเกม ---------- */
     const start = () => {
       const pn = R.querySelector('[data-o="start"] .rp-pn');
-      const M = [['Easy', '⭐', 'มีลูกศรนำทางและคำใบ้'], ['Normal', '⭐⭐', 'สำรวจเอง มีเควสเพิ่ม 1 เควส'], ['Hard', '⭐⭐⭐', 'ไม่มีลูกศร มีเควสเสริม']];
+      const M = [['Easy', '⭐', 'มีลูกศรนำทางและคำใบ้'], ['Normal', '⭐⭐', 'สำรวจเอง มีภารกิจเพิ่ม 1 ภารกิจ'], ['Hard', '⭐⭐⭐', 'ไม่มีลูกศร มีภารกิจเสริม']];
       pn.innerHTML = `<div class="rp-title">${L.icon || '🗺️'} ${esc(L.title)}</div><p>${L.story}</p>
         <div class="rp-modes">${M.map((m, i) => `<button data-m="${i + 1}" class="${mode === i + 1 ? 'on' : ''}">${m[0]} <span>${m[1]}</span><small>${m[2]}</small></button>`).join('')}</div>
         <div class="rp-keys">⌨️ <b>W A S D</b> หรือลูกศร = เดิน • <b>E</b> = ทักทาย/สำรวจ • <b>J</b> = สมุดความรู้<br>📱 แท็บเล็ต: ปุ่มทิศทางซ้าย • ปุ่มคุย/สำรวจขวา</div>
