@@ -59,6 +59,34 @@ window.go = go;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
+/* ---------- กล่องถาม: ส่งเข้าระบบยกมือเดิมของเว็บ ครูเห็นในแผงห้องเรียนสด ---------- */
+function askBox(){
+  return `<div class="askb">
+    <input class="f" id="askIn" maxlength="160" placeholder="ติดตรงไหน พิมพ์ถามได้ ครูและเพื่อนในห้องเห็น">
+    <button class="btn ghost sm" id="askGo">✋ ยกมือ</button></div><div id="askOut"></div>`;
+}
+function bindAsk(){
+  const i = $('askIn'); if (!i) return;
+  i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('askGo').click(); });
+  $('askGo').onclick = () => {
+    const v = i.value.trim(); if (!v) return;
+    const where = (typeof SBK !== 'undefined' && SBK) ? (SBK.k + ' ' + SBK.t) : 'เส้นทางการเรียนรู้';
+    let sent = false;
+    try {
+      if (window.T2 && T2.state && T2.user) {
+        T2.state.help = { msg: v, lid: 'path', sec: where, to: 'friend', ts: Date.now() };
+        T2.save && T2.save(); sent = true;
+      }
+    } catch (e) {}
+    i.value = '';
+    $('askOut').innerHTML = sent
+      ? '<div class="aifoot">✋ ยกมือแล้ว ครูและเพื่อนในห้องเห็นคำถามนี้</div>'
+      : '<div class="aifoot">เข้าสู่ระบบก่อน คำถามจึงจะส่งถึงครูได้ ระหว่างนี้ลองกดคำใบ้ดูก่อน</div>';
+    if (typeof toast === 'function') toast(sent ? '✋ ยกมือแล้ว' : 'ต้องเข้าสู่ระบบก่อน');
+  };
+}
+
+
 /* ===================== ตัวแปลไพทอนรุ่นย่อ ===================== */
 function PyErr(m){this.msg=m}
 const KW2=['**','//','==','!=','<=','>='];
