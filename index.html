@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201pyg">
-<script src="js/icons.js?v=20261201pyg"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201pyg">
+<link rel="stylesheet" href="css/style.css?v=20261201pyh">
+<script src="js/icons.js?v=20261201pyh"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261201pyh">
 </head>
 <body class="cq">
 <section class="hero hero3 py-hero">
@@ -53,7 +53,7 @@
 </div></section>
 
 <section class="blk" id="paths" style="padding-top:0"><div class="wrap">
-  <div class="sec-head"><div><span class="kicker">Choose your unit</span><h2>เลือกสายของหน่วย</h2><p>ทุกสายทำภารกิจหลักชุดเดียวกันและได้ XP เท่ากัน สายที่เลือกกำหนดภารกิจรองและความสามารถพิเศษในผลงานของตัวเอง</p></div><a class="btn ghost" href="sidequests.html"><i data-lucide="compass"></i>ดูภารกิจรองทั้งหมด</a></div>
+  <div class="sec-head"><div><span class="kicker">Choose your unit</span><h2>เลือกสายของหน่วย</h2><p>ทุกสายทำภารกิจหลักชุดเดียวกันและได้ XP เท่ากัน สายที่เลือกกำหนดความสามารถพิเศษที่ใส่ในผลงานของตัวเอง</p></div></div>
   <div class="cq-paths" id="pathList"></div>
 </div></section>
 
@@ -88,7 +88,7 @@
   </div>
 </div></section>
 
-<script src="js/config.js?v=20261201pyg"></script><script src="js/data.js?v=20261201pyg"></script><script src="js/hero.js?v=20261201pyg"></script><script src="js/core.js?v=20261201pyg"></script><script src="js/addons.js?v=20261201pyg"></script><script src="js/live.js?v=20261201pyg"></script><script src="js/v3.js?v=20261201pyg"></script><script src="js/v4.js?v=20261201pyg"></script><script src="js/v5.js?v=20261201pyg"></script><script src="js/pets.js?v=20261201pyg"></script><script src="js/pyart.js?v=20261201pyg"></script>
+<script src="js/config.js?v=20261201pyh"></script><script src="js/data.js?v=20261201pyh"></script><script src="js/hero.js?v=20261201pyh"></script><script src="js/core.js?v=20261201pyh"></script><script src="js/addons.js?v=20261201pyh"></script><script src="js/live.js?v=20261201pyh"></script><script src="js/v3.js?v=20261201pyh"></script><script src="js/v4.js?v=20261201pyh"></script><script src="js/v5.js?v=20261201pyh"></script><script src="js/pets.js?v=20261201pyh"></script><script src="js/pyart.js?v=20261201pyh"></script>
 <script>
 addEventListener('DOMContentLoaded', () => {
   T2.boot('home');
@@ -98,16 +98,16 @@ addEventListener('DOMContentLoaded', () => {
         [L.score,'clipboard-list','#059669','#4ADE80','ตรวจสอบคะแนน','คะแนนเก็บและผลการเรียน'],
     [L.classroom,'school','#16A34A','#86EFAC','Google Classroom','ส่งงานและประกาศ'],
     [L.drive,'folder-open','#2D4FD6','#7FA0FF','คลังสื่อ Google Drive','ไฟล์ประกอบการเรียน'],
-    [L.colab,'notebook-pen','#D97706','#FDBA74','Google Colab','เขียนและรัน Python'],['sidequests.html','compass','#7C3AED','#C084FC','ภารกิจรองตามสาย','เลือกทำตามความสนใจ'],[L.py101,'graduation-cap','#BE185D','#F9A8D4','Python 101 (จุฬาฯ)','บทเรียนและวิดีโอภาษาไทย'],
+    [L.colab,'notebook-pen','#D97706','#FDBA74','Google Colab','เขียนและรัน Python'],[L.py101,'graduation-cap','#BE185D','#F9A8D4','Python 101 (จุฬาฯ)','บทเรียนและวิดีโอภาษาไทย'],
     [L.main,'globe','#0EA5E9','#7DD3FC','เว็บหลัก boripat.com','ครูบริพัฒน์'],
     ['path.html','route','#2F6AA8','#8EC9F0','เส้นทางการเรียนรู้ไพทอน','เริ่มจากศูนย์ 19 บทย่อย 70 โจทย์ ตรวจให้ทันที'],['timeline.html','history','#B07A12','#F6C544','หอจดหมายเหตุ','เส้นเวลาเทคโนโลยีของมนุษยชาติ 26 ช่วง'],['leaderboard.html','route','#0FA3B1','#7DE3EA','กระดานการเดินทาง','ดูว่าทั้งห้องเดินทางถึงไหนแล้ว'],['#units','map','#DB2777','#F9A8D4','แผนที่เขตปฏิบัติการ','6 เขต 12 ภารกิจหลัก']
   ].map(x => `<a class="card lnk" href="${x[0]}" ${x[0].startsWith('http')?'target="_blank" rel="noopener"':''}><span class="tile" style="--c1:${x[3]};--c2:${x[2]}"><i data-lucide="${x[1]}"></i></span><span><b>${x[4]}</b><small>${x[5]}</small></span></a>`).join('');
   const SQ = window.SIDE_QUESTS || {};
   const pathRender = () => { const mine = (T2.state.hero || {}).cls;
-    document.getElementById('pathList').innerHTML = Object.entries(HERO_CLASSES).map(([k, c]) => `<a class="card cq-path ${mine === k ? 'mine' : ''}" style="--uc:${c.c1}" href="sidequests.html#${k}">
+    document.getElementById('pathList').innerHTML = Object.entries(HERO_CLASSES).map(([k, c]) => `<div class="card cq-path ${mine === k ? 'mine' : ''}" style="--uc:${c.c1}">
       <span class="cq-av">${heroSVG({ cls: k, skin: 0, style: 0, hc: 0 }, 0, 84)}</span>${mine === k ? '<em class="cq-mine">สายของฉัน</em>' : ''}
       <h3>${c.name}</h3><small>${c.th}</small><p>${c.desc}</p>
-      <ul>${(SQ[k] || { q: [] }).q.map(x => `<li>${x.t}</li>`).join('')}</ul><b class="cq-go">ดูภารกิจรอง →</b></a>`).join(''); };
+      <ul>${(SQ[k] || { q: [] }).q.map(x => `<li>${x.t}</li>`).join('')}</ul></div>`).join(''); };
   document.getElementById('indList').innerHTML = Object.entries(INDICATORS).map(([k,v]) => `<div class="ind"><b>${k}</b><span>${v}</span></div>`).join('');
 
   const render = () => {

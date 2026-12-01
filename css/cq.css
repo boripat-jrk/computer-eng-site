@@ -351,3 +351,21 @@ details.xtra>*:not(summary){margin-top:12px}
   .rw-bt{grid-column:1/-1}
   .bulk-h .bulk-mini{margin-left:0;width:100%}
 }
+
+/* --- แถบนำทาง: กันล้นขอบจอ --- */
+@media (max-width:1700px){
+  .topbar{padding-left:18px!important;padding-right:18px!important}
+}
+@media (max-width:1450px){
+  .mainnav>a,.mainnav .dd-btn{padding:8px 6px!important;font-size:14px!important}
+  .topbar{gap:8px!important}
+  .xpbar{max-width:92px}
+}
+@media (max-width:1280px){
+  .mainnav>a,.mainnav .dd-btn{font-size:13.5px!important;padding:8px 5px!important}
+  .xpbar,.xpchip small{display:none}
+  .brand small{display:none}
+}
+.topbar{flex-wrap:nowrap;overflow:visible}
+.mainnav{min-width:0;flex-shrink:1}
+.topbar .me,.topbar .xpchip,.topbar .streak{flex:none}
