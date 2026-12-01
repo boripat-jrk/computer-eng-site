@@ -57,6 +57,7 @@ function go(v) {
 }
 window.go = go;
 const pick = a => a[Math.floor(Math.random() * a.length)];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 
 /* ===================== ตัวแปลไพทอนรุ่นย่อ ===================== */
 function PyErr(m){this.msg=m}
