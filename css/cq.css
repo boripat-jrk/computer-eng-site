@@ -369,3 +369,16 @@ details.xtra>*:not(summary){margin-top:12px}
 .topbar{flex-wrap:nowrap;overflow:visible}
 .mainnav{min-width:0;flex-shrink:1}
 .topbar .me,.topbar .xpchip,.topbar .streak{flex:none}
+
+/* --- ช่วง 760 ถึง 1080 พิกเซล: ยุบแถบนำทางเป็นปุ่มเมนู ไม่ให้ล้นขอบ --- */
+@media (min-width:761px) and (max-width:1080px){
+  .burger{display:block}
+  .mainnav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;
+    align-items:stretch;background:#fff;padding:10px;border-bottom:1px solid var(--line);
+    box-shadow:var(--sh2);margin-left:0}
+  .topbar.open .mainnav{display:flex}
+  .dd-menu{position:static;box-shadow:none;border:0;padding-left:16px}
+  .me{margin-left:auto}
+  .xpbar,.xpchip small,.streak{display:none}
+  .topbar .burger{margin-left:auto}
+}
