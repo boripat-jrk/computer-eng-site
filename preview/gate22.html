@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ภารกิจ 2.2 ด่านตรวจประตูฐาน — Pythonia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0d1421; --panel:#111a2b; --line:#1e2b45;
+  --ink:#e6edf7; --mut:#8fa3c4;
+  --cy:#22d3ee; --gold:#f5b73d; --grn:#34d77f; --amb:#f0a83c; --red:#ef4b5c; --blu:#5b8cff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:
+   radial-gradient(1100px 600px at 15% -10%,#13203a 0%,transparent 60%),
+   radial-gradient(900px 500px at 100% 0%,#1a1430 0%,transparent 55%),var(--bg);
+  color:var(--ink);font-family:'IBM Plex Sans Thai',system-ui,sans-serif;line-height:1.65}
+code,pre,textarea,.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 70px}
+.main{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:18px;align-items:start}
+.col-left{position:sticky;top:16px}
+@media(max-width:920px){.main{grid-template-columns:1fr}.col-left{position:static}}
+
+/* ---------- header: ให้น้อยที่สุด ---------- */
+.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.chip{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cy);
+  border:1px solid #1d3a4d;background:#0b1b24;padding:4px 10px;border-radius:999px;font-weight:600}
+h1{font-size:clamp(20px,3vw,27px);margin:6px 0 16px;font-weight:700;letter-spacing:-.01em}
+
+/* ---------- progress ---------- */
+.prog{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.ptrack{flex:1;height:5px;background:#0e1726;border-radius:999px;overflow:hidden}
+.ptrack i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#5b8cff);
+  width:0;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.pnum{font-size:12.5px;color:var(--mut);white-space:nowrap}
+
+/* ---------- scene ---------- */
+.scene{position:relative;border-radius:13px;overflow:hidden;background:#05080f;
+  border:1px solid #16233a;margin-bottom:12px}
+svg.gate{display:block;width:100%;height:auto}
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:11px 14px;background:#0a111d;border-top:1px solid #16233a}
+.status{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;letter-spacing:.05em}
+.s-idle{color:var(--mut)} .s-ok{color:var(--grn)} .s-low{color:var(--amb)}
+.s-den{color:var(--red)} .s-lock{color:var(--red)} .s-emg{color:var(--blu)}
+.sth{font-size:12.5px;color:var(--mut)}
+.ewrap{padding:0 14px 13px;background:#0a111d}
+.elab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-bottom:5px}
+.bar{height:8px;background:#0b1220;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;
+  transition:width .5s cubic-bezier(.4,0,.2,1),background .3s}
+.davinci{background:#0a1320;border-left:3px solid var(--cy);border-radius:0 9px 9px 0;
+  padding:10px 14px;font-size:14px;color:#c7d6ee;margin-bottom:18px}
+.davinci b{color:var(--cy);font-size:10.5px;letter-spacing:.12em;display:block;margin-bottom:1px}
+
+/* ---------- step card: เห็นทีละขั้นเท่านั้น ---------- */
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+  border-radius:14px;padding:18px}
+.steptag{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap}
+.steptag .k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  color:#0a1018;background:var(--cy);padding:3px 9px;border-radius:5px}
+.steptag .t{font-size:11.5px;color:var(--mut);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+h2.sh{font-size:19px;margin:0 0 7px;font-weight:700}
+p.sd{margin:0 0 15px;font-size:14.5px;color:#c3d3ec}
+p.sd b{color:var(--gold)}
+
+/* ---------- editor ---------- */
+.ed{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#080d17;margin-bottom:12px}
+.ed-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#0d1526;padding:7px 12px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mut)}
+textarea.code,pre.code{width:100%;background:#080d17;color:#d8e6ff;border:0;margin:0;
+  padding:13px;font-size:13.5px;line-height:1.8;display:block;outline:none;tab-size:4;overflow:auto}
+textarea.code{min-height:175px;resize:vertical}
+.out{background:#060a12;border-top:1px solid var(--line);padding:11px 13px;
+  font-family:'JetBrains Mono',monospace;font-size:13px;min-height:48px;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--mut)} .err{color:var(--red)}
+
+/* ---------- predict choices ---------- */
+.opt{display:block;width:100%;text-align:left;background:#0e1726;border:1px solid var(--line);
+  color:var(--ink);padding:10px 14px;border-radius:9px;margin-bottom:7px;cursor:pointer;
+  font:inherit;font-size:14px;transition:.14s}
+.opt:hover:not(:disabled){border-color:#36507a}
+.opt:disabled{cursor:default}
+.opt.good{background:#0d2b1c;border-color:#1d6b43;color:#9bf0c4}
+.opt.bad{background:#2a1118;border-color:#7a2635;color:#ffb3bd}
+.opt .m{font-family:'JetBrains Mono',monospace}
+
+/* ---------- buttons: ปุ่มหลักปุ่มเดียว ---------- */
+.acts{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{background:#13223a;border:1px solid #27415f;color:var(--ink);padding:10px 18px;border-radius:9px;
+  cursor:pointer;font:inherit;font-size:14px;font-weight:600;transition:.15s}
+.btn:hover:not(:disabled){background:#1a2d4c;border-color:#3a5880}
+.btn.go{background:linear-gradient(180deg,#f5b73d,#dd9c22);border-color:#c98f1c;color:#20170a}
+.btn.go:hover:not(:disabled){filter:brightness(1.08)}
+.btn.nx{background:linear-gradient(180deg,#22d3ee,#15a7c0);border-color:#1796ad;color:#04161b}
+.btn.gh{background:transparent;border-color:#223550;color:var(--mut);font-weight:500}
+.btn.gh:hover:not(:disabled){color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+
+/* ---------- feedback ---------- */
+.fb{margin-top:13px;padding:11px 14px;border-radius:10px;font-size:14px;font-weight:600;display:none}
+.fb.ok{display:block;background:#0d2b1c;border:1px solid #1d6b43;color:#8ff0bc}
+.fb.no{display:block;background:#2a1118;border:1px solid #7a2635;color:#ffb3bd}
+.fb .sm{display:block;font-weight:400;font-size:13px;margin-top:4px;opacity:.9}
+
+/* ---------- hints: ทีละระดับ ---------- */
+.hintbox{margin-top:14px;border-top:1px solid var(--line);padding-top:13px}
+.hint{background:#0b1424;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.hint .ht{font-size:12.5px;font-weight:700;color:var(--cy);margin-bottom:5px}
+.hint .hb{font-size:14px;color:#c3d3ec}
+.hint .hb ul{margin:7px 0;padding-left:20px}
+.hint pre{background:#070c15;border:1px solid var(--line);border-radius:8px;padding:11px;
+  overflow:auto;font-size:12.5px;margin:8px 0;color:#d8e6ff;line-height:1.7}
+
+/* ---------- tests ---------- */
+table.tc{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+table.tc th,table.tc td{border:1px solid var(--line);padding:6px 9px;text-align:center}
+table.tc th{background:#0e1726;color:var(--mut);font-weight:600;font-size:11px}
+table.tc td.v{font-family:'JetBrains Mono',monospace}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.tag.p{background:#0d2b1c;color:var(--grn)} .tag.f{background:#2c1016;color:var(--red)}
+
+/* ---------- quiz ---------- */
+.q{border:1px solid var(--line);border-radius:11px;padding:15px;margin-bottom:11px;background:#0b1424}
+.q .qn{font-size:11px;color:var(--cy);letter-spacing:.1em;font-weight:700;margin-bottom:5px}
+.q .qt{font-size:14.5px;margin-bottom:10px}
+.q pre{background:#070c15;border:1px solid var(--line);border-radius:8px;padding:11px;
+  font-size:12.5px;overflow:auto;margin:8px 0;color:#d8e6ff;line-height:1.7}
+.exp{font-size:13px;color:#b9cbe6;margin-top:9px;padding-left:12px;border-left:2px solid var(--line);display:none}
+.exp.show{display:block}
+
+.done{text-align:center;padding:26px 10px}
+.done .big{font-size:40px;margin-bottom:6px}
+.teachernote{margin-top:24px;padding:13px 15px;border:1px dashed #2a3b58;border-radius:11px;
+  font-size:13px;color:var(--mut)}
+.teachernote b{color:#b9cbe6}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hd">
+    <span class="chip">Pythonia · ภารกิจ 2.2</span>
+    <span class="chip" style="color:var(--gold);border-color:#4a3a14;background:#1c1507">ต้นแบบ</span>
+  </div>
+  <h1>ด่านตรวจประตูฐาน</h1>
+
+  <div class="prog">
+    <div class="ptrack"><i id="pbar"></i></div>
+    <span class="pnum" id="pnum"></span>
+  </div>
+
+  <div class="main">
+  <div class="col-left">
+  <!-- ===== ฉาก ===== -->
+  <div class="scene">
+    <svg class="gate" viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ประตูฐานพาลาดิน">
+      <defs>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0d1524"/><stop offset="1" stop-color="#05080f"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="50%" cy="58%" r="52%">
+          <stop offset="0" id="gl0" stop-color="#22d3ee" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="420" height="270" fill="url(#floor)"/>
+      <g stroke="#13203a" stroke-width="1">
+        <path d="M0 208 H420"/><path d="M0 228 H420"/><path d="M0 250 H420"/>
+        <path d="M210 208 L55 270"/><path d="M210 208 L365 270"/>
+        <path d="M210 208 L148 270"/><path d="M210 208 L272 270"/>
+      </g>
+      <ellipse id="gGlow" cx="210" cy="132" rx="118" ry="102" fill="url(#glow)" opacity="0"/>
+      <path d="M100 210 V116 a110 110 0 0 1 220 0 V210" fill="none" stroke="#2b3f63"
+            stroke-width="9" stroke-linecap="round"/>
+      <path id="frameLight" d="M110 210 V118 a100 100 0 0 1 200 0 V210" fill="none"
+            stroke="#1d2d49" stroke-width="3"/>
+      <g id="doorL" style="transition:transform .8s cubic-bezier(.65,0,.35,1)">
+        <path d="M118 209 V119 a92 92 0 0 1 91 -92 V209 Z" fill="#101c30" stroke="#26385a" stroke-width="2"/>
+        <g stroke="#1b2b47" stroke-width="2">
+          <path d="M134 203 V128"/><path d="M153 203 V112"/><path d="M172 203 V100"/><path d="M191 203 V92"/>
+        </g>
+      </g>
+      <g id="doorR" style="transition:transform .8s cubic-bezier(.65,0,.35,1)">
+        <path d="M302 209 V119 a92 92 0 0 0 -91 -92 V209 Z" fill="#101c30" stroke="#26385a" stroke-width="2"/>
+        <g stroke="#1b2b47" stroke-width="2">
+          <path d="M286 203 V128"/><path d="M267 203 V112"/><path d="M248 203 V100"/><path d="M229 203 V92"/>
+        </g>
+      </g>
+      <rect id="seam" x="208" y="28" width="4" height="181" fill="#22d3ee" opacity=".25"/>
+      <circle id="lamp1" cx="140" cy="84" r="6" fill="#1b2b47"/>
+      <circle id="lamp2" cx="210" cy="48" r="6" fill="#1b2b47"/>
+      <circle id="lamp3" cx="280" cy="84" r="6" fill="#1b2b47"/>
+      <g>
+        <rect x="338" y="148" width="44" height="62" rx="6" fill="#0e1828" stroke="#26385a" stroke-width="2"/>
+        <rect id="term" x="345" y="156" width="30" height="21" rx="3" fill="#16304a"/>
+        <circle cx="353" cy="191" r="3.5" fill="#223a5c"/><circle cx="367" cy="191" r="3.5" fill="#223a5c"/>
+      </g>
+    </svg>
+    <div class="statusbar">
+      <span class="status s-idle" id="stat">AWAITING COMMAND</span>
+      <span class="sth" id="statth">ยังไม่ได้รันโปรแกรม</span>
+    </div>
+    <div class="ewrap">
+      <div class="elab"><span>ENERGY LEVEL</span><span id="elab">— / 100</span></div>
+      <div class="bar"><i id="ebar"></i></div>
+    </div>
+  </div>
+  <div class="davinci"><b>DAVINCI</b><span id="dv">ประตูฐานยังไม่เปิด ลองอ่านโปรแกรมควบคุมก่อนว่าทำงานอย่างไร</span></div>
+  </div>
+
+  <!-- ===== ขั้นตอน (เห็นทีละขั้น) ===== -->
+  <div><div class="card" id="card"></div></div>
+  </div>
+
+  <div class="teachernote">
+    <b>สำหรับครู</b> — หน้านี้แสดงทีละขั้นตามลำดับ ทำนายผล → รัน → สำรวจ → แก้ไข → เขียนเอง
+    นักเรียนเห็นเฉพาะสิ่งที่ต้องทำในขณะนั้น และมีปุ่มหลักปุ่มเดียวในแต่ละขั้น
+    คำใบ้เปิดทีละระดับเมื่อกดขอเท่านั้น ส่วนฉากประตูเปลี่ยนตามผลที่โปรแกรมพิมพ์ออกมาจริงจากการรัน Python
+    ไม่ใช่การจำลองผล
+  </div>
+</div>
+
+<script>
+/* ===================== ข้อมูล ===================== */
+const GATE_VARS = ['energy','cells','id_verified','lockdown','emergency_pass'];
+
+const SCENE = {
+  'BASE ONLINE':      {cls:'s-ok',  th:'ภารกิจสำเร็จ',              col:'#34d77f', open:true,
+    dv:'ทำได้ดีมาก ระบบทุกส่วนผ่านการตรวจสอบแล้ว ยินดีต้อนรับกลับสู่ฐานพาลาดิน'},
+  'EMERGENCY ACCESS': {cls:'s-emg', th:'เข้าฐานแบบฉุกเฉิน',          col:'#5b8cff', open:true,
+    dv:'ยืนยันบัตรผ่านฉุกเฉินแล้ว เปิดทางเข้าชั่วคราว โปรดรายงานตัวที่ศูนย์ควบคุม'},
+  'LOW POWER':        {cls:'s-low', th:'พลังงานไม่เพียงพอ',          col:'#f0a83c', open:false,
+    dv:'อีกนิดเดียว ลองตรวจสอบว่าพลังงานรวมถึง 100 หน่วยแล้วหรือยัง'},
+  'ACCESS DENIED':    {cls:'s-den', th:'ไม่ผ่านการยืนยันตัวตน',      col:'#ef4b5c', open:false,
+    dv:'พลังงานเพียงพอแล้ว ลองสำรวจเงื่อนไขการยืนยันตัวตนเพิ่มเติม'},
+  'EMERGENCY LOCK':   {cls:'s-lock',th:'ระบบล็อกฉุกเฉินทำงาน',       col:'#ef4b5c', open:false,
+    dv:'ลองพิจารณาว่าระบบรักษาความปลอดภัยควรถูกตรวจสอบเป็นลำดับใด'},
+  'ACCESS FAILED':    {cls:'s-den', th:'ยังไม่ผ่านเงื่อนไข',         col:'#ef4b5c', open:false,
+    dv:'ยังไม่ผ่านเงื่อนไข ลองไล่ดูทีละข้อว่าเงื่อนไขไหนยังไม่เป็นจริง'},
+  'READY TO EXPLORE': {cls:'s-ok',  th:'หุ่นยนต์พร้อมออกสำรวจ',      col:'#34d77f', open:true,
+    dv:'ระบบพร้อม ประตูสถานีเปิด หุ่นยนต์เคลื่อนที่ออกจากฐานได้'},
+  'LOW BATTERY':      {cls:'s-low', th:'แบตเตอรี่ไม่พอ',             col:'#f0a83c', open:false,
+    dv:'หุ่นยนต์หยุดอยู่กับที่ ลองตรวจระดับแบตเตอรี่อีกครั้ง'},
+  'SYSTEM ERROR':     {cls:'s-den', th:'ระบบสื่อสารและนำทางไม่พร้อม', col:'#ef4b5c', open:false,
+    dv:'ต้องมีระบบสื่อสารหรือระบบนำทางพร้อมอย่างน้อยหนึ่งระบบ'},
+  'STOP':             {cls:'s-lock',th:'คำสั่งหยุดฉุกเฉินทำงาน',     col:'#ef4b5c', open:false,
+    dv:'คำสั่งหยุดฉุกเฉินมีความสำคัญสูงสุดเสมอ'}
+};
+const KEYS = Object.keys(SCENE);
+
+const PREDICT_CODE =
+`energy = 30
+cells = 2
+id_verified = True
+lockdown = False
+total = energy + cells * 20
+if total >= 100 and id_verified and not lockdown:
+    print("BASE ONLINE")
+else:
+    print("ACCESS FAILED")`;
+
+const STEPS = [
+  { key:'P', kind:'predict', time:'5 นาที',
+    title:'ทำนายผล', head:'อ่านโปรแกรมก่อน แล้วลองทายว่าจะพิมพ์อะไร',
+    desc:'ฐานพาลาดินมีโปรแกรมควบคุมประตูอยู่แล้ว แต่ยังเปิดไม่ได้ <b>อ่านโค้ดทั้ง 9 บรรทัดก่อน</b> แล้วทายว่าเมื่อรันโปรแกรมจะพิมพ์ข้อความใดออกมา',
+    code:PREDICT_CODE,
+    opts:['BASE ONLINE','ACCESS FAILED','LOW POWER','โปรแกรมผิดพลาด (Error)'], ans:1,
+    exp:['พลังงานรวมคือ 30 + 2 × 20 = 70 ซึ่งยังไม่ถึง 100 เงื่อนไขแรกจึงไม่เป็นจริง',
+         'ถูกต้อง พลังงานรวมคือ 30 + 2 × 20 = 70 ยังไม่ถึง 100 โปรแกรมจึงเข้าสู่ else',
+         'โปรแกรมนี้ยังไม่มีข้อความ LOW POWER ให้พิมพ์ จะเพิ่มในขั้นตอนถัดไป',
+         'โค้ดนี้เขียนถูกต้องตามไวยากรณ์ รันได้ตามปกติ'] },
+
+  { key:'R', kind:'run', time:'5 นาที',
+    title:'รัน', head:'รันโปรแกรมจริง แล้วดูว่าประตูตอบสนองอย่างไร',
+    desc:'กดรันโค้ดชุดเดิม สังเกตว่าผลที่โปรแกรมพิมพ์ออกมา <b>ทำให้ฉากประตูเปลี่ยนไปอย่างไร</b> นี่คือการรัน Python จริงในหน้าเว็บ ไม่ใช่การจำลองผล',
+    code:PREDICT_CODE },
+
+  { key:'I', kind:'task', time:'15 นาที', level:'Easy · Energy Recovery',
+    title:'สำรวจ', head:'หาจำนวนแบตเตอรี่ที่น้อยที่สุดที่เปิดประตูได้',
+    desc:'พลังงานฐานเหลือ 30 หน่วย มีแบตเตอรี่ให้ใช้ได้ไม่เกิน 5 ก้อน ก้อนละ 20 หน่วย ลองเปลี่ยนค่า <b>cells</b> แล้วรันดูทีละครั้ง จนหาจำนวน<b>ที่น้อยที่สุด</b>ที่ทำให้ประตูเปิดได้',
+    code:`energy = 30
+cells = 0  # แก้ไขค่าบรรทัดนี้
+id_verified = True
+lockdown = False
+total = energy + cells * 20
+if total >= 100 and id_verified and not lockdown:
+    print("BASE ONLINE")
+else:
+    print("ACCESS FAILED")`,
+    custom:'easy',
+    hints:[
+      {t:'คำใบ้ที่ 1 — แนวคิด', h:'<p>แบตเตอรี่ 1 ก้อนให้พลังงาน 20 หน่วย ฐานมีอยู่แล้ว 30 หน่วย ลองคิดว่าต้องเพิ่มอีกกี่ก้อน พลังงานรวมจึงจะถึง 100</p>'},
+      {t:'คำใบ้ที่ 2 — ลองคำนวณ', h:'<pre>total = 30 + cells × 20</pre><p>แทนค่า cells ทีละจำนวนแล้วดูว่าค่าไหนทำให้ total ถึง 100 เป็นค่าแรก</p>'},
+      {t:'คำใบ้ที่ 3 — ตรวจคำตอบ', h:'<p>cells = 3 จะได้ 30 + 60 = 90 ซึ่งยังไม่ถึง 100 จึงต้องเพิ่มอีกหนึ่งก้อน</p>'}
+    ] },
+
+  { key:'M', kind:'task', time:'30 นาที', level:'Normal · Security System Repair',
+    title:'แก้ไข', head:'ซ่อมเงื่อนไข แล้วทำให้ประตูบอกสาเหตุได้',
+    desc:'ระบบตรวจสอบผิดพลาด บางครั้งประตูเปิดทั้งที่พลังงานไม่พอ <b>ซ่อมเงื่อนไขให้ถูกต้อง</b> แล้วเพิ่ม elif เพื่อจำแนกสาเหตุที่ประตูไม่เปิด โดยให้ระบบล็อกฉุกเฉินมีความสำคัญสูงสุด<br>ต้องแสดงได้ครบ 4 สถานะ — EMERGENCY LOCK, LOW POWER, ACCESS DENIED, BASE ONLINE',
+    code:`energy = 30
+cells = 4
+id_verified = True
+lockdown = False
+total = energy + cells * 20
+if total >= 100 or id_verified:
+    print("BASE ONLINE")
+else:
+    print("ACCESS FAILED")`,
+    hints:[
+      {t:'คำใบ้ที่ 1 — แนวคิด', h:'<p>ระบบไม่ได้ตรวจเฉพาะพลังงาน แต่ยังต้องตรวจการยืนยันตัวตนและระบบล็อกฉุกเฉินด้วย</p><ul><li>ทุกเงื่อนไขต้องเป็นจริงพร้อมกัน ใช้ <code>and</code></li><li>ตรวจว่าสถานะหนึ่ง<b>ไม่ได้</b>เปิดใช้งาน ใช้ <code>not</code></li><li>จำแนกสาเหตุที่ต่างกัน ใช้ <code>if</code> <code>elif</code> <code>else</code></li></ul><p>ลองคิดว่าถ้าเกิดเหตุฉุกเฉินพร้อมกับพลังงานไม่พอ ระบบควรตรวจอะไรก่อน</p>'},
+      {t:'คำใบ้ที่ 2 — โจทย์ใกล้เคียงพร้อมเฉลย', h:'<p>ระบบควบคุมเครื่องผลิตออกซิเจนในฐาน มีหลักการตัดสินใจคล้ายกับระบบประตู</p><pre>energy = 60\nventilation = True\nemergency_stop = False\n\nif emergency_stop:\n    print("STOP")\nelif energy &lt; 50:\n    print("LOW ENERGY")\nelif not ventilation:\n    print("SYSTEM ERROR")\nelse:\n    print("OXYGEN ONLINE")</pre><p>ผลลัพธ์คือ <code>OXYGEN ONLINE</code> โปรแกรมตรวจคำสั่งหยุดฉุกเฉินก่อนเป็นอันดับแรก แล้วจึงตรวจพลังงานและระบบระบายอากาศ หากไม่พบปัญหาใดเลยจึงเข้าสู่ <code>else</code></p><p>ลองนำหลักการเดียวกันไปใช้กับระบบประตูฐาน โดยเปลี่ยนตัวแปร เงื่อนไข และข้อความให้เหมาะกับภารกิจ</p>'},
+      {t:'คำใบ้ที่ 3 — โครงโค้ดให้เติม', h:'<pre>total = energy + cells * 20\n\nif ____:\n    print("EMERGENCY LOCK")\nelif ____:\n    print("LOW POWER")\nelif ____:\n    print("ACCESS DENIED")\nelse:\n    print("BASE ONLINE")</pre><p>ตัวเลือกสำหรับเติม — <code>lockdown</code> · <code>total &lt; 100</code> · <code>not id_verified</code></p>'}
+    ],
+    tests:[
+      {v:{energy:30,cells:2,id_verified:true, lockdown:false}, exp:'LOW POWER'},
+      {v:{energy:30,cells:4,id_verified:true, lockdown:false}, exp:'BASE ONLINE'},
+      {v:{energy:40,cells:3,id_verified:true, lockdown:false}, exp:'BASE ONLINE'},
+      {v:{energy:39,cells:3,id_verified:true, lockdown:false}, exp:'LOW POWER'},
+      {v:{energy:30,cells:4,id_verified:false,lockdown:false}, exp:'ACCESS DENIED'},
+      {v:{energy:30,cells:4,id_verified:true, lockdown:true},  exp:'EMERGENCY LOCK'},
+      {v:{energy:30,cells:2,id_verified:false,lockdown:true},  exp:'EMERGENCY LOCK'}
+    ] },
+
+  { key:'M', kind:'task', time:'20 นาที', level:'Hard · Emergency Override', optional:true,
+    title:'เขียนเอง', head:'เพิ่มบัตรผ่านฉุกเฉินเข้าไปในระบบ',
+    desc:'<b>ภารกิจเสริม สำหรับคู่ที่ทำภารกิจหลักเสร็จแล้ว</b><br>หน่วยที่ถือบัตรผ่านฉุกเฉินเข้าฐานได้แม้ไม่มีสิทธิ์ตามปกติ แต่ข้อกำหนดด้านพลังงานและระบบล็อกฉุกเฉินยังมีผลเหมือนเดิม<br><br>เงื่อนไขคือ พลังงาน ≥ 100 และ (ยืนยันตัวตน <b>หรือ</b> บัตรผ่านฉุกเฉิน) และไม่มีการล็อกฉุกเฉิน',
+    code:`energy = 40
+cells = 3
+id_verified = False
+emergency_pass = True
+lockdown = False
+total = energy + cells * 20
+# เขียนโปรแกรมควบคุมประตูด้วยตนเอง
+# สถานะที่ต้องแสดงได้ EMERGENCY LOCK / LOW POWER / ACCESS DENIED / EMERGENCY ACCESS / BASE ONLINE`,
+    hints:[
+      {t:'คำใบ้ที่ 1 — ลำดับเดิม', h:'<p>ลำดับการตรวจยังเหมือนเดิม คือล็อกฉุกเฉินมาก่อน แล้วพลังงาน แล้วสิทธิ์เข้าถึง สิ่งที่เปลี่ยนคือสิทธิ์เข้าถึงไม่ได้มาจาก <code>id_verified</code> อย่างเดียวอีกต่อไป</p>'},
+      {t:'คำใบ้ที่ 2 — วงเล็บ', h:'<p>เมื่อต้องการให้อย่างใดอย่างหนึ่งนับว่าผ่าน ใช้ <code>or</code> และครอบด้วยวงเล็บเพื่อรวมเป็นเงื่อนไขเดียว</p><pre>not (id_verified or emergency_pass)</pre><p>หมายถึง ไม่มีบัตรทั้งสองประเภทเลย</p>'},
+      {t:'คำใบ้ที่ 3 — โครงโค้ด', h:'<pre>if lockdown:\n    print("EMERGENCY LOCK")\nelif total &lt; 100:\n    print("LOW POWER")\nelif not (____ or ____):\n    print("ACCESS DENIED")\nelif ____ and not ____:\n    print("EMERGENCY ACCESS")\nelse:\n    print("BASE ONLINE")</pre>'}
+    ],
+    tests:[
+      {v:{energy:40,cells:3,id_verified:true, emergency_pass:false,lockdown:false}, exp:'BASE ONLINE'},
+      {v:{energy:40,cells:3,id_verified:false,emergency_pass:true, lockdown:false}, exp:'EMERGENCY ACCESS'},
+      {v:{energy:40,cells:3,id_verified:true, emergency_pass:true, lockdown:false}, exp:'BASE ONLINE'},
+      {v:{energy:40,cells:3,id_verified:false,emergency_pass:false,lockdown:false}, exp:'ACCESS DENIED'},
+      {v:{energy:39,cells:3,id_verified:false,emergency_pass:true, lockdown:false}, exp:'LOW POWER'},
+      {v:{energy:40,cells:3,id_verified:false,emergency_pass:true, lockdown:true},  exp:'EMERGENCY LOCK'}
+    ] },
+
+  { key:'C', kind:'task', time:'10 นาที', level:'ยืนยันความเข้าใจ · Launch Station',
+    title:'โจทย์ใหม่', head:'นำความรู้ไปใช้กับสถานการณ์ที่ไม่เคยเจอ',
+    desc:'หลังกลับเข้าฐานได้แล้ว หน่วยได้รับมอบหมายให้เตรียมหุ่นยนต์ออกสำรวจรอบฐาน แต่ระบบควบคุมยังตรวจความพร้อมไม่ได้<br><br>หุ่นยนต์ออกสำรวจได้เมื่อ แบตเตอรี่ ≥ 60 และ (ระบบสื่อสาร <b>หรือ</b> ระบบนำทาง พร้อมอย่างน้อยหนึ่งระบบ) และไม่มีคำสั่งหยุดฉุกเฉิน<br><br>ลำดับการตรวจ — STOP → LOW BATTERY → SYSTEM ERROR → READY TO EXPLORE',
+    code:`battery = 70
+communication = False
+navigation = True
+emergency_stop = False
+# เขียนโปรแกรมตรวจสอบความพร้อมของหุ่นยนต์`,
+    vars:['battery','communication','navigation','emergency_stop'],
+    hints:[
+      {t:'ก่อนเปิดคำใบ้', h:'<p>โจทย์นี้ใช้วัดว่านำความรู้ไปใช้กับสถานการณ์ใหม่ได้เองหรือไม่ แนะนำให้ลองเขียนเองก่อนสักครั้ง</p>'},
+      {t:'คำใบ้ — โครงสร้าง', h:'<p>ลำดับเหมือนภารกิจประตูทุกประการ เปลี่ยนแค่ชื่อตัวแปรและข้อความ จุดที่ต่างคือเงื่อนไขกลางต้องใช้ <code>or</code> ครอบวงเล็บ</p><pre>elif not (communication or navigation):\n    print("SYSTEM ERROR")</pre>'}
+    ],
+    tests:[
+      {v:{battery:70,communication:false,navigation:true, emergency_stop:false}, exp:'READY TO EXPLORE'},
+      {v:{battery:60,communication:true, navigation:false,emergency_stop:false}, exp:'READY TO EXPLORE'},
+      {v:{battery:59,communication:true, navigation:true, emergency_stop:false}, exp:'LOW BATTERY'},
+      {v:{battery:80,communication:false,navigation:false,emergency_stop:false}, exp:'SYSTEM ERROR'},
+      {v:{battery:80,communication:true, navigation:true, emergency_stop:true},  exp:'STOP'},
+      {v:{battery:40,communication:false,navigation:false,emergency_stop:true},  exp:'STOP'}
+    ] },
+
+  { key:'E', kind:'quiz', time:'10 นาที',
+    title:'แบบทดสอบ', head:'แบบทดสอบท้ายกิจกรรม 5 ข้อ',
+    desc:'ข้อละ 1 คะแนน รวม 5 คะแนน ทำคนเดียว' }
+];
+
+const QUIZ = [
+  {q:'กำหนดให้โปรแกรมมีคำสั่งดังต่อไปนี้ ผลลัพธ์ที่ได้จากการรันคือข้อใด',
+   code:'energy = 40\ncells = 3\ntotal = energy + cells * 20\nprint(total >= 100)',
+   o:['True','False','100','Error'], a:0,
+   e:['ถูกต้อง เพราะพลังงานรวมเท่ากับ 100 และ >= หมายถึงมากกว่าหรือเท่ากับ',
+      'ไม่ถูกต้อง เพราะพลังงาน 100 หน่วยผ่านเงื่อนไขที่กำหนด',
+      'ไม่ถูกต้อง เพราะ print() แสดงผลการเปรียบเทียบ ไม่ใช่ค่าของตัวแปร total',
+      'ไม่ถูกต้อง เพราะคำสั่งนี้รันได้ตามปกติ']},
+  {q:'กำหนดให้มีพลังงานไม่น้อยกว่า 100 หน่วย และต้องยืนยันตัวตนสำเร็จพร้อมกัน เงื่อนไขใดตรวจสอบข้อกำหนดนี้ได้ถูกต้อง',
+   o:['total >= 100 or id_verified','total >= 100 and id_verified','total >= 100 and not id_verified','total >= 100'], a:1, mono:true,
+   e:['ไม่ถูกต้อง เพราะ or อนุญาตให้ผ่านได้แม้มีเพียงเงื่อนไขเดียวเป็นจริง',
+      'ถูกต้อง เพราะ and กำหนดให้ทั้งสองเงื่อนไขเป็นจริงพร้อมกัน',
+      'ไม่ถูกต้อง เพราะ not id_verified หมายถึงการยืนยันตัวตนไม่สำเร็จ',
+      'ไม่ถูกต้อง เพราะตรวจเฉพาะพลังงาน โดยไม่ได้ตรวจการยืนยันตัวตน']},
+  {q:'พิจารณาโปรแกรมต่อไปนี้ ผลลัพธ์ที่ได้คือข้อใด',
+   code:'lockdown = True\nprint(not lockdown)',
+   o:['True','False','None','Error'], a:1,
+   e:['ไม่ถูกต้อง เพราะเป็นค่าก่อนใช้ตัวดำเนินการ not',
+      'ถูกต้อง เพราะ not กลับค่าความจริงจาก True เป็น False',
+      'ไม่ถูกต้อง เพราะการใช้ not กับค่าบูลีนจะให้ผลเป็น True หรือ False',
+      'ไม่ถูกต้อง เพราะคำสั่งนี้รันได้ตามปกติ']},
+  {q:'เมื่อรันโปรแกรมนี้ จะแสดงผลลัพธ์ใด',
+   code:'total = 120\nlockdown = True\nif lockdown:\n    print("LOCK")\nelif total >= 100:\n    print("OPEN")\nelse:\n    print("WAIT")',
+   o:['OPEN','WAIT','LOCK และ OPEN','LOCK'], a:3,
+   e:['ไม่ถูกต้อง แม้พลังงานจะเพียงพอ แต่เงื่อนไขแรกเป็นจริงแล้ว',
+      'ไม่ถูกต้อง เพราะ else ทำงานเมื่อเงื่อนไขก่อนหน้าทั้งหมดไม่เป็นจริง',
+      'ไม่ถูกต้อง เพราะในชุด if-elif-else เดียวกัน โปรแกรมทำงานเฉพาะบล็อกแรกที่เงื่อนไขเป็นจริง',
+      'ถูกต้อง เพราะ lockdown เป็น True โปรแกรมจึงทำงานในบล็อก if และข้ามบล็อกอื่น']},
+  {q:'ระบบควบคุมห้องวิจัยอนุญาตให้เข้าใช้งานได้เมื่อมีบัตรประจำตัวปกติหรือบัตรผ่านฉุกเฉินอย่างน้อยหนึ่งประเภท และระบบต้องไม่อยู่ในสถานะล็อกฉุกเฉิน เงื่อนไขใดถูกต้องที่สุด',
+   o:['normal_pass and emergency_pass',
+      'normal_pass or emergency_pass or lockdown',
+      '(normal_pass or emergency_pass) and not lockdown',
+      '(normal_pass and emergency_pass) and not lockdown'], a:2, mono:true,
+   e:['ไม่ถูกต้อง เพราะบังคับให้ต้องมีบัตรทั้งสองประเภท',
+      'ไม่ถูกต้อง เพราะ lockdown ที่เป็นจริงกลับทำให้ผ่านได้',
+      'ถูกต้อง เพราะกำหนดให้มีบัตรอย่างน้อยหนึ่งประเภท และต้องไม่มีการล็อกฉุกเฉิน',
+      'ไม่ถูกต้อง เพราะกำหนดให้มีบัตรทั้งสองประเภท']}
+];
+
+/* ===================== Pyodide ===================== */
+let pyP = null;
+const loadPy = () => pyP || (pyP = new Promise((res, rej) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+  s.onload = async () => { try { res(await loadPyodide()); } catch(e){ rej(e); } };
+  s.onerror = rej;
+  document.head.appendChild(s);
+}));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const py  = v => v === true ? 'True' : v === false ? 'False' : String(v);
+const $   = id => document.getElementById(id);
+
+async function runCode(src){
+  const p = await loadPy(); const buf = [];
+  p.setStdout({batched:s=>buf.push(s)}); p.setStderr({batched:s=>buf.push('⚠ '+s)});
+  let err = null, total;
+  try{
+    await p.runPythonAsync(src);
+    try{ total = p.runPython('total if "total" in dir() else None'); }catch(e){}
+  }catch(e){ err = String(e.message||e).split('\n').filter(l=>l.trim()).slice(-2).join('\n'); }
+  return {text:buf.join('\n'), err, total:(typeof total === 'number' ? total : undefined)};
+}
+function withVars(code, vars, vals){
+  const re = new RegExp('^\\s*(' + vars.join('|') + ')\\s*=');
+  const body = code.split('\n').filter(l => !re.test(l)).join('\n');
+  return Object.entries(vals).map(([k,v]) => k + ' = ' + py(v)).join('\n') + '\n' + body;
+}
+const statusFrom = t => KEYS.find(k => (t||'').toUpperCase().includes(k)) || null;
+
+/* ===================== ฉาก ===================== */
+function paint(key, total){
+  const s = key ? SCENE[key] : null;
+  const st = $('stat');
+  st.className = 'status ' + (s ? s.cls : 's-idle');
+  st.textContent = key || 'AWAITING COMMAND';
+  $('statth').textContent = s ? s.th : 'ยังไม่ได้รันโปรแกรม';
+  $('dv').textContent = s ? s.dv : 'ประตูฐานยังไม่เปิด ลองอ่านโปรแกรมควบคุมก่อนว่าทำงานอย่างไร';
+  const open = !!(s && s.open), col = s ? s.col : '#22d3ee';
+  $('doorL').style.transform = open ? 'translateX(-76px)' : 'translateX(0)';
+  $('doorR').style.transform = open ? 'translateX(76px)'  : 'translateX(0)';
+  ['lamp1','lamp2','lamp3'].forEach(id => $(id).setAttribute('fill', s ? col : '#1b2b47'));
+  $('frameLight').setAttribute('stroke', s ? col : '#1d2d49');
+  $('seam').setAttribute('fill', col);
+  $('seam').setAttribute('opacity', open ? '0' : '.3');
+  $('term').setAttribute('fill', s ? col : '#16304a');
+  $('gGlow').setAttribute('opacity', open ? '1' : (s ? '.35' : '0'));
+  $('gl0').setAttribute('stop-color', col);
+  if (typeof total === 'number'){
+    $('elab').textContent = total + ' / 100';
+    $('ebar').style.width = Math.max(0, Math.min(100, total)) + '%';
+    $('ebar').style.background = total >= 100 ? 'linear-gradient(90deg,#1d9e63,#34d77f)'
+                                              : 'linear-gradient(90deg,#b4761f,#f0a83c)';
+  }
+}
+
+/* ===================== ขั้นตอน ===================== */
+let i = 0;                 // ขั้นปัจจุบัน
+const saved = {};          // โค้ดที่นักเรียนพิมพ์ไว้
+const passed = {};         // ขั้นที่ผ่านแล้ว
+let shown = 0;             // จำนวนคำใบ้ที่เปิดในขั้นนี้
+let answeredQ = {};
+
+function progress(){
+  $('pbar').style.width = ((i) / STEPS.length * 100) + '%';
+  $('pnum').textContent = 'ขั้นที่ ' + (i+1) + ' จาก ' + STEPS.length;
+}
+
+function render(){
+  progress(); shown = 0;
+  const S = STEPS[i], c = $('card');
+  if (S.kind === 'quiz'){ renderQuiz(S); return; }
+
+  c.innerHTML = `
+    <div class="steptag">
+      <span class="k">${S.title}</span>
+      <span class="t">⏱ ${S.time}</span>
+      ${S.level ? `<span class="t">${esc(S.level)}</span>` : ''}
+      ${S.optional ? `<span class="t" style="color:var(--gold);border-color:#4a3a14">ไม่บังคับ</span>` : ''}
+    </div>
+    <h2 class="sh">${S.head}</h2>
+    <p class="sd">${S.desc}</p>
+    <div class="ed">
+      <div class="ed-bar"><span class="mono">gate_control.py</span><span id="edn" class="mono"></span></div>
+      ${S.kind === 'predict'
+        ? `<pre class="code">${esc(S.code)}</pre>`
+        : `<textarea class="code" id="code" spellcheck="false"></textarea>`}
+      ${S.kind === 'predict' ? '' : `<div class="out" id="out"><span class="muted">ผลลัพธ์จะแสดงที่นี่ · ครั้งแรกโหลดไพทอน 5–15 วินาที</span></div>`}
+    </div>
+    ${S.kind === 'predict'
+      ? `<div id="opts">${S.opts.map((o,j)=>`<button class="opt" data-j="${j}"><span class="m">${esc(o)}</span></button>`).join('')}</div>`
+      : ''}
+    <div class="fb" id="fb"></div>
+    <div id="tc"></div>
+    <div class="acts" id="acts"></div>
+    ${S.hints ? `<div class="hintbox" id="hb"></div>` : ''}`;
+
+  if (S.kind !== 'predict') $('code').value = saved[i] ?? S.code;
+  drawActs(S);                       // ต้องสร้างปุ่มก่อน แล้วจึงผูกเหตุการณ์
+  if (S.kind === 'predict') wirePredict(S);
+  else wireTask(S);
+  if (S.hints) drawHints(S);
+}
+
+function drawActs(S){
+  const a = $('acts');
+  const back = i > 0 ? `<button class="btn gh" id="back">← ย้อนกลับ</button>` : '';
+  if (S.kind === 'predict'){
+    a.innerHTML = back + `<span class="spacer"></span><button class="btn nx" id="next" disabled>ขั้นตอนถัดไป →</button>`;
+  } else if (S.kind === 'run'){
+    a.innerHTML = back + `<button class="btn go" id="run">▶ รันโปรแกรม</button>
+      <span class="spacer"></span><button class="btn nx" id="next" disabled>ขั้นตอนถัดไป →</button>`;
+  } else {
+    a.innerHTML = back + `<button class="btn go" id="run">▶ ทดลองรัน</button>
+      <button class="btn" id="check">ตรวจคำตอบ</button>
+      <span class="spacer"></span>
+      <button class="btn nx" id="next"${passed[i]?'':' disabled'}>ขั้นตอนถัดไป →</button>`;
+  }
+  if ($('back')) $('back').onclick = () => { if (STEPS[i].kind!=='predict' && $('code')) saved[i]=$('code').value; i--; render(); paint(null); };
+  if ($('next')) $('next').onclick = () => {
+    if (STEPS[i].kind!=='predict' && $('code')) saved[i]=$('code').value;
+    if (i < STEPS.length-1){ i++; render(); paint(null); } else finish();
+  };
+}
+
+function wirePredict(S){
+  [...document.querySelectorAll('.opt')].forEach(b => b.onclick = () => {
+    const j = +b.dataset.j;
+    document.querySelectorAll('.opt').forEach((x,k)=>{
+      x.disabled = true;
+      if (k === S.ans) x.classList.add('good'); else if (k === j) x.classList.add('bad');
+    });
+    const fb = $('fb');
+    fb.className = 'fb ' + (j===S.ans ? 'ok':'no');
+    fb.innerHTML = (j===S.ans ? '✓ ทายถูก' : 'ยังไม่ใช่') +
+      `<span class="sm">${esc(S.exp[j])}</span>` +
+      (j===S.ans ? '' : `<span class="sm">คำตอบคือ ${esc(S.opts[S.ans])} — ${esc(S.exp[S.ans])}</span>`);
+    passed[i] = true; $('next').disabled = false;
+  });
+}
+
+function wireTask(S){
+  const runBtn = () => $('run'), out = () => $('out');
+  if (runBtn()) runBtn().onclick = async () => {
+    const b = runBtn(); b.disabled = true; b.textContent = '⏳ กำลังรัน...';
+    out().innerHTML = '<span class="muted">⏳ กำลังเตรียมไพทอน...</span>';
+    const src = S.kind === 'run' ? S.code : $('code').value;
+    try{
+      const r = await runCode(src);
+      out().innerHTML = `<pre style="margin:0;padding:0;background:none">${esc(r.text) || '<span class="muted">(ไม่มีผลลัพธ์)</span>'}${r.err?`\n<span class="err">❌ ${esc(r.err)}</span>`:''}</pre>`;
+      paint(statusFrom(r.text), r.total);
+      if (S.kind === 'run'){
+        passed[i] = true; $('next').disabled = false;
+        const fb = $('fb'); fb.className = 'fb ok';
+        fb.innerHTML = '✓ เห็นแล้วว่าโปรแกรมตอบอย่างไร' +
+          '<span class="sm">พลังงานรวม 70 หน่วย ยังไม่ถึง 100 ประตูจึงไม่เปิด ขั้นต่อไปจะได้ลองแก้ค่าตัวแปรเอง</span>';
+      }
+    }catch(e){ out().innerHTML = '<span class="err">โหลดไพทอนไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตอีกครั้ง</span>'; }
+    b.disabled = false; b.textContent = S.kind==='run' ? '▶ รันโปรแกรม' : '▶ ทดลองรัน';
+  };
+
+  if ($('check')) $('check').onclick = async () => {
+    const b = $('check'); b.disabled = true; b.textContent = 'กำลังตรวจ...';
+    const code = $('code').value, fb = $('fb');
+    if (S.custom === 'easy'){
+      const m = code.match(/^\s*cells\s*=\s*(\d+)/m);
+      const r = await runCode(code);
+      paint(statusFrom(r.text), r.total);
+      const ok = statusFrom(r.text) === 'BASE ONLINE' && m && +m[1] === 4;
+      fb.className = 'fb ' + (ok?'ok':'no');
+      fb.innerHTML = ok ? '🎉 ผ่าน<span class="sm">ใช้แบตเตอรี่ 4 ก้อน พลังงานรวม 110 หน่วย เปิดประตูได้โดยใช้น้อยที่สุด</span>'
+        : (m && +m[1] > 4
+            ? 'ประตูเปิดได้ แต่ยังใช้แบตเตอรี่มากเกินจำเป็น<span class="sm">ลองลดจำนวนลงทีละก้อนแล้วรันใหม่ จนถึงก้อนที่น้อยที่สุดที่ยังเปิดได้</span>'
+            : 'ยังเปิดประตูไม่ได้<span class="sm">พลังงานรวมยังไม่ถึง 100 ลองเพิ่มจำนวนแบตเตอรี่</span>');
+      if (ok){ passed[i]=true; $('next').disabled=false; }
+      b.disabled=false; b.textContent='ตรวจคำตอบ'; return;
+    }
+    const vars = S.vars || GATE_VARS;
+    const cols = vars.filter(v => v in S.tests[0].v);
+    let pass = 0; const rows = [];
+    for (const t of S.tests){
+      const r = await runCode(withVars(code, vars, t.v));
+      const got = statusFrom(r.text) || (r.err ? 'ERROR' : '—');
+      const ok = got === t.exp; if (ok) pass++;
+      rows.push(`<tr>${cols.map(v=>`<td class="v">${py(t.v[v])}</td>`).join('')}
+        <td class="v">${esc(t.exp)}</td><td class="v">${esc(got)}</td>
+        <td><span class="tag ${ok?'p':'f'}">${ok?'ผ่าน':'ไม่ผ่าน'}</span></td></tr>`);
+    }
+    $('tc').innerHTML = `<table class="tc"><tr>${cols.map(c=>`<th>${c}</th>`).join('')}
+      <th>ควรได้</th><th>ได้จริง</th><th>ผล</th></tr>${rows.join('')}</table>`;
+    const all = pass === S.tests.length;
+    fb.className = 'fb ' + (all?'ok':'no');
+    fb.innerHTML = all
+      ? `🎉 ผ่านครบทั้ง ${pass} กรณี<span class="sm">โปรแกรมตอบถูกทุกสถานะ ไม่ใช่แค่บังเอิญถูกชุดเดียว</span>`
+      : `ผ่าน ${pass} จาก ${S.tests.length} กรณี<span class="sm">ดูแถวที่ยังไม่ผ่าน แล้วลองตรวจว่าเงื่อนไขไหนควรตรวจก่อนหลัง</span>`;
+    if (all){ passed[i]=true; $('next').disabled=false; }
+    b.disabled=false; b.textContent='ตรวจคำตอบ';
+  };
+}
+
+function drawHints(S){
+  const hb = $('hb');
+  const draw = () => {
+    hb.innerHTML = S.hints.slice(0, shown).map(h =>
+      `<div class="hint"><div class="ht">${h.t}</div><div class="hb">${h.h}</div></div>`).join('') +
+      (shown < S.hints.length
+        ? `<button class="btn gh" id="hbtn">💡 ขอคำใบ้${shown? ' เพิ่มอีกขั้น':''} (${shown}/${S.hints.length})</button>`
+        : `<div class="hb" style="font-size:12.5px;color:var(--mut)">เปิดคำใบ้ครบทุกระดับแล้ว</div>`);
+    if ($('hbtn')) $('hbtn').onclick = () => { shown++; draw(); };
+  };
+  draw();
+}
+
+function renderQuiz(S){
+  const c = $('card');
+  c.innerHTML = `<div class="steptag"><span class="k">${S.title}</span><span class="t">⏱ ${S.time}</span></div>
+    <h2 class="sh">${S.head}</h2><p class="sd">${S.desc}</p>
+    <div id="qs">${QUIZ.map((q,j)=>`<div class="q" data-i="${j}">
+      <div class="qn">ข้อที่ ${j+1}</div><div class="qt">${esc(q.q)}</div>
+      ${q.code?`<pre>${esc(q.code)}</pre>`:''}
+      ${q.o.map((o,k)=>`<button class="opt${q.mono?' mono':''}" data-j="${k}">${'กขคง'[k]}. ${esc(o)}</button>`).join('')}
+      <div class="exp"></div></div>`).join('')}</div>
+    <div class="fb" id="fb"></div>
+    <div class="acts"><button class="btn gh" id="back">← ย้อนกลับ</button>
+      <span class="spacer"></span><button class="btn nx" id="next">จบภารกิจ →</button></div>`;
+  $('back').onclick = () => { i--; render(); };
+  $('next').onclick = finish;
+  [...document.querySelectorAll('.q')].forEach(card => {
+    const j = +card.dataset.i, q = QUIZ[j];
+    card.querySelectorAll('.opt').forEach(btn => btn.onclick = () => {
+      if (answeredQ[j] != null) return;
+      const k = +btn.dataset.j; answeredQ[j] = k;
+      card.querySelectorAll('.opt').forEach((b2,m)=>{
+        b2.disabled = true;
+        if (m === q.a) b2.classList.add('good'); else if (m === k) b2.classList.add('bad');
+      });
+      const ex = card.querySelector('.exp');
+      ex.innerHTML = `<b>${k===q.a?'ถูกต้อง':'ยังไม่ถูก'}</b> — ${esc(q.e[k])}` +
+        (k===q.a?'':`<br><b>เฉลย ${'กขคง'[q.a]}</b> — ${esc(q.e[q.a])}`);
+      ex.classList.add('show');
+      const n = Object.keys(answeredQ).length;
+      const right = Object.entries(answeredQ).filter(([a,b])=>QUIZ[a].a===+b).length;
+      const fb = $('fb'); fb.className = 'fb ' + (n===5 ? (right>=4?'ok':'no') : 'ok');
+      fb.innerHTML = `ทำแล้ว ${n}/5 ข้อ · ถูก ${right} ข้อ`;
+    });
+  });
+}
+
+function finish(){
+  $('card').innerHTML = `<div class="done"><div class="big">🛡️</div>
+    <h2 class="sh">ภารกิจ 2.2 เสร็จสิ้น</h2>
+    <p class="sd" style="max-width:460px;margin:0 auto">ประตูฐานพาลาดินกลับมาทำงานแล้ว
+    DAVINCI บันทึกว่าหน่วยนี้ควบคุมเงื่อนไขและลำดับการตรวจสอบได้</p>
+    <div class="acts" style="justify-content:center"><button class="btn gh" id="again">เริ่มใหม่ตั้งแต่ขั้นแรก</button></div></div>`;
+  $('pbar').style.width = '100%';
+  $('pnum').textContent = 'เสร็จสิ้น';
+  paint('BASE ONLINE', 110);
+  $('again').onclick = () => { i = 0; render(); paint(null); };
+}
+
+render();
+</script>
+</body>
+</html>
