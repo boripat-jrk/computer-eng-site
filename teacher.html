@@ -7,10 +7,10 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261208backmap">
-<script src="js/icons.js?v=20261208backmap"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261208backmap">
-<link rel="stylesheet" href="css/path.css?v=20261208backmap">
+<link rel="stylesheet" href="css/style.css?v=20261208live">
+<script src="js/icons.js?v=20261208live"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261208live">
+<link rel="stylesheet" href="css/path.css?v=20261208live">
 </head>
 <body class="cq">
 
@@ -27,8 +27,8 @@
   </nav>
   <div id="panel"><p class="muted">กำลังตรวจสอบสิทธิ์...</p></div>
 </div></div>
-<script src="js/config.js?v=20261208backmap"></script><script src="js/data.js?v=20261208backmap"></script><script src="js/hero.js?v=20261208backmap"></script><script src="js/core.js?v=20261208backmap"></script><script src="js/addons.js?v=20261208backmap"></script><script src="js/live.js?v=20261208backmap"></script><script src="js/v3.js?v=20261208backmap"></script><script src="js/v4.js?v=20261208backmap"></script><script src="js/v5.js?v=20261208backmap"></script><script src="js/pets.js?v=20261208backmap"></script>
-<script src="js/path.js?v=20261208backmap"></script>
+<script src="js/config.js?v=20261208live"></script><script src="js/data.js?v=20261208live"></script><script src="js/hero.js?v=20261208live"></script><script src="js/core.js?v=20261208live"></script><script src="js/addons.js?v=20261208live"></script><script src="js/live.js?v=20261208live"></script><script src="js/v3.js?v=20261208live"></script><script src="js/v4.js?v=20261208live"></script><script src="js/v5.js?v=20261208live"></script><script src="js/pets.js?v=20261208live"></script>
+<script src="js/path.js?v=20261208live"></script>
 <script>
 addEventListener('DOMContentLoaded', () => {
 T2.boot('teacher');
@@ -53,6 +53,31 @@ const load = async () => {
   draw();
 };
 const busy = async (fn, ok) => { try { await fn(); if (ok) T2.toast(ok); await load(); } catch (e) { console.error(e); T2.toast('ทำรายการไม่สำเร็จ', e.code || e.message || '', 'err'); } };
+
+/* ---------- ติดตามข้อมูลแบบสด ----------
+   นักเรียนบันทึกความคืบหน้าขึ้น Firestore ตลอดเวลา หน้านี้จึงฟังการเปลี่ยนแปลงไว้
+   เห็นผลทันทีโดยไม่ต้องรีเฟรช และไม่รบกวนช่องค้นหาที่ครูกำลังพิมพ์อยู่ */
+let liveOn = false, lastSync = 0, syncT = 0;
+const redrawLive = () => {
+  lastSync = Date.now();
+  clearTimeout(syncT);
+  syncT = setTimeout(() => {
+    const a = document.activeElement, isQ = a && a.id === 'q';
+    const pos = isQ ? a.selectionStart : 0;
+    draw();
+    if (isQ) { const n = P.querySelector('#q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
+  }, 400);
+};
+const liveWatch = () => {
+  if (liveOn) return; liveOn = true;
+  const { db, collection, onSnapshot } = fb();
+  const sub = (name, apply) => { try { onSnapshot(collection(db, name), q => { apply(q.docs); redrawLive(); }, e => console.warn(name, e)); } catch (e) { console.warn(name, e); } };
+  sub('users', d => { users = d.map(x => Object.assign({ id: x.id }, x.data())); });
+  sub('bonus', d => { bonus = {}; d.forEach(x => bonus[x.id] = x.data()); });
+  sub('roster', d => { roster = {}; d.forEach(x => roster[x.id] = x.data()); });
+};
+const agoTxt = t => { if (!t) return ''; const s = Math.round((Date.now() - t) / 1000);
+  return s < 10 ? 'เมื่อครู่' : s < 60 ? s + ' วินาทีที่แล้ว' : Math.round(s / 60) + ' นาทีที่แล้ว'; };
 
 /* ---------- แท็บ ---------- */
 const setTab = () => { tab = (location.hash || '#progress').slice(1); if (!['progress', 'users', 'faces', 'lessons', 'announce', 'eticket', 'path'].includes(tab)) tab = 'progress';
@@ -411,7 +436,7 @@ const drawPath = () => {
     <div class="mini"><div class="em">🎯</div><h4>${hard ? hard.sb.k : '-'}</h4><p>${hard ? E(hard.sb.t) + ' • ผ่าน ' + hard.pass + '/' + hard.n + ' คน' : 'ยังไม่มีข้อมูลพอ'}</p></div></div>
   <div class="row" style="margin:0 0 10px;gap:8px;flex-wrap:wrap">
     <div class="tabs" style="margin:0"><button class="${pView === 'unit' ? 'on' : ''}" data-pv="unit">รายด่าน (9)</button><button class="${pView === 'sub' ? 'on' : ''}" data-pv="sub">รายบท (${nSub})</button></div>
-    <small class="muted">ตัวเลขคือร้อยละของข้อที่ตอบถูกตั้งแต่ครั้งแรก • ผ่านที่ 80% • กดชื่อเพื่อดูรายบท</small>
+    <small class="muted"><span class="live-dot"></span>อัปเดตอัตโนมัติ${lastSync ? ' • ข้อมูล' + agoTxt(lastSync) : ''} • ตัวเลขคือร้อยละของข้อที่ตอบถูกตั้งแต่ครั้งแรก • ผ่านที่ 80% • กดชื่อเพื่อดูรายบท</small>
     <button class="btn sm ghost" id="pCsv" style="margin-left:auto"><i data-lucide="download"></i>ส่งออก CSV</button></div>
   <div style="overflow:auto"><table class="board pth-t"><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>บทที่ผ่าน</th>${cols.map(c => `<th title="${E(c.ttl)}">${E(c.t)}</th>`).join('')}</tr>
   ${L.map(u => `<tr><td>${E(u.room || '')}</td><td>${E(u.no || '')}</td>
@@ -451,7 +476,7 @@ const draw = () => {
   T2.icons();
 };
 let started = false;
-T2.on(() => { if (T2.ready && !started && T2.isTeacher()) { started = true; load(); } else if (tab !== 'lessons' && tab !== 'announce') draw(); else if (!users) draw(); });
+T2.on(() => { if (T2.ready && !started && T2.isTeacher()) { started = true; load().then(liveWatch); } else if (tab !== 'lessons' && tab !== 'announce') draw(); else if (!users) draw(); });
 setTab();
 });
 </script>

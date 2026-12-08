@@ -608,3 +608,7 @@
 .pyui .stg:hover i{border-color:var(--blue)}
 .pyui .stg.part i{border-color:#f59e0b;color:#b45309;background:#fffbeb}
 .pyui .stg.done.now i{border-color:var(--mint);background:var(--mint);color:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+
+/* จุดแสดงว่าหน้าอัปเดตเอง */
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;margin-right:6px;vertical-align:middle;animation:livep 1.8s ease-in-out infinite}
+@keyframes livep{0%,100%{opacity:1}50%{opacity:.25}}
