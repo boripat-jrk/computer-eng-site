@@ -1663,9 +1663,9 @@ function renderQ(){
       <pre class="out" id="subOut">ยังไม่ได้รัน</pre>`+askBox();
     $('subCode').addEventListener('keydown',e=>{e.stopPropagation();
       if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('subRun').click()});
-    $('subHint').onclick=()=>{FIRST=false;$('subFb').className='fb hint';$('subFb').textContent='💡 '+it.hint};
+    $('subHint').onclick=()=>{FIRST=false;$('subFb').className='fb tip';$('subFb').textContent='💡 '+it.hint};
     $('subSol').onclick=()=>{FIRST=false;$('subCode').value=it.sol;
-      $('subFb').className='fb hint';$('subFb').textContent='เฉลยวางให้แล้ว อ่านให้เข้าใจก่อนแล้วกดรัน'};
+      $('subFb').className='fb tip';$('subFb').textContent='เฉลยวางให้แล้ว อ่านให้เข้าใจก่อนแล้วกดรัน'};
     $('subRun').onclick=()=>{
       const src=$('subCode').value;let pass=0,log=[];
       for(const c of it.cases){const r=runPy(src,c.v,c.i);
@@ -1680,7 +1680,7 @@ function renderQ(){
       else{$('subFb').className='fb bad';$('subFb').textContent='ยังไม่ผ่าน ดูผลลัพธ์ที่ต่างกันแล้วแก้อีกที';FIRST=false}}}
   restoreAns(it);
   const hb=$('subHint');
-  if(hb)hb.onclick=()=>{FIRST=false;$('subFb').className='fb hint';$('subFb').textContent='💡 '+it.hint};
+  if(hb)hb.onclick=()=>{FIRST=false;$('subFb').className='fb tip';$('subFb').textContent='💡 '+it.hint};
   const wb=$('subWhy');
   if(wb)wb.onclick=()=>openExplain(it);
   bindAsk()}

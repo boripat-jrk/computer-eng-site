@@ -117,6 +117,19 @@ const ok = what => console.log('✓ ' + what);
   dead.size ? fail('ลิงก์ไปหน้าที่ไม่มีอยู่', [...dead].join('\n   ')) : ok('ไม่มีลิงก์ตาย');
 }
 
+/* ---------- 6.4 ชื่อคลาสของกล่องผลตรวจ ต้องไม่ชนกับคลาสอื่น ----------
+   เคยพลาดมาแล้ว: ใช้คลาส hint ซึ่งชนกับป้ายลอย .pyui .hint
+   กล่องคำใบ้จึงถูกซ่อน กดปุ่มคำใบ้แล้วเหมือนไม่มีอะไรเกิดขึ้น */
+{
+  const js = fs.readFileSync('js/path.js', 'utf8'), css = fs.readFileSync('css/path.css', 'utf8');
+  const used = [...new Set([...js.matchAll(/subFb'\)\.className\s*=\s*'fb ([a-z-]+)'/g)].map(m => m[1]))];
+  const clash = used.filter(c => new RegExp('\\.pyui \\.' + c + '\\s*\\{').test(css));
+  const noStyle = used.filter(c => !css.includes('.fb.' + c + '{'));
+  clash.length ? fail('คลาสกล่องผลตรวจชนกับคลาสอื่น', clash.join(', '))
+    : noStyle.length ? fail('คลาสกล่องผลตรวจไม่มีสไตล์', noStyle.join(', '))
+    : ok('กล่องผลตรวจใช้คลาสที่ไม่ชนและมีสไตล์ครบ (' + used.join(', ') + ')');
+}
+
 /* ---------- 6.5 คำอธิบายโดยละเอียด ต้องไม่เฉลย ----------
    ตรวจว่าฟังก์ชันที่สร้างหน้าต่างคำอธิบาย ไม่ได้หยิบคำตอบหรือโค้ดเฉลยมาแสดง */
 {

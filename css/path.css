@@ -156,7 +156,9 @@
 .pyui .fb{font-size:13.5px;line-height:1.7;border-radius:11px;padding:0;margin-top:10px}
 .pyui .fb.good{background:#E9FAF3;border:1px solid #A9E2CB;padding:11px 14px}
 .pyui .fb.bad{background:#FDEEF0;border:1px solid #F3C2C8;padding:11px 14px}
-.pyui .fb.hint{background:#FFF8E6;border:1px solid #F0DFAE;padding:11px 14px}
+.pyui .fb.tip{background:#FFF8E6;border:1px solid #F0DFAE;padding:11px 14px;color:#7c5c10}
+/* ห้ามใช้ชื่อคลาส hint กับกล่องนี้ เพราะชนกับ .pyui .hint ที่เป็นป้ายลอยด้านล่างจอ
+   ผลคือกล่องคำใบ้ถูกซ่อนและตัวอักษรเป็นสีขาว กดปุ่มคำใบ้แล้วเหมือนไม่มีอะไรเกิดขึ้น */
 .pyui /* ---------- world ---------- */
 #v-world{position:relative;max-width:1000px;margin:0 auto;padding:10px 10px 20px}
 .pyui .stage{position:relative;border-radius:12px;overflow:hidden;border:2px solid #fff;
