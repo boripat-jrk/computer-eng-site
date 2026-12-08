@@ -1541,36 +1541,24 @@ function codeWhy(src){
     return `<div class="ex-l"${ind?' style="margin-left:'+(ind*7)+'px"':''}><code>${esc(l.trim())}</code><span>${esc(w)}</span></div>`;
   }).filter(Boolean).join('');
 }
-function answerOf(it){
-  if(it.y==='predict')return esc(it.o[it.a]);
-  if(it.y==='fill')return esc(it.a[0]);
-  if(it.y==='order')return '<pre class="codebox" style="margin:6px 0 0">'+esc(it.want.join('\n'))+'</pre>';
-  return '<pre class="codebox" style="margin:6px 0 0">'+esc(it.sol||'')+'</pre>';
-}
-/* ก่อนตอบ: อธิบายเฉพาะโค้ดที่อยู่บนหน้าจอของโจทย์ ไม่แตะเฉลย
-   หลังตอบแล้ว: จึงเพิ่มคำตอบที่ถูกและเหตุผลเต็ม */
-function explainSrc(it,done){
-  if(it.y==='order')return done?it.want.join('\n'):'';
-  if(it.y==='fix')return done?(it.sol||''):(it.start||'');
-  if(it.y==='code')return done?(it.sol||''):(it.start||'');
+/* คำอธิบายนี้ไม่ใช่เฉลย · อธิบายเฉพาะโค้ดที่อยู่บนหน้าจอของโจทย์เท่านั้น
+   ไม่แสดงคำตอบ ไม่แสดงโค้ดเฉลย ไม่ว่านักเรียนจะตอบไปแล้วหรือยัง
+   นักเรียนที่อยากเห็นเฉลยมีปุ่ม ดูเฉลย ของมันเองอยู่แล้วในข้อเขียนโค้ด */
+function explainSrc(it){
+  if(it.y==='order')return '';
+  if(it.y==='fix'||it.y==='code')return it.start||'';
   return it.code||'';
 }
 function openExplain(it){
   FIRST=false;
-  const a=ANS[QKEY]||{},done=a.ok!==undefined;
-  const L=LEAD[SBK.k]||null,src=explainSrc(it,done);
+  const L=LEAD[SBK.k]||null,src=explainSrc(it);
   modal('📖 คำอธิบายโดยละเอียด',
    `<p class="ex-q">${it.q}</p>
-    ${L?`<div class="ex-s"><b>หลักการของบทนี้ · ${esc(L.t)}</b><p>${L.b}</p>
-      ${done&&L.code?`<pre class="codebox" style="margin:8px 0 0">${esc(L.code)}</pre>
-      <pre class="out" style="margin:4px 0 0">${esc(L.out||'')}</pre>`:''}</div>`:''}
+    ${L?`<div class="ex-s"><b>หลักการของบทนี้ · ${esc(L.t)}</b><p>${L.b}</p></div>`:''}
     ${src?`<div class="ex-s"><b>อ่านโค้ดทีละบรรทัด</b>
-      <small class="ex-n">${done?(it.y==='fix'?'โค้ดหลังแก้แล้ว':'โค้ดของเฉลย'):'โค้ดที่โจทย์ให้มา'}</small>${codeWhy(src)}</div>`:''}
-    ${it.hint?`<div class="ex-s"><b>จุดที่ต้องสังเกต</b><p>${esc(it.hint)}</p></div>`:''}
-    ${done?`<div class="ex-s"><b>คำตอบที่ถูก</b><div class="ex-a">${answerOf(it)}</div></div>
-      <div class="ex-s"><b>เพราะอะไร</b><p>${it.w||''}</p></div>`:''}
-    <p class="ex-f">${done?'อ่านแล้วลองกด ↻ เริ่มใหม่ เพื่อทำข้อนี้ด้วยตัวเองอีกครั้ง'
-      :'คำอธิบายนี้ยังไม่เฉลย · ลองตอบด้วยตัวเองก่อน ตอบแล้วกดปุ่มนี้อีกครั้งจะเห็นคำตอบและเหตุผลเต็ม'}</p>`);
+      <small class="ex-n">โค้ดที่โจทย์ให้มา</small>${codeWhy(src)}</div>`:''}
+    ${it.hint?`<div class="ex-s"><b>ลองคิดจากตรงนี้</b><p>${esc(it.hint)}</p></div>`:''}
+    <p class="ex-f">คำอธิบายนี้ไม่เฉลยคำตอบ · อธิบายว่าโค้ดทำงานอย่างไร เพื่อให้คิดต่อเองได้</p>`);
 }
 /* keep: ช่องเก็บคำตอบของข้อที่กำลังทำ
    restoreAns: ใส่คำตอบเดิมกลับเข้าไปเมื่อนักเรียนกดย้อนกลับมาดูข้อที่เคยทำแล้ว */
