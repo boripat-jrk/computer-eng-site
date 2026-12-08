@@ -1117,8 +1117,10 @@ function openWhy(n){
 function drawLearn(){
   const box=$('path');let html='';
   CUR.forEach((u,ui)=>{
-    const up=unitPct(u),open=ui===0||unitPct(CUR[ui-1])>=80;
-    const cur=open&&up<100;
+    /* เปิดทุกด่านให้เข้าเล่นได้เลย ไม่ต้องรอด่านก่อนหน้าผ่าน 80%
+       ยังไฮไลต์ด่านแรกที่ยังไม่ผ่าน ไว้บอกว่าปกติควรอยู่ตรงไหน */
+    const up=unitPct(u),open=true;
+    const cur=up<100&&CUR.slice(0,ui).every(x=>unitPct(x)>=80);
     html+=`<div class="unitrow">
       <div class="unode ${up>=80?'done':(cur?'cur':'')}">${u.n}</div>
       <div class="ucard ${open?'':'lock'}">
