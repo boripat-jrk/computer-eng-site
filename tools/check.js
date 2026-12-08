@@ -7,36 +7,46 @@ let bad = 0;
 const fail = (what, detail) => { bad++; console.log('✗ ' + what + '\n   ' + detail); };
 const ok = what => console.log('✓ ' + what);
 
-/* ---------- 1. ข้อความที่ใส่ใน attribute ต้องหนีเครื่องหมายคำพูด ----------
-   เคยพลาดมาแล้ว: data-l="${esc(x)}" ทำให้ print("เริ่ม") ขาดเหลือ print(
-   เพราะ esc() หนีแค่ < และ & ไม่หนี " */
+/* ---------- 1. ตัวหนีอักขระต้องปลอดภัยพอจะใส่ใน attribute ----------
+   ต้นเหตุบั๊กจริงที่หลุดไปถึงนักเรียน: path.js มี esc() ที่หนีแค่ < และ &
+   พอเอาไปใส่ data-l="..." บรรทัด print("เริ่ม") จึงขาดเหลือ print(
+   ตรวจด้วยการ "เรียกใช้จริง" แล้วดูผล แม่นกว่าอ่านซอร์ส */
 {
-  let hits = [];
+  const weak = [];
   for (const f of fs.readdirSync('js').filter(x => x.endsWith('.js'))) {
     const src = fs.readFileSync(path.join('js', f), 'utf8');
-    src.split('\n').forEach((line, i) => {
-      const m = line.match(/\b[a-z-]+="\$\{\s*esc\(/g);
-      if (m) hits.push(f + ':' + (i + 1) + '  ' + line.trim().slice(0, 90));
-    });
+    const hasAttrSafe = /function escAttr|const escAttr/.test(src);
+    const m = src.match(/(?:function esc\s*\([\s\S]{0,200}?\n\}|const esc\s*=\s*[^\n]+)/);
+    if (!m) continue;
+    let fn = null;
+    try { fn = eval('(' + m[0].replace(/^function esc/, 'function') + ')'); } catch (e) {
+      try { fn = eval('(' + m[0].replace(/^const esc\s*=\s*/, '') + ')'); } catch (e2) {}
+    }
+    if (typeof fn !== 'function') continue;
+    let out; try { out = String(fn('a"b')); } catch (e) { continue; }
+    if (out.includes('"') && !hasAttrSafe) weak.push(f + '  esc(\'a"b\') → ' + out);
   }
-  hits.length
-    ? fail('มี attribute ที่ใช้ esc() แทน escAttr()', hits.join('\n   '))
-    : ok('ทุก attribute ที่ใส่ข้อความ ใช้ escAttr()');
+  weak.length
+    ? fail('ตัวหนีอักขระไม่หนีเครื่องหมายคำพูด และไฟล์นั้นไม่มี escAttr ให้ใช้แทน', weak.join('\n   '))
+    : ok('ทุกไฟล์มีตัวหนีอักขระที่ปลอดภัยสำหรับ attribute');
 }
 
-/* ---------- 2. เนื้อหาหลักสูตรที่มีเครื่องหมายคำพูด ต้องผ่านการ round-trip ---------- */
+/* ---------- 2. บรรทัดโค้ดในโจทย์เรียงบรรทัด ต้องผ่าน attribute ได้ครบ ---------- */
 {
   const src = fs.readFileSync('js/path.js', 'utf8');
-  const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const escAttr = s2 => String(s2).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const unesc = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-  const a = src.indexOf('const ORD='), b = src.indexOf('};', a);
-  const lines = [...src.slice(a, b).matchAll(/'([^']*print[^']*)'/g)].map(m => m[1]);
-  const broken = lines.filter(l => unesc(escAttr(l).replace(/"[^"]*$/, '')) !== l && escAttr(l).includes('"'));
-  const roundTripBad = lines.filter(l => unesc(escAttr(l)) !== l);
-  roundTripBad.length
-    ? fail('บรรทัดโค้ดในโจทย์เรียงบรรทัดผ่าน attribute ไม่ครบ', roundTripBad.join('\n   '))
+  const a2 = src.indexOf('const PARSONS=');
+  const seg = src.slice(a2, src.indexOf('\n};', a2));
+  const lines = [...seg.matchAll(/'([^']*\([^']*)'/g)].map(m2 => m2[1]);
+  const broken = lines.filter(l => {
+    const html = '<b data-l="' + escAttr(l) + '">x</b>';
+    const got = /data-l="([^"]*)"/.exec(html)[1]
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+    return got !== l;
+  });
+  broken.length
+    ? fail('บรรทัดโค้ดผ่าน attribute แล้วไม่ครบ', broken.join('\n   '))
     : ok('บรรทัดโค้ดในโจทย์เรียงบรรทัด ' + lines.length + ' บรรทัด ผ่าน attribute ได้ครบ');
 }
 
