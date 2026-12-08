@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 
 /* ---------- สถานะ: เก็บใน T2 เพื่อให้ซิงก์กับบัญชีนักเรียน ---------- */
 const LSK = 'py_path_v1';
-let G = { learn: {}, ls: null, me: null, found: [] };
+let G = { learn: {}, ls: null, me: null, found: [], ans: {}, sess: {} };
 function loadState() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (e) {}
@@ -16,10 +16,14 @@ function loadState() {
   const src = fromT2 || raw || {};
   G.learn = src.learn || {};
   G.ls = src.ls || null;
+  /* ans: คำตอบรายข้อของแต่ละบท · sess: ยอดข้อที่ถูกครั้งแรกและข้อที่ทำไปแล้วของบทนั้น
+     เก็บไว้เพื่อให้ย้อนกลับ สลับด่าน หรือปิดแล้วกลับมา ก็ยังเห็นของเดิมครบ */
+  G.ans = src.ans || {};
+  G.sess = src.sess || {};
 }
 let saveT = 0;
 function save() {
-  const snap = { learn: G.learn, ls: G.ls };
+  const snap = { learn: G.learn, ls: G.ls, ans: G.ans, sess: G.sess };
   try { localStorage.setItem(LSK, JSON.stringify(snap)); } catch (e) {}
   clearTimeout(saveT);
   saveT = setTimeout(() => {
@@ -31,7 +35,7 @@ function save() {
 /* ปิดแท็บหรือสลับไปแอปอื่นกลางคัน ให้ดันขึ้นคลาวด์ทันที ไม่ต้องรอดีเลย์
    ไม่อย่างนั้นข้อที่เพิ่งตอบก่อนหมดคาบจะหายไป */
 function flushSave() {
-  const snap = { learn: G.learn, ls: G.ls };
+  const snap = { learn: G.learn, ls: G.ls, ans: G.ans, sess: G.sess };
   try { localStorage.setItem(LSK, JSON.stringify(snap)); } catch (e) {}
   try { if (window.T2 && T2.state) { T2.state.path = snap; T2.save && T2.save(); T2.pushCloud && T2.pushCloud(); } } catch (e) {}
 }
@@ -1279,8 +1283,20 @@ function buildStages(sb){
   const par=PARSONS[sb.k];
   if(par)rd.unshift(Object.assign({y:'order'},par));
   return [[],th,rd,wr]}
+/* เริ่มบทนี้ใหม่ทั้งบท: ล้างคำตอบและยอดสะสมของบทนั้นเพื่อให้นับคะแนนใหม่ได้
+   คะแนนที่ดีที่สุดใน G.learn ยังอยู่ครบ ความคืบหน้าเดิมจึงไม่หาย */
+function restartSub(k){
+  if(G.ans)delete G.ans[k];
+  if(G.sess)delete G.sess[k];
+  save();openSub(k)}
+window.restartSub=restartSub;
 function openSub(k){
-  SBK=subAt(k);ST=0;QI=0;REV=[];SESSOK=0;SESSN=0;GOLAST=false;SEEN=new Set();REVMODE=false;ANS={};
+  SBK=subAt(k);ST=0;QI=0;REV=[];GOLAST=false;REVMODE=false;
+  if(!G.ans)G.ans={};if(!G.sess)G.sess={};
+  /* ต่อจากของเดิมของบทนี้ ไม่ล้างทิ้ง ไม่ว่าจะย้อนกลับมาหรือสลับด่านไปมา */
+  ANS=G.ans[k]||(G.ans[k]={});
+  SEEN=new Set(Object.keys(ANS));
+  const ss=G.sess[k]||{ok:0,n:0};SESSOK=ss.ok||0;SESSN=ss.n||0;
   SBK._st=buildStages(SBK);
   if(!G.learn)G.learn={};
   touchDay();go('sub');renderStage()}
@@ -1394,7 +1410,15 @@ function openExplain(it){
 }
 /* keep: ช่องเก็บคำตอบของข้อที่กำลังทำ
    restoreAns: ใส่คำตอบเดิมกลับเข้าไปเมื่อนักเรียนกดย้อนกลับมาดูข้อที่เคยทำแล้ว */
-function keep(){return ANS[QKEY]||(ANS[QKEY]={})}
+function keep(){return REVMODE?{}:(ANS[QKEY]||(ANS[QKEY]={}))}
+/* สร้างข้อความผลตรวจขึ้นใหม่จากคำตอบที่เก็บไว้ ใช้ข้อความชุดเดียวกับตอนตอบจริง
+   จึงไม่ต้องเก็บ HTML ลงเครื่อง ประหยัดที่และไม่ทำให้ข้อมูลผู้ใช้บวม */
+function whyOf(it,a){
+  if(it.y==='predict')return a.idk?'ไม่เป็นไร คำตอบคือ '+it.o[it.a]+' · '+it.w:it.w;
+  if(it.y==='fill')return it.w+(a.ok?'':' · คำตอบที่ถูกคือ '+it.a[0]);
+  if(it.y==='order')return a.ok?'เรียงถูกทุกบรรทัด และไม่หลงใช้บรรทัดหลอก':
+    'ลำดับที่ถูกคือ<br><code style="font-size:12.5px">'+it.want.join('<br>')+'</code>';
+  return it.w}
 function restoreAns(it){
   const a=ANS[QKEY];if(!a)return;
   const b=$('subBody');
@@ -1412,8 +1436,11 @@ function restoreAns(it){
     $('ordGo').disabled=true}
   else if(a.src!==undefined&&$('subCode')){
     $('subCode').value=a.src;if($('subOut'))$('subOut').textContent=a.out||''}
-  if(a.fb){$('subFb').className=a.fbCls;$('subFb').innerHTML=a.fb;
-    $('subNext').classList.remove('hidden');$('subNext').textContent=a.next||'ถัดไป →'}}
+  if(a.ok!==undefined){
+    $('subFb').className='fb '+(a.ok?'good':'bad');
+    $('subFb').innerHTML=(a.ok?'<b>ถูกต้อง</b> ':(a.idk?'<b>ตอบว่าไม่รู้</b> ':'<b>ยังไม่ถูก</b> '))+(whyOf(it,a)||'');
+    $('subNext').classList.remove('hidden');
+    $('subNext').textContent=(QI>=QL.length-1)&&(ST>=3)?'จบบทเรียน':'ถัดไป →'}}
 /* ปุ่มคำใบ้ ใช้ได้ทุกชนิดโจทย์ กดแล้วข้อนั้นไม่นับเป็นถูกครั้งแรก แต่ไม่เสียคะแนนที่มีอยู่ */
 function hintBtn(it){return (it.hint?'<button class="btn ghost sm" id="subHint">💡 คำใบ้</button>':'')+
   '<button class="btn ghost sm" id="subWhy">📖 ต้องการคำอธิบายโดยละเอียด</button>'}
@@ -1496,7 +1523,7 @@ function renderQ(){
         else log.push(`อินพุต [${(c.i||[]).join(', ')}] ได้ [${r.out.join(', ')}] ต้องการ [${c.o.join(', ')}]`)}
       const ok=pass===it.cases.length;
       $('subOut').textContent=ok?'✓ ผ่านทุกชุดทดสอบ':log.join('\n');
-      const a=keep();a.src=src;a.out=$('subOut').textContent;
+      const a=keep();a.src=src;a.out=String($('subOut').textContent||'').slice(0,400);save();
       if(ok)judge2(true,it,it.w);
       else{$('subFb').className='fb bad';$('subFb').textContent='ยังไม่ผ่าน ดูผลลัพธ์ที่ต่างกันแล้วแก้อีกที';FIRST=false}}}
   restoreAns(it);
@@ -1524,7 +1551,7 @@ function judge2(ok,it,why,idk){
   $('subNext').classList.remove('hidden');
   const last=(QI>=QL.length-1)&&(ST>=3);
   $('subNext').textContent=last?'จบบทเรียน':'ถัดไป →';
-  const a=keep();a.fb=$('subFb').innerHTML;a.fbCls=$('subFb').className;a.next=$('subNext').textContent;
+  const a=keep();a.ok=!!ok;a.idk=!!idk;
   if(!ok)FIRST=false}
 $('subNext').onclick=()=>{
   if(ST===0){ST=1;return renderStage()}
@@ -1536,7 +1563,7 @@ $('subNext').onclick=()=>{
 $('subPrev').onclick=()=>prevStep();
 /* เริ่มข้อนี้ใหม่: ล้างคำตอบและคำใบ้ที่กดไว้ กลับไปเป็นโจทย์เปล่า
    ข้อที่เคยตอบแล้วยังไม่นับคะแนนซ้ำ จึงกดทำใหม่ได้โดยไม่กระทบเปอร์เซ็นต์ */
-$('subRetry').onclick=()=>{if(ST>0){delete ANS[QKEY];renderQ()}};
+$('subRetry').onclick=()=>{if(ST>0){delete ANS[QKEY];save();renderQ()}};
 /* เก็บความคืบหน้าของบทที่กำลังทำทุกครั้งที่ตอบข้อใหม่
    คิดจากจำนวนข้อที่ถูกตั้งแต่ครั้งแรก เทียบกับจำนวนข้อทั้งหมดของบทนั้น
    จึงเพิ่มขึ้นได้อย่างเดียว ออกกลางคันแล้วกลับมาก็ไม่เสียของเดิม */
@@ -1544,7 +1571,8 @@ function touchSub(){
   if(!SBK)return;
   const tot=SBK.it.length||1,prev=G.learn[SBK.k]||{};
   const ok=Math.max(prev.ok||0,SESSOK),pct=Math.max(prev.pct||0,Math.round(SESSOK/tot*100));
-  if(ok===(prev.ok||0)&&pct===(prev.pct||0)&&prev.tot===tot)return;
+  G.sess[SBK.k]={ok:SESSOK,n:SESSN};
+  if(ok===(prev.ok||0)&&pct===(prev.pct||0)&&prev.tot===tot){save();return}
   G.learn[SBK.k]={ok,tot,pct};save()}
 function finishSub(){
   const s=LS(),tot=SESSN||1,pct=Math.round(SESSOK/tot*100);
@@ -1565,7 +1593,7 @@ function finishSub(){
       ตอบถูกตั้งแต่ครั้งแรก ${SESSOK} จาก ${tot} ข้อ · +${pass&&!was?40:10} XP<br>
       ${pass?'กู้ความรู้ชิ้นนี้คืนมาได้แล้ว บทถัดไปเปิดแล้ว':'ต้องได้ 80% ขึ้นไปจึงจะผ่าน ลองใหม่ได้ไม่จำกัด'}</p>
     <div class="row" style="justify-content:center;margin-top:12px">
-      ${pass?'':'<button class="btn mint sm" onclick="closeModal();openSub(\''+SBK.k+'\')">ทำใหม่</button>'}
+      ${pass?'':'<button class="btn mint sm" onclick="closeModal();restartSub(\''+SBK.k+'\')">ทำใหม่</button>'}
       <button class="btn ${pass?'mint':'ghost'} sm" onclick="closeModal();go('learn')">กลับแผนที่</button>
     </div></div>`)}
 window.openSub=openSub;
@@ -1622,7 +1650,7 @@ function boot() {
   const rs = $('pReset');
   if (rs) rs.onclick = () => {
     if (!confirm('ล้างความคืบหน้าของเส้นทางการเรียนรู้ทั้งหมด?')) return;
-    G.learn = {}; G.ls = null; LS(); save(); go('path');
+    G.learn = {}; G.ls = null; G.ans = {}; G.sess = {}; LS(); save(); go('path');
   };
 }
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
