@@ -602,3 +602,9 @@
 .pth-r{display:grid;grid-template-columns:1fr 90px 74px;gap:10px;align-items:center;padding:4px 0;font-size:13.5px}
 .pth-r small{color:var(--mut);text-align:right}
 @media(max-width:560px){.pth-r{grid-template-columns:1fr 60px 60px;font-size:12.5px}}
+
+/* แถบขั้นที่ 1-4 กดข้ามไปมาได้ */
+.pyui .stg{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pyui .stg:hover i{border-color:var(--blue)}
+.pyui .stg.part i{border-color:#f59e0b;color:#b45309;background:#fffbeb}
+.pyui .stg.done.now i{border-color:var(--mint);background:var(--mint);color:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
