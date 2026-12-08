@@ -382,3 +382,10 @@ details.xtra>*:not(summary){margin-top:12px}
   .xpbar,.xpchip small,.streak{display:none}
   .topbar .burger{margin-left:auto}
 }
+
+/* หน้าหน่วยแบบลีน และกล่องพับเนื้อเรื่องในหน้าแรก */
+.u-fin{display:inline-block;margin-top:10px;font-weight:700;color:#16A34A}
+.py-more{margin-top:14px}
+.py-more summary{cursor:pointer;font-weight:700;color:#2F6AA8;padding:6px 0}
+.py-more summary:hover{text-decoration:underline}
+.py-more p{margin-top:10px}

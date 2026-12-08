@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201pyl">
-<script src="js/icons.js?v=20261201pyl"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201pyl">
+<link rel="stylesheet" href="css/style.css?v=20261208lean">
+<script src="js/icons.js?v=20261208lean"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261208lean">
 </head>
 <body class="cq">
 <div id="lessonRoot"></div>
-<script src="js/config.js?v=20261201pyl"></script><script src="js/data.js?v=20261201pyl"></script><script src="js/hero.js?v=20261201pyl"></script><script src="js/core.js?v=20261201pyl"></script><script src="js/widgets.js?v=20261201pyl"></script><script src="js/w2.js?v=20261201pyl"></script><script src="js/addons.js?v=20261201pyl"></script><script src="js/live.js?v=20261201pyl"></script><script src="js/v3.js?v=20261201pyl"></script><script src="js/v4.js?v=20261201pyl"></script><script src="js/v5.js?v=20261201pyl"></script><script src="js/pets.js?v=20261201pyl"></script><script src="js/ico.js?v=20261201pyl"></script><script src="js/rpg.js?v=20261201pyl"></script><script src="js/rpg_l3.js?v=20261201pyl"></script><script src="js/rpg_l4.js?v=20261201pyl"></script><script src="js/photos.js?v=20261201pyl"></script><script src="js/scene.js?v=20261201pyl"></script><script src="js/w6.js?v=20261201pyl"></script><script src="js/classlive.js?v=20261201pyl"></script>
+<script src="js/config.js?v=20261208lean"></script><script src="js/data.js?v=20261208lean"></script><script src="js/hero.js?v=20261208lean"></script><script src="js/core.js?v=20261208lean"></script><script src="js/widgets.js?v=20261208lean"></script><script src="js/w2.js?v=20261208lean"></script><script src="js/addons.js?v=20261208lean"></script><script src="js/live.js?v=20261208lean"></script><script src="js/v3.js?v=20261208lean"></script><script src="js/v4.js?v=20261208lean"></script><script src="js/v5.js?v=20261208lean"></script><script src="js/pets.js?v=20261208lean"></script><script src="js/ico.js?v=20261208lean"></script><script src="js/rpg.js?v=20261208lean"></script><script src="js/rpg_l3.js?v=20261208lean"></script><script src="js/rpg_l4.js?v=20261208lean"></script><script src="js/photos.js?v=20261208lean"></script><script src="js/scene.js?v=20261208lean"></script><script src="js/w6.js?v=20261208lean"></script><script src="js/classlive.js?v=20261208lean"></script>
 <script>
 (function () {
   const id = +new URLSearchParams(location.search).get('id') || 1;
   const meta = LESSONS.find(l => l.id === id) || LESSONS[0];
   const unit = UNITS.find(u => u.n === meta.unit);
   document.title = `ภารกิจ ${ACT(meta.id)} ${meta.title} | ${COURSE.short}`;
-  const s = document.createElement('script'); const CL = new URLSearchParams(location.search).get('classic'); s.src = `js/lessons/l${meta.id}${!CL && (window.LITE_IDS || []).includes(meta.id) ? 'p' : ''}.js?v=20261201pyl`;
+  const s = document.createElement('script'); const CL = new URLSearchParams(location.search).get('classic'); s.src = `js/lessons/l${meta.id}${!CL && (window.LITE_IDS || []).includes(meta.id) ? 'p' : ''}.js?v=20261208lean`;
   const gate = L => {
     if (meta.ready || !L) return go(L);
     let done = false;
@@ -36,7 +36,7 @@
     const E = x => T2.esc(x == null ? '' : String(x));
     root.style.setProperty('--uc', unit.color);
     const hero = `<div class="lhero" style="--uc:${unit.color}"><div class="wrap">
-      <div class="crumb"><a href="index.html">หน้าแรก</a> › <a href="index.html#units">เขตที่ ${unit.n} ${unit.title}</a> › ภารกิจ ${ACT(meta.id)}</div>
+      <div class="crumb"><a href="index.html">หน้าแรก</a> › <a href="missions.html">เขตที่ ${unit.n} ${unit.title}</a> › ภารกิจ ${ACT(meta.id)}</div>
       <h1>${meta.title}</h1>
       <div class="tags"><span>🗡️ ภารกิจ ${ACT(meta.id)}</span>${meta.date ? `<span>📅 ${meta.date}</span>` : ''}<span class="tv-only">🗂️ แผนที่ ${meta.plan || meta.id} • สัปดาห์ที่ ${meta.week}</span><span class="tv-only">⏱️ 90 นาที</span>${meta.mode ? `<span>👥 ${meta.mode}</span>` : ''}${meta.pts ? `<span>🏆 ${meta.pts} คะแนน</span>` : ''}${meta.ind.map(i => `<span class="tv-only">🎯 ${i}</span>`).join('')}${meta.ext ? '<span>✨ แผนขยายความรู้</span>' : ''}</div>
       <div class="big-ico"><i data-lucide="${meta.icon}"></i></div></div></div>`;
@@ -58,7 +58,7 @@
       root.innerHTML = hero + `<div class="wrap" style="padding:40px 20px 80px"><div class="card lsec center"><div class="big-emoji">🚧</div><h2 style="justify-content:center">ภารกิจนี้ยังไม่เปิด</h2><p class="muted">ภารกิจจะเปิดตามลำดับการเรียนในแต่ละสัปดาห์</p>
         ${planBox}${compBox}
         <h3>ผลการเรียนรู้ของภารกิจนี้</h3>${meta.ind.map(i => `<div class="ind" style="text-align:left"><b>${i}</b><span>${INDICATORS[i]}</span></div>`).join('')}
-        <div class="row-center">${prev ? `<a class="btn ghost" href="lesson.html?id=${prev.id}">← ภารกิจ ${ACT(prev.id)}</a>` : ''}<a class="btn" href="index.html#units">กลับแผนที่โลก</a></div></div>
+        <div class="row-center">${prev ? `<a class="btn ghost" href="lesson.html?id=${prev.id}">← ภารกิจ ${ACT(prev.id)}</a>` : ''}<a class="btn" href="missions.html">กลับแผนที่โลก</a></div></div>
         <div style="margin-top:22px">${ipstHTML}</div></div>`;
       WIDGETS.mount(root, ipstDef, meta.id); T2.icons(); return;
     }

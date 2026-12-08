@@ -25,10 +25,10 @@
     const read = Object.keys(s.sec || {}).filter(k => k.startsWith('l' + id + ':')).length;
     const q = (s.quiz || {})['l' + id]; s.sent = s.sent || {};
     return [
-      { em: '📖', t: 'เรียนเนื้อหาครบทุกหัวข้อ', d: nsec ? `อ่านแล้ว ${Math.min(read, nsec)}/${nsec} หัวข้อ` : 'เปิดอ่านในกิจกรรม', done: !!(s.done || {})['l' + id] || (nsec && read >= nsec), b: [`<a class="btn sm" href="lesson.html?id=${id}" target="_blank" rel="noopener">▶ เข้ากิจกรรม</a>`] },
-      { em: '🛠️', t: l.task || 'ภาระงาน / ชิ้นงาน', d: 'ส่งงานที่แท็บ “ภารกิจในคาบเรียน” ของกิจกรรมนี้', done: !!s.sent['l' + id], b: [`<a class="btn sm green" href="lesson.html?id=${id}#t-task" target="_blank" rel="noopener">📤 ไปที่ส่วนส่งงาน</a>`, `<button class="btn sm ghost" data-sent="l${id}">${s.sent['l' + id] ? '↺ ยกเลิก' : '✓ ฉันส่งแล้ว'}</button>`] },
-      { em: '📝', t: 'แบบทดสอบท้ายกิจกรรม (5 ข้อ)', d: q != null ? `คะแนนสูงสุด ${q} ข้อ • ผ่านเมื่อถูก 4 ข้อขึ้นไป` : 'ยังไม่ได้ทำ', done: q != null && q >= 4, b: [`<a class="btn sm" href="lesson.html?id=${id}#s-quiz" target="_blank" rel="noopener">📝 ทำแบบทดสอบ</a>`] },
-      { em: '🏁', t: 'ผ่านกิจกรรม (รับเหรียญประจำกิจกรรม)', d: 'อ่านครบ ทำกิจกรรม และผ่านแบบทดสอบ', done: !!(s.done || {})['l' + id], b: [] }
+      { em: '📖', t: nsec ? `เนื้อหา ${Math.min(read, nsec)}/${nsec}` : 'เนื้อหา', d: '', done: !!(s.done || {})['l' + id] || (nsec && read >= nsec), b: [`<a class="btn sm" href="lesson.html?id=${id}" target="_blank" rel="noopener">▶ เข้ากิจกรรม</a>`] },
+      { em: '🛠️', t: 'ชิ้นงาน', d: '', done: !!s.sent['l' + id], b: [`<a class="btn sm green" href="lesson.html?id=${id}#t-task" target="_blank" rel="noopener">📤 ส่งงาน</a>`, `<button class="btn sm ghost" data-sent="l${id}">${s.sent['l' + id] ? '↺ ยกเลิก' : '✓ ส่งแล้ว'}</button>`] },
+      { em: '📝', t: q != null ? `แบบทดสอบ ${q}/5` : 'แบบทดสอบ 5 ข้อ', d: '', done: q != null && q >= 4, b: [`<a class="btn sm" href="lesson.html?id=${id}#s-quiz" target="_blank" rel="noopener">📝 ทำแบบทดสอบ</a>`] },
+      { em: '🏁', t: 'ผ่านกิจกรรม', d: '', done: !!(s.done || {})['l' + id], b: [] }
     ];
   };
   T.missionPct = l => { const it = T.missionItems(l); return Math.round(it.filter(x => x.done).length / it.length * 100); };
@@ -39,7 +39,7 @@
     const m = document.getElementById('lmenu');
     if (m) { const op = m.querySelector('.lm-u.open'), keep = op ? op.dataset.u : (T._lmU || '');
       const cur = +(new URLSearchParams(location.search).get('id') || 0), cu = (LESSONS.find(l => l.id === cur) || {}).unit;
-      m.innerHTML = `<a href="index.html#units"><i data-lucide="map"></i>เส้นทางหน่วยการเรียนทั้งหมด</a><a href="missions.html"><i data-lucide="target"></i>ภารกิจทั้งหมด</a><small class="dd-h">เลือกหน่วยการเรียนรู้</small><div class="lm-units">` + UNITS.map(u => { const ls = LESSONS.filter(l => l.unit === u.n), nr = ls.filter(l => l.ready).length;
+      m.innerHTML = `<a href="missions.html"><i data-lucide="map"></i>เส้นทางหน่วยการเรียนทั้งหมด</a><a href="missions.html"><i data-lucide="target"></i>ภารกิจทั้งหมด</a><small class="dd-h">เลือกหน่วยการเรียนรู้</small><div class="lm-units">` + UNITS.map(u => { const ls = LESSONS.filter(l => l.unit === u.n), nr = ls.filter(l => l.ready).length;
         return `<div class="lm-u ${String(u.n) === String(keep) ? 'open' : ''} ${u.n === cu ? 'cur' : ''}" data-u="${u.n}" style="--uc:${u.color}"><button class="lm-ub" type="button"><span class="lnum">${u.n}</span><span class="lm-t"><b>หน่วยที่ ${u.n}</b><small>${E(u.short)}</small></span><em>${nr ? nr + '/' + ls.length : '🔒'}</em><i class="lm-ch">›</i></button>
         <div class="lm-sub"><small class="dd-h" style="color:${u.color}">หน่วยที่ ${u.n} ${E(u.title)}</small><a href="unit.html?u=${u.n}" class="lm-ov"><span class="lnum">📘</span>ภาพรวมหน่วย คำอธิบาย และแบบทดสอบ</a>${ls.map(l => l.ready ? `<a href="lesson.html?id=${l.id}" class="${l.id === cur ? 'on' : ''}"><span class="lnum act">${ACT(l.id)}</span>${E(l.title)}</a>` : `<span class="dis">🔒 ${ACT(l.id)} ${E(l.title)}</span>`).join('')}${UNIT_TESTS[u.n] ? (T.unitOpen(u.n) ? `<a href="unit.html?u=${u.n}#test"><span class="lnum">📝</span>แบบทดสอบประจำหน่วย</a>` : `<span class="dis">🔒 แบบทดสอบประจำหน่วย</span>`) : ''}</div></div>`; }).join('') + `</div>`; }
     const c = document.getElementById('msCnt'); if (c) { const n = T.user ? T.pendingCount() : 0; c.textContent = n || ''; c.style.display = n ? '' : 'none'; }

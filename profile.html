@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#1A2430">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%231A2430'/><text x='50' y='69' font-size='44' text-anchor='middle' fill='%23F6C544' font-family='Georgia,serif' font-weight='700'>PY</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261201pyl">
-<script src="js/icons.js?v=20261201pyl"></script>
-<link rel="stylesheet" href="css/cq.css?v=20261201pyl">
+<link rel="stylesheet" href="css/style.css?v=20261208lean">
+<script src="js/icons.js?v=20261208lean"></script>
+<link rel="stylesheet" href="css/cq.css?v=20261208lean">
 </head>
 <body class="cq">
 
@@ -26,13 +26,27 @@
     <details class="cmp-how"><summary>ค่าพลังเพิ่มขึ้นอย่างไร?</summary><ul><li>📖 อ่านเนื้อหาจบ +2 • 🎮 ทำกิจกรรมสำเร็จ +4 • 🏁 เรียนจบด่าน +5 ในสมรรถนะที่ด่านนั้นฝึก</li><li>📝 แบบทดสอบท้ายบท: ทุกข้อที่ถูก +1 การคิด และ +1 การแก้ปัญหา</li><li>🐍 รันโค้ดไพทอน: ทุกครั้ง +1 การใช้เทคโนโลยี และทุก 2 ครั้ง +1 การแก้ปัญหา (นับสูงสุด 40 ครั้ง)</li><li>🔥 เข้าเรียนต่อเนื่อง +3 ทักษะชีวิตต่อวัน (สูงสุด 30) และเหรียญเรียนต่อเนื่อง 3 วัน +5</li><li>🎖️ เหรียญคุณลักษณะจากครู +15 ในสมรรถนะที่เกี่ยวข้อง </li><li>⚔️ ทุกอาชีพของหน่วยได้ XP และแต้มสมรรถนะเท่ากัน อาชีพบอกเพียงว่าหน่วยถนัดด้านใด</li><li>ระดับ: 🥚 เริ่มต้น → 🥉 ผ่าน (15) → 🥈 ดี (45) → 🥇 ดีเยี่ยม (90)</li></ul></details></div>
   <div class="card lsec"><h2><span class="tile" style="--c1:#FFD54A;--c2:#F59E0B"><i data-lucide="award"></i></span>เหรียญตรา</h2><div class="badges" id="bdg"></div>
     <h3 style="margin-top:22px">🎖️ เหรียญคุณลักษณะอันพึงประสงค์ (ครูมอบให้)</h3><div class="badges" id="tbdg"></div></div>
+  <div class="card quests" id="quests" style="margin-bottom:18px"></div>
   <div class="card lsec"><h2><span class="tile"><i data-lucide="chart-no-axes-column"></i></span>ความคืบหน้ารายบท</h2><div id="prog"></div></div>
   <div class="card lsec"><h2><span class="tile" style="--c1:#C084FC;--c2:#7C3AED"><i data-lucide="trending-up"></i></span>เส้นทางเลื่อนระดับและอุปกรณ์</h2><div class="grid3" id="lv"></div></div>
 </div>
-<script src="js/config.js?v=20261201pyl"></script><script src="js/data.js?v=20261201pyl"></script><script src="js/hero.js?v=20261201pyl"></script><script src="js/core.js?v=20261201pyl"></script><script src="js/addons.js?v=20261201pyl"></script><script src="js/live.js?v=20261201pyl"></script><script src="js/v3.js?v=20261201pyl"></script><script src="js/v4.js?v=20261201pyl"></script><script src="js/v5.js?v=20261201pyl"></script><script src="js/pets.js?v=20261201pyl"></script>
+<script src="js/config.js?v=20261208lean"></script><script src="js/data.js?v=20261208lean"></script><script src="js/hero.js?v=20261208lean"></script><script src="js/core.js?v=20261208lean"></script><script src="js/addons.js?v=20261208lean"></script><script src="js/live.js?v=20261208lean"></script><script src="js/v3.js?v=20261208lean"></script><script src="js/v4.js?v=20261208lean"></script><script src="js/v5.js?v=20261208lean"></script><script src="js/pets.js?v=20261208lean"></script>
 <script>
 
 addEventListener('DOMContentLoaded',()=>{T2.boot('profile');
+  const qbox = document.getElementById('quests');
+  const renderQuests = () => {
+    if (!qbox) return;
+    if (T2.guest()) { qbox.style.display = 'none'; return; }
+    qbox.style.display = '';
+    const dq = T2.daily();
+    qbox.innerHTML = `<div class="q-head"><h3>🗡️ ภารกิจประจำวัน</h3><small class="muted">รีเซ็ตทุกวัน • ทำครบรับหีบสมบัติ +${DAILY_CHEST} XP</small></div>
+      <div class="q-list">${DAILY.map((q, i) => { const n = Math.min(q.need, dq[q.k] || 0), ok = dq.got.includes(i);
+        return `<div class="q-item ${ok ? 'ok' : ''}"><span class="q-ic">${ok ? '✅' : q.icon}</span><div><b>${q.name}</b><div class="bar"><i style="width:${n / q.need * 100}%"></i></div></div><small>${n}/${q.need} • +${q.xp} XP</small></div>`; }).join('')}
+      <div class="q-item chest-item ${dq.chest ? 'ok' : ''}"><span class="q-ic">${dq.chest ? '🎉' : '🎁'}</span><div><b>หีบสมบัติประจำวัน</b><small class="muted">${dq.got.length}/${DAILY.length} ภารกิจ</small></div><small>+${DAILY_CHEST} XP</small></div></div>`;
+    T2.icons();
+  };
+  T2.on(renderQuests); renderQuests();
 /* รูปของฉันสำหรับครู: ย่อเป็น 240 px ก่อนบันทึก เก็บในข้อมูลส่วนตัวของผู้ใช้ */
 (function(){const img=document.getElementById('fpImg'),file=document.getElementById('fpFile'),del=document.getElementById('fpDel');
   const show=()=>{const p=T2.state.photo;img.innerHTML=p?`<img src="${p}" alt="รูปของฉัน">`:'🙂';del.style.display=p?'':'none';document.getElementById('fpCard').style.display=T2.guest()?'none':'';};
