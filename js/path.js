@@ -1265,7 +1265,7 @@ function renderLead(){
     ${L.code?`<pre class="codebox">${esc(L.code)}</pre>
       <div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">ผลลัพธ์</div>
       <pre class="out" style="margin:0">${esc(L.out)}</pre>`:''}`;
-  $('subPrev').classList.add('hidden');
+  $('subPrev').classList.add('hidden');$('subRetry').classList.add('hidden');
   $('subNext').classList.remove('hidden');
   $('subNext').textContent='เข้าใจแล้ว เริ่มทำโจทย์ →'}
 function renderQ(){
@@ -1273,6 +1273,7 @@ function renderQ(){
   /* ข้อที่เคยตอบแล้วและย้อนกลับมาดูใหม่ จะไม่นับเป็นถูกครั้งแรกอีก */
   QKEY=ST+':'+QI;FIRST=!SEEN.has(QKEY);
   $('subPrev').classList.toggle('hidden',REVMODE&&QI===0);
+  $('subRetry').classList.remove('hidden');
   $('subCount').textContent=`ขั้นที่ ${ST+1} · ${STAGE[ST].n} · ข้อ ${QI+1}/${QL.length}`;
   $('subFb').className='fb';$('subFb').innerHTML='';
   $('subNext').classList.add('hidden');
@@ -1374,6 +1375,9 @@ $('subNext').onclick=()=>{
     toast('🔁 ทบทวนข้อที่ยังไม่ผ่าน '+r.length+' ข้อ');return renderQ()}
   finishSub()};
 $('subPrev').onclick=()=>prevStep();
+/* เริ่มข้อนี้ใหม่: ล้างคำตอบและคำใบ้ที่กดไว้ กลับไปเป็นโจทย์เปล่า
+   ข้อที่เคยตอบแล้วยังไม่นับคะแนนซ้ำ จึงกดทำใหม่ได้โดยไม่กระทบเปอร์เซ็นต์ */
+$('subRetry').onclick=()=>{if(ST>0)renderQ()};
 function finishSub(){
   const s=LS(),tot=SESSN||1,pct=Math.round(SESSOK/tot*100);
   const prev=(G.learn[SBK.k]||{}).pct||0;
