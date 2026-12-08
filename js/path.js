@@ -1490,6 +1490,42 @@ function renderLead(){
   $('subNext').classList.remove('hidden');
   $('subNext').textContent='เข้าใจแล้ว เริ่มทำโจทย์ →'}
 
+/* keep: ช่องเก็บคำตอบของข้อที่กำลังทำ
+   restoreAns: ใส่คำตอบเดิมกลับเข้าไปเมื่อนักเรียนกดย้อนกลับมาดูข้อที่เคยทำแล้ว */
+function keep(){return REVMODE?{}:(ANS[QKEY]||(ANS[QKEY]={}))}
+/* สร้างข้อความผลตรวจขึ้นใหม่จากคำตอบที่เก็บไว้ ใช้ข้อความชุดเดียวกับตอนตอบจริง
+   จึงไม่ต้องเก็บ HTML ลงเครื่อง ประหยัดที่และไม่ทำให้ข้อมูลผู้ใช้บวม */
+function whyOf(it,a){
+  if(it.y==='predict')return a.idk?'ไม่เป็นไร คำตอบคือ '+it.o[it.a]+' · '+it.w:it.w;
+  if(it.y==='fill')return it.w+(a.ok?'':' · คำตอบที่ถูกคือ '+it.a[0]);
+  if(it.y==='order')return a.ok?'เรียงถูกทุกบรรทัด และไม่หลงใช้บรรทัดหลอก':
+    'ลำดับที่ถูกคือ<br><code style="font-size:12.5px">'+it.want.join('<br>')+'</code>';
+  return it.w}
+function restoreAns(it){
+  const a=ANS[QKEY];
+  /* ข้อมูลเก่าหรือข้อมูลไม่ครบ ถือว่ายังไม่ได้ตอบ ไม่อย่างนั้นตัวเลือกจะถูกล็อกโดยไม่มีผลตรวจให้ดู
+     นักเรียนจะกดอะไรก็ไม่มีอะไรเกิดขึ้น */
+  if(!a||a.ok===undefined){if(a)delete ANS[QKEY];return}
+  const b=$('subBody');
+  if(it.y==='predict'&&a.pick!==undefined){
+    const op=[...b.querySelectorAll('.opt')];
+    op.forEach(x=>x.disabled=true);
+    if(a.pick!=='idk'&&a.pick!==it.a&&op[a.pick])op[a.pick].classList.add('wrong');
+    if(op[it.a])op[it.a].classList.add('right')}
+  else if(it.y==='fill'&&a.val!==undefined&&$('fillIn')){
+    $('fillIn').value=a.val;$('fillIn').disabled=true;$('fillGo').disabled=true}
+  else if(it.y==='order'&&a.seq&&$('pool')){
+    const pool=[...$('pool').children];
+    a.seq.forEach(l=>{const el=pool.find(x=>!x.disabled&&x.dataset.l===l);if(el)el.disabled=true});
+    $('chosen').innerHTML=a.seq.map((l,i)=>`<div class="cl"><b>${i+1}</b><code>${esc(l)}</code></div>`).join('');
+    $('ordGo').disabled=true}
+  else if(a.src!==undefined&&$('subCode')){
+    $('subCode').value=a.src;if($('subOut'))$('subOut').textContent=a.out||''}
+  if(a.ok!==undefined){
+    $('subFb').className='fb '+(a.ok?'good':'bad');
+    $('subFb').innerHTML=(a.ok?'<b>ถูกต้อง</b> ':(a.idk?'<b>ตอบว่าไม่รู้</b> ':'<b>ยังไม่ถูก</b> '))+(whyOf(it,a)||'');
+    $('subNext').classList.remove('hidden');
+    $('subNext').textContent=(QI>=QL.length-1)&&(ST>=3)?'จบบทเรียน':'ถัดไป →'}}
 /* ปุ่มดูเฉลยมีเฉพาะบัญชีครู นักเรียนไม่เห็นและกดไม่ได้
    ครูที่สลับเป็นผู้เยี่ยมชมแบบนักเรียนก็ไม่เห็นเช่นกัน เพราะ isTeacher คืนค่าเท็จในโหมดนั้น */
 function canSol(){try{return !!(window.T2&&T2.isTeacher&&T2.isTeacher())}catch(e){return false}}

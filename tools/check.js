@@ -150,6 +150,19 @@ const ok = what => console.log('✓ ' + what);
     : ok('ชื่อหน้าจอที่สลับไปมามีอยู่จริงทุกชื่อ (' + views.join(', ') + ')');
 }
 
+/* ---------- 8. เล่นจริงในมุมมองนักเรียน ----------
+   ตัวตรวจแบบอ่านโค้ดจับไม่ได้ว่าฟังก์ชันหายหรือปุ่มกดแล้วเงียบ
+   ตัวนี้เปิดหน้าจริงใน DOM จำลองแล้วกดเล่นทุกบทเหมือนนักเรียน */
+{
+  const { execSync } = require('child_process');
+  try {
+    const out = execSync('node ' + path.join(__dirname, 'runtime.js'), { stdio: 'pipe' }).toString();
+    out.includes('ข้าม:') ? console.log('– ข้ามการเล่นจริง (ไม่มี jsdom)') : ok('เล่นจริงในมุมมองนักเรียนผ่านทุกบท');
+  } catch (e) {
+    fail('เล่นจริงในมุมมองนักเรียนไม่ผ่าน', String(e.stdout || '').split('\n').filter(l => l.startsWith('✗') || l.startsWith('   ')).slice(0, 8).join('\n'));
+  }
+}
+
 /* ---------- 8. กฎความคืบหน้าของนักเรียน ---------- */
 {
   const { execSync } = require('child_process');
