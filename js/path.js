@@ -1758,7 +1758,7 @@ function finishSub(){
       ${pass?'กู้ความรู้ชิ้นนี้คืนมาได้แล้ว บทถัดไปเปิดแล้ว':'ต้องได้ 80% ขึ้นไปจึงจะผ่าน ลองใหม่ได้ไม่จำกัด'}</p>
     <div class="row" style="justify-content:center;margin-top:12px">
       ${pass?'':'<button class="btn mint sm" onclick="closeModal();restartSub(\''+SBK.k+'\')">ทำใหม่</button>'}
-      <button class="btn ${pass?'mint':'ghost'} sm" onclick="closeModal();go('learn')">กลับแผนที่</button>
+      <button class="btn ${pass?'mint':'ghost'} sm" onclick="closeModal();go('path')">กลับแผนที่</button>
     </div></div>`)}
 window.openSub=openSub;
 

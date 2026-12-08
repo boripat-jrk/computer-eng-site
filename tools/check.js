@@ -117,6 +117,18 @@ const ok = what => console.log('✓ ' + what);
   dead.size ? fail('ลิงก์ไปหน้าที่ไม่มีอยู่', [...dead].join('\n   ')) : ok('ไม่มีลิงก์ตาย');
 }
 
+/* ---------- 7. ชื่อหน้าจอที่สลับไปมา ต้องมีอยู่จริงใน path.html ----------
+   เคยพลาดมาแล้ว: ปุ่ม "กลับแผนที่" เรียก go('learn') ซึ่งไม่มีหน้านั้น
+   ผลคือซ่อนทั้งสองหน้า นักเรียนจบบทแล้วกลับมาเจอหน้าว่าง */
+{
+  const js = fs.readFileSync('js/path.js', 'utf8'), html = fs.readFileSync('path.html', 'utf8');
+  const views = [...new Set([...js.matchAll(/\bgo\('([a-z-]+)'\)/g)].map(m => m[1]))];
+  const missing = views.filter(v => !html.includes('id="v-' + v + '"'));
+  missing.length
+    ? fail('สลับไปหน้าที่ไม่มีอยู่', missing.map(v => "go('" + v + "')").join(', '))
+    : ok('ชื่อหน้าจอที่สลับไปมามีอยู่จริงทุกชื่อ (' + views.join(', ') + ')');
+}
+
 /* ---------- 7. กฎความคืบหน้าของนักเรียน ---------- */
 {
   const { execSync } = require('child_process');
