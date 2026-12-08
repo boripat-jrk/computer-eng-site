@@ -389,3 +389,12 @@ details.xtra>*:not(summary){margin-top:12px}
 .py-more summary{cursor:pointer;font-weight:700;color:#2F6AA8;padding:6px 0}
 .py-more summary:hover{text-decoration:underline}
 .py-more p{margin-top:10px}
+
+/* หน้าภารกิจทั้งหมดแบบลีน: ชื่อ คำอธิบาย เปอร์เซ็นต์ */
+.m-card{margin-bottom:10px}
+.m-row{display:flex;align-items:center;gap:14px;width:100%;text-decoration:none;color:inherit;padding:14px 18px}
+.m-row:not(.locked):hover{background:rgba(47,106,168,.06)}
+.m-row .acc-t{flex:1;min-width:0;display:block}
+.m-row .m-d{display:block;margin-top:2px;font-style:normal;font-size:13px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-row.locked{opacity:.6;cursor:default}
+@media(max-width:640px){.m-row .m-d{white-space:normal}}
