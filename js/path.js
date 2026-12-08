@@ -58,6 +58,9 @@ function go(v) {
 window.go = go;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+/* ใช้เมื่อต้องใส่ข้อความลงใน attribute ต้องหนีเครื่องหมายคำพูดด้วย
+   ไม่อย่างนั้นโค้ดที่มี " เช่น print("เริ่ม") จะทำให้ attribute ขาดกลางคัน */
+function escAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
 /* ---------- อธิบายเมนู: เก็บไว้หลังปุ่ม ไม่กินพื้นที่หน้าหลัก ---------- */
 function openWhat() {
@@ -1083,10 +1086,9 @@ function pctOf(k){const p=(G.learn&&G.learn[k])||null;if(!p)return 0;
 function unitPct(u){const ks=u.s.map(s=>s.k);
   return Math.round(ks.reduce((a,k)=>a+pctOf(k),0)/ks.length)}
 function subDone(k){return pctOf(k)>=80}
-function unlockedSub(k){
-  const i=SUBS.findIndex(s=>s.k===k);
-  if(i<=0)return true;
-  return subDone(SUBS[i-1].k)}
+/* เปิดทุกบทให้เข้าเล่นได้เลย ไม่ต้องรอผ่านบทก่อนหน้า
+   เปอร์เซ็นต์และเครื่องหมายผ่านยังทำงานเหมือนเดิม ใช้ดูความคืบหน้าของตัวเอง */
+function unlockedSub(k){return true}
 
 
 function openWhy(n){
@@ -1134,7 +1136,7 @@ function drawLearn(){
             <span class="st">${s.t}</span>
             <span class="sp">${un?p+'%':'🔒'}</span>
             <div class="sbar"><i style="width:${p}%;background:${p>=80?'var(--green)':'var(--blue)'}"></i></div>
-          </div>`}).join(''):'<div class="ud" style="margin-top:8px">🔒 ผ่านด่านก่อนหน้าให้ได้ 80% ก่อน</div>'}
+          </div>`}).join(''):''}
       </div></div>`});
   box.innerHTML=html;
   box.onclick=e=>{const r=e.target.closest('.subrow[data-s]');if(r)openSub(r.dataset.s)};
@@ -1287,7 +1289,7 @@ function renderQ(){
       <p style="font-size:12.5px;color:var(--mut);margin:0 0 8px">
         แตะบรรทัดตามลำดับที่ถูกต้อง · <b>มีบรรทัดหลอก 1 บรรทัดที่ไม่ต้องใช้</b></p>
       <div class="chosen" id="chosen"><span class="ph">ยังไม่ได้เลือกบรรทัด</span></div>
-      <div class="pool" id="pool">${pool.map(x=>`<button class="pl" data-l="${esc(x.l)}">${esc(x.l)}</button>`).join('')}</div>
+      <div class="pool" id="pool">${pool.map(x=>`<button class="pl" data-l="${escAttr(x.l)}">${esc(x.l)}</button>`).join('')}</div>
       <div class="row" style="margin-top:9px"><button class="btn mint" id="ordGo">ตรวจ</button>
       <button class="btn ghost sm" id="ordClr">ล้าง</button></div>`+askBox();
     let seq=[];
