@@ -1593,6 +1593,9 @@ function restoreAns(it){
     $('subFb').innerHTML=(a.ok?'<b>ถูกต้อง</b> ':(a.idk?'<b>ตอบว่าไม่รู้</b> ':'<b>ยังไม่ถูก</b> '))+(whyOf(it,a)||'');
     $('subNext').classList.remove('hidden');
     $('subNext').textContent=(QI>=QL.length-1)&&(ST>=3)?'จบบทเรียน':'ถัดไป →'}}
+/* ปุ่มดูเฉลยมีเฉพาะบัญชีครู นักเรียนไม่เห็นและกดไม่ได้
+   ครูที่สลับเป็นผู้เยี่ยมชมแบบนักเรียนก็ไม่เห็นเช่นกัน เพราะ isTeacher คืนค่าเท็จในโหมดนั้น */
+function canSol(){try{return !!(window.T2&&T2.isTeacher&&T2.isTeacher())}catch(e){return false}}
 /* ปุ่มคำใบ้ ใช้ได้ทุกชนิดโจทย์ กดแล้วข้อนั้นไม่นับเป็นถูกครั้งแรก แต่ไม่เสียคะแนนที่มีอยู่ */
 function hintBtn(it){return (it.hint?'<button class="btn ghost sm" id="subHint">💡 คำใบ้</button>':'')+
   '<button class="btn ghost sm" id="subWhy">📖 ต้องการคำอธิบายโดยละเอียด</button>'}
@@ -1658,13 +1661,13 @@ function renderQ(){
       <div class="row" style="margin-top:8px">
         <button class="btn mint" id="subRun">▶ รัน</button>
         <button class="btn ghost sm" id="subHint">💡 คำใบ้</button>
-        <button class="btn ghost sm" id="subSol">ดูเฉลย</button>
+        ${canSol()?'<button class="btn ghost sm teacher-only" id="subSol">ดูเฉลย (ครู)</button>':''}
         <button class="btn ghost sm" id="subWhy">📖 ต้องการคำอธิบายโดยละเอียด</button></div>
       <pre class="out" id="subOut">ยังไม่ได้รัน</pre>`+askBox();
     $('subCode').addEventListener('keydown',e=>{e.stopPropagation();
       if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('subRun').click()});
     $('subHint').onclick=()=>{FIRST=false;$('subFb').className='fb tip';$('subFb').textContent='💡 '+it.hint};
-    $('subSol').onclick=()=>{FIRST=false;$('subCode').value=it.sol;
+    if($('subSol'))$('subSol').onclick=()=>{FIRST=false;$('subCode').value=it.sol;
       $('subFb').className='fb tip';$('subFb').textContent='เฉลยวางให้แล้ว อ่านให้เข้าใจก่อนแล้วกดรัน'};
     $('subRun').onclick=()=>{
       const src=$('subCode').value;let pass=0,log=[];
