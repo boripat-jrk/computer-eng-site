@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/style.css?v=20261208why">
 <script src="js/icons.js?v=20261208why"></script>
 <link rel="stylesheet" href="css/cq.css?v=20261208why">
+<link rel="stylesheet" href="css/path.css?v=20261208why">
 </head>
 <body class="cq">
 
@@ -20,12 +21,14 @@
     <a href="#users" data-t="users"><i data-lucide="users"></i>จัดการผู้ใช้</a>
     <a href="#faces" data-t="faces"><i data-lucide="scan-face"></i>รูปนักเรียน</a>
     <a href="#lessons" data-t="lessons"><i data-lucide="book-open"></i>เปิด–ปิดภารกิจ</a>
+    <a href="#path" data-t="path"><i data-lucide="terminal"></i>ด่านฝึกพื้นฐาน</a>
     <a href="#eticket" data-t="eticket"><i data-lucide="ticket"></i>E-Ticket</a>
     <a href="#announce" data-t="announce"><i data-lucide="megaphone"></i>ประกาศ & ตั้งค่า</a>
   </nav>
   <div id="panel"><p class="muted">กำลังตรวจสอบสิทธิ์...</p></div>
 </div></div>
 <script src="js/config.js?v=20261208why"></script><script src="js/data.js?v=20261208why"></script><script src="js/hero.js?v=20261208why"></script><script src="js/core.js?v=20261208why"></script><script src="js/addons.js?v=20261208why"></script><script src="js/live.js?v=20261208why"></script><script src="js/v3.js?v=20261208why"></script><script src="js/v4.js?v=20261208why"></script><script src="js/v5.js?v=20261208why"></script><script src="js/pets.js?v=20261208why"></script>
+<script src="js/path.js?v=20261208why"></script>
 <script>
 addEventListener('DOMContentLoaded', () => {
 T2.boot('teacher');
@@ -52,7 +55,7 @@ const load = async () => {
 const busy = async (fn, ok) => { try { await fn(); if (ok) T2.toast(ok); await load(); } catch (e) { console.error(e); T2.toast('ทำรายการไม่สำเร็จ', e.code || e.message || '', 'err'); } };
 
 /* ---------- แท็บ ---------- */
-const setTab = () => { tab = (location.hash || '#progress').slice(1); if (!['progress', 'users', 'faces', 'lessons', 'announce', 'eticket'].includes(tab)) tab = 'progress';
+const setTab = () => { tab = (location.hash || '#progress').slice(1); if (!['progress', 'users', 'faces', 'lessons', 'announce', 'eticket', 'path'].includes(tab)) tab = 'progress';
   document.querySelectorAll('#atabs a').forEach(a => a.classList.toggle('on', a.dataset.t === tab)); draw(); };
 addEventListener('hashchange', setTab);
 
@@ -375,12 +378,76 @@ const drawFaces = () => {
       <b>${E(u.nickname || u.nick || '-')}</b><small>${E(u.name || '')}</small><small>${E(u.room || '-')}${u.no ? ' เลขที่ ' + E(u.no) : ''}</small>${c ? `<small style="color:${c.c1};font-weight:600">${c.name}</small>` : ''}</div>`; }).join('') || '<p class="muted">ยังไม่มีนักเรียนในห้องนี้</p>'}</div>`;
   bindRoomTabs(); T2.icons();
 };
+
+/* ---------- ด่านฝึกพื้นฐานไพทอน ---------- */
+/* ความคืบหน้าเก็บอยู่ใน users/{uid}.path.learn โดยคีย์คือรหัสบท เช่น "2.1"
+   ตัวเลขที่ใช้คือ ok = จำนวนข้อที่ตอบถูกตั้งแต่ครั้งแรก เทียบกับจำนวนข้อทั้งหมดของบทนั้น
+   เกณฑ์ผ่านคือ 80% เท่ากับฝั่งนักเรียน */
+const PU = () => window.PATH_CUR || [];
+const pLearn = u => ((u.path || {}).learn) || {};
+const pSubPct = (u, sb) => { const r = pLearn(u)[sb.k]; if (!r) return 0; return Math.round(((r.ok || 0) / (sb.it.length || 1)) * 100); };
+const pUnitPct = (u, un) => Math.round(un.s.reduce((a, sb) => a + pSubPct(u, sb), 0) / (un.s.length || 1));
+const pSubs = () => PU().flatMap(un => un.s);
+const pDone = u => pSubs().filter(sb => pSubPct(u, sb) >= 80).length;
+const pStarted = u => Object.keys(pLearn(u)).length > 0;
+let pView = 'unit';
+const drawPath = () => {
+  const units = PU();
+  if (!units.length) { P.innerHTML = '<p class="muted">ยังโหลดข้อมูลด่านฝึกพื้นฐานไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง</p>'; return; }
+  const subs = pSubs(), nSub = subs.length;
+  const L = progList().filter(u => !TEACHER_EMAILS.includes(lowerMail(u.email)));
+  const act = L.filter(pStarted);
+  const avgDone = act.length ? (act.reduce((a, u) => a + pDone(u), 0) / act.length).toFixed(1) : '0';
+  /* บทที่คนทำแล้วแต่ผ่านน้อยที่สุด ใช้บอกครูว่าควรไปช่วยตรงไหน */
+  const hard = subs.map(sb => { const t = act.filter(u => pLearn(u)[sb.k]); return { sb, n: t.length, pass: t.filter(u => pSubPct(u, sb) >= 80).length }; })
+    .filter(x => x.n >= 2).sort((a, b) => (a.pass / a.n) - (b.pass / b.n))[0];
+  const cols = pView === 'unit' ? units.map(un => ({ k: 'u' + un.n, t: 'ด่าน ' + un.n, ttl: un.t, get: u => pUnitPct(u, un) }))
+    : subs.map(sb => ({ k: sb.k, t: sb.k, ttl: sb.t, get: u => pSubPct(u, sb) }));
+  const cell = v => `<td class="pth-c" title="${v}%"><span class="pth-b"><i style="width:${v}%"></i></span><small>${v ? v + '%' : '-'}</small></td>`;
+  P.innerHTML = `${roomTabs()}
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="mini"><div class="em">🐍</div><h4>${act.length} / ${L.length} คน</h4><p>เริ่มเล่นด่านฝึกพื้นฐานแล้ว</p></div>
+    <div class="mini"><div class="em">🏅</div><h4>${avgDone} / ${nSub} บท</h4><p>บทที่ผ่านเฉลี่ย (เฉพาะคนที่เริ่มแล้ว)</p></div>
+    <div class="mini"><div class="em">🎯</div><h4>${hard ? hard.sb.k : '-'}</h4><p>${hard ? E(hard.sb.t) + ' • ผ่าน ' + hard.pass + '/' + hard.n + ' คน' : 'ยังไม่มีข้อมูลพอ'}</p></div></div>
+  <div class="row" style="margin:0 0 10px;gap:8px;flex-wrap:wrap">
+    <div class="tabs" style="margin:0"><button class="${pView === 'unit' ? 'on' : ''}" data-pv="unit">รายด่าน (9)</button><button class="${pView === 'sub' ? 'on' : ''}" data-pv="sub">รายบท (${nSub})</button></div>
+    <small class="muted">ตัวเลขคือร้อยละของข้อที่ตอบถูกตั้งแต่ครั้งแรก • ผ่านที่ 80% • กดชื่อเพื่อดูรายบท</small>
+    <button class="btn sm ghost" id="pCsv" style="margin-left:auto"><i data-lucide="download"></i>ส่งออก CSV</button></div>
+  <div style="overflow:auto"><table class="board pth-t"><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>บทที่ผ่าน</th>${cols.map(c => `<th title="${E(c.ttl)}">${E(c.t)}</th>`).join('')}</tr>
+  ${L.map(u => `<tr><td>${E(u.room || '')}</td><td>${E(u.no || '')}</td>
+    <td><button class="pth-n" data-pid="${u.id}">${E(nn(u) || u.nick || u.name || '-')}</button></td>
+    <td><b>${pDone(u)}</b><small class="muted"> / ${nSub}</small></td>
+    ${cols.map(c => cell(c.get(u))).join('')}</tr>`).join('')}
+  </table>${L.length ? '' : '<p class="muted center">ยังไม่มีนักเรียนในห้องนี้</p>'}</div>`;
+  bindRoomTabs();
+  P.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { pView = b.dataset.pv; draw(); });
+  P.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => pathUser(users.find(x => x.id === b.dataset.pid)));
+  P.querySelector('#pCsv').onclick = () => pathCsv(L, cols);
+};
+const pathUser = u => {
+  const units = PU();
+  T2.modal(`<h3>🐍 ด่านฝึกพื้นฐาน • ${E(nn(u) || u.nick || '-')}</h3>
+  <p class="muted">${E(u.room || '-')} เลขที่ ${E(u.no || '-')} • ผ่านแล้ว ${pDone(u)} จาก ${pSubs().length} บท</p>
+  <div class="pth-d">${units.map(un => `<div class="pth-u"><b>ด่าน ${un.n} ${E(un.t)} <span>${pUnitPct(u, un)}%</span></b>
+    ${un.s.map(sb => { const v = pSubPct(u, sb); const r = pLearn(u)[sb.k];
+      return `<div class="pth-r"><span>${E(sb.k)} ${E(sb.t)}</span><span class="pth-b"><i style="width:${v}%"></i></span>
+        <small>${r ? v + '%' + (v >= 80 ? ' ✅' : '') : 'ยังไม่เริ่ม'}</small></div>`; }).join('')}</div>`).join('')}</div>`, { cls: 'wide' });
+};
+const pathCsv = (L, cols) => {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['ห้อง', 'เลขที่', 'ชื่อ', 'อีเมล', 'บทที่ผ่าน', ...cols.map(c => c.t + ' ' + c.ttl)];
+  const csv = '﻿' + [head].concat(L.map(u => [u.room, u.no, nn(u) || u.nick, u.email, pDone(u), ...cols.map(c => c.get(u))]))
+    .map(a => a.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'path-progress-' + (room === 'ทั้งหมด' ? 'all' : room.replace(/\//g, '-')) + '.csv'; a.click();
+};
+
 const draw = () => {
   if (!T2.ready) { P.innerHTML = '<p class="muted">กำลังตรวจสอบสิทธิ์...</p>'; return; }
   if (!T2.user) { P.innerHTML = '<div class="center" style="padding:30px"><p>เข้าสู่ระบบด้วยบัญชีครูเพื่อใช้งานเมนูครู</p><button class="btn gold" onclick="T2.login()"><i data-lucide="log-in"></i>เข้าสู่ระบบ</button></div>'; T2.icons(); return; }
   if (!T2.isTeacher()) { P.innerHTML = '<p class="bad">บัญชีนี้ไม่มีสิทธิ์เข้าเมนูครู</p>'; return; }
   if (!users) { P.innerHTML = '<p class="muted">กำลังโหลดข้อมูล...</p>'; return; }
-  ({ progress: drawProgress, users: drawUsers, faces: drawFaces, lessons: drawLessons, announce: drawAnnounce, eticket: drawET })[tab]();
+  ({ progress: drawProgress, users: drawUsers, faces: drawFaces, lessons: drawLessons, announce: drawAnnounce, eticket: drawET, path: drawPath })[tab]();
   T2.icons();
 };
 let started = false;

@@ -1251,6 +1251,10 @@ function dailyList(){const s=LS(),d=s.daily;
     {t:'กู้ชิ้นส่วนความรู้ 1 ชิ้น',a:Math.min(1,d.frag||0),b:1}]}
 
 /* ============ ตัวรันบทเรียนแบบ 4 ขั้น ============ */
+/* หน้าอื่นที่ไม่ใช่ด่านฝึกพื้นฐาน เช่น เมนูครู โหลดไฟล์นี้เพื่อใช้โครงหลักสูตรอย่างเดียว
+   ไม่ต้องผูกปุ่มหรือวาดหน้าจอ เพราะไม่มีองค์ประกอบเหล่านั้นอยู่ */
+window.PATH_CUR=CUR;
+if(!document.getElementById('v-path'))return;
 const STAGE=[{n:'เรียนรู้',k:'lead'},{n:'คิดเชิงคำนวณ',k:'think'},
   {n:'วิเคราะห์โค้ด',k:'read'},{n:'เขียนโค้ด',k:'write'}];
 let ST=0,QL=[],QI=0,REV=[],SBK=null,FIRST=true,SESSOK=0,SESSN=0;

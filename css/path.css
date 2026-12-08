@@ -589,3 +589,16 @@
 .ex-a{font-size:15px;font-weight:600}
 .ex-f{margin:16px 0 0;font-size:13px;color:var(--mut)}
 @media(max-width:560px){.ex-l{flex-direction:column;gap:3px}.ex-l code{min-width:0}}
+
+/* ตารางความคืบหน้าด่านฝึกพื้นฐานในเมนูครู */
+.pth-t th{white-space:nowrap;font-size:12.5px}
+.pth-c{text-align:center;min-width:56px}
+.pth-b{display:block;height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.pth-b i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#10b981)}
+.pth-c small{font-size:11.5px;color:var(--mut)}
+.pth-n{background:none;border:0;padding:0;font:inherit;color:#1d4ed8;cursor:pointer;text-decoration:underline}
+.pth-d{display:grid;gap:14px;max-height:62vh;overflow:auto}
+.pth-u>b{display:flex;justify-content:space-between;font-size:14.5px;margin:0 0 6px}
+.pth-r{display:grid;grid-template-columns:1fr 90px 74px;gap:10px;align-items:center;padding:4px 0;font-size:13.5px}
+.pth-r small{color:var(--mut);text-align:right}
+@media(max-width:560px){.pth-r{grid-template-columns:1fr 60px 60px;font-size:12.5px}}
