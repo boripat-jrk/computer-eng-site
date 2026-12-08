@@ -262,14 +262,22 @@
   };
   T.isTeacherReal = () => !!(T.user && TEACHER_EMAILS.includes((T.user.email || '').toLowerCase()));
   /* มุมนักเรียน (สำหรับครู): เก็บในแท็บนี้เท่านั้น ไม่เขียนลงข้อมูลของใคร */
-  T.sv = () => { if (!/lesson\.html$/.test(location.pathname)) return null; try { return JSON.parse(sessionStorage.getItem('t2_sv') || 'null'); } catch (e) { return null; } };
-  T.setSV = v => { try { if (v) sessionStorage.setItem('t2_sv', JSON.stringify(v)); else sessionStorage.removeItem('t2_sv'); } catch (e) { } location.reload(); };
+  /* มุมมองนักเรียน
+     - ในหน้ากิจกรรม ครูเลือกดูเป็นนักเรียนรายคนได้ (เก็บห้องและเลขที่ไว้ใน t2_sv)
+     - หน้าอื่น ๆ ทั้งเว็บ ครูสลับเป็นมุมมองนักเรียนทั่วไปได้ด้วยธง t2_svall
+       ใช้ตรวจว่านักเรียนเห็นอะไรจริง ๆ เช่น ปุ่มดูเฉลยต้องไม่โผล่ */
+  T.sv = () => {
+    try { if (sessionStorage.getItem('t2_svall') === '1') return { all: true }; } catch (e) {}
+    if (!/lesson\.html$/.test(location.pathname)) return null;
+    try { return JSON.parse(sessionStorage.getItem('t2_sv') || 'null'); } catch (e) { return null; } };
+  T.setSVAll = on => { try { on ? sessionStorage.setItem('t2_svall', '1') : sessionStorage.removeItem('t2_svall'); } catch (e) {} location.reload(); };
+  T.setSV = v => { try { if (v) sessionStorage.setItem('t2_sv', JSON.stringify(v)); else { sessionStorage.removeItem('t2_sv'); sessionStorage.removeItem('t2_svall'); } } catch (e) { } location.reload(); };
   T.isTeacher = () => T.isTeacherReal() && !T.sv();
-  T.viewRoom = () => { const v = T.isTeacherReal() && T.sv(); return v ? v.room : (T.state || {}).room; };
-  T.viewNo = () => { const v = T.isTeacherReal() && T.sv(); return v ? v.no : (T.state || {}).no; };
+  T.viewRoom = () => { const v = T.isTeacherReal() && T.sv(); return v && v.room ? v.room : (T.state || {}).room; };
+  T.viewNo = () => { const v = T.isTeacherReal() && T.sv(); return v && v.no ? v.no : (T.state || {}).no; };
   T.on(() => { const v = T.isTeacherReal() && T.sv(); let b = document.getElementById('svBar'); if (!v) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'svBar'; b.className = 'sv-bar'; b.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999'; document.body.appendChild(b); }
-    b.innerHTML = `<span>👀 กำลังดูมุมนักเรียน • ${T.esc(v.room || '')}${v.no ? ' เลขที่ ' + T.esc(v.no) : ''}</span><button type="button">กลับมุมครู</button>`; b.querySelector('button').onclick = () => T.setSV(null); });
+    b.innerHTML = `<span>👀 กำลังดูมุมนักเรียน${v.all ? ' • แบบที่นักเรียนทั่วไปเห็น' : ' • ' + T.esc(v.room || '') + (v.no ? ' เลขที่ ' + T.esc(v.no) : '')}</span><button type="button">กลับมุมครู</button>`; b.querySelector('button').onclick = () => T.setSV(null); });
   /* ผู้เยี่ยมชมแบบครู: ไม่ได้ล็อกอิน แต่เห็นหน้ากิจกรรมในมุมมองครู (ขั้นการสอน แนวการจัดการเรียนรู้ เกณฑ์ประเมิน) ไม่เข้าถึงข้อมูลนักเรียน */
   T.guestTeacher = () => { try { return T.guest() && localStorage.getItem('t2-gt') === '1'; } catch (e) { return false; } };
   T.tview = () => T.isTeacher() || T.guestTeacher();

@@ -117,9 +117,13 @@
           <div class="tp-pane" data-pane="main"><div class="tc-quick">${[['points.html', '⭐', 'ให้แต้มสะสม'], ['attendance.html', '✅', 'เช็กชื่อ'], ['teacher.html', '🛡️', 'เมนูครู'], ['missions.html', '🎯', 'ภารกิจทั้งหมด']].map(x => `<a class="btn ghost" href="${x[0]}">${x[1]} ${x[2]}</a>`).join('')}</div>
           <span class="flabel">เปิดกิจกรรมเพื่อสอน (มีแผนการสอน คุมชั้นเรียน และดูมุมนักเรียน)</span>
           <div class="tc-acts">${ls.map(l => `<a href="lesson.html?id=${l.id}"><b>${window.ACT ? ACT(l.id) : l.id}</b>${esc(l.title)}</a>`).join('') || '<p class="muted">ยังไม่มีกิจกรรมที่เปิด</p>'}</div>
+          <span class="flabel">ตรวจหน้าเว็บแบบที่นักเรียนเห็น</span>
+          <div class="row"><button class="btn ghost" id="tcSV">👀 ดูแบบนักเรียน</button>
+            <small class="muted">ซ่อนปุ่มและเมนูของครูทั้งเว็บ เช่น ปุ่มดูเฉลยในด่านฝึกพื้นฐาน · มีแถบด้านบนให้กดกลับมุมครู</small></div>
           <div class="row" style="margin-top:12px"><button class="btn ghost" id="tcStop">หยุดคุมเวลาที่ส่งถึงนักเรียน</button></div></div>`, { cls: 'wide' });
         let pLoaded = false; const show = k => { sessionStorage.setItem('t2_tct', k); m.el.querySelectorAll('[data-tpt]').forEach(b => b.classList.toggle('on', b.dataset.tpt === k)); m.el.querySelectorAll('[data-pane]').forEach(x => x.hidden = x.dataset.pane !== k); if (k === 'peer' && !pLoaded) { pLoaded = true; peerPanel(m.el.querySelector('.pp-root')); } };
         m.el.querySelectorAll('[data-tpt]').forEach(b => b.onclick = () => show(b.dataset.tpt)); show(sessionStorage.getItem('t2_tct') || 'main');
+        m.el.querySelector('#tcSV').onclick = () => T.setSVAll(true);
         m.el.querySelector('#tcStop').onclick = async () => { try { const { db, doc, setDoc } = T.fb; await setDoc(doc(db, 'config', 'app'), { live: null }, { merge: true }); T.toast('หยุดคุมเวลาแล้ว'); } catch (e) { T.toast('ทำไม่สำเร็จ', e.code || '', 'err'); } }; }; }
     document.addEventListener('click', e => { if (!hm.hidden && !hm.contains(e.target) && !hb.contains(e.target)) hm.hidden = true; if (!kp.hidden && !kp.contains(e.target) && !kb.contains(e.target)) kp.hidden = true; if (!pp.hidden && !pp.contains(e.target) && !pb.contains(e.target)) pp.hidden = true; });
     const all = () => { hpaint(); ackListen(); pListen(); mListen(); ppaint(); const t = T.user && T.isTeacher(); kb.style.display = t ? '' : 'none'; if (tb) tb.style.display = t ? '' : 'none'; hListen(); kpaint(); };
