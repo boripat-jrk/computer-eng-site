@@ -1257,6 +1257,8 @@ let ST=0,QL=[],QI=0,REV=[],SBK=null,FIRST=true,SESSOK=0,SESSN=0;
 /* GOLAST: ให้ renderStage ไปหยุดที่ข้อสุดท้ายของขั้น ใช้ตอนกดย้อนกลับข้ามขั้น
    SEEN: ข้อที่เคยตอบไปแล้วในรอบนี้ ย้อนกลับมาดูซ้ำได้ แต่ไม่นับคะแนนซ้ำ */
 let GOLAST=false,SEEN=new Set(),QKEY='',REVMODE=false;
+/* ANS: คำตอบที่นักเรียนเลือกหรือพิมพ์ไว้ในแต่ละข้อ ใช้คืนค่าเมื่อกดย้อนกลับมาดูซ้ำ */
+let ANS={};
 function buildStages(sb){
   const th=sb.it.filter(i=>i.y==='predict'||i.y==='fill');
   const rd=sb.it.filter(i=>i.y==='fix');
@@ -1265,7 +1267,7 @@ function buildStages(sb){
   if(par)rd.unshift(Object.assign({y:'order'},par));
   return [[],th,rd,wr]}
 function openSub(k){
-  SBK=subAt(k);ST=0;QI=0;REV=[];SESSOK=0;SESSN=0;GOLAST=false;SEEN=new Set();REVMODE=false;
+  SBK=subAt(k);ST=0;QI=0;REV=[];SESSOK=0;SESSN=0;GOLAST=false;SEEN=new Set();REVMODE=false;ANS={};
   SBK._st=buildStages(SBK);
   if(!G.learn)G.learn={};
   touchDay();go('sub');renderStage()}
@@ -1303,6 +1305,28 @@ function renderLead(){
   $('subPrev').classList.add('hidden');$('subRetry').classList.add('hidden');
   $('subNext').classList.remove('hidden');
   $('subNext').textContent='เข้าใจแล้ว เริ่มทำโจทย์ →'}
+/* keep: ช่องเก็บคำตอบของข้อที่กำลังทำ
+   restoreAns: ใส่คำตอบเดิมกลับเข้าไปเมื่อนักเรียนกดย้อนกลับมาดูข้อที่เคยทำแล้ว */
+function keep(){return ANS[QKEY]||(ANS[QKEY]={})}
+function restoreAns(it){
+  const a=ANS[QKEY];if(!a)return;
+  const b=$('subBody');
+  if(it.y==='predict'&&a.pick!==undefined){
+    const op=[...b.querySelectorAll('.opt')];
+    op.forEach(x=>x.disabled=true);
+    if(a.pick!=='idk'&&a.pick!==it.a&&op[a.pick])op[a.pick].classList.add('wrong');
+    if(op[it.a])op[it.a].classList.add('right')}
+  else if(it.y==='fill'&&a.val!==undefined&&$('fillIn')){
+    $('fillIn').value=a.val;$('fillIn').disabled=true;$('fillGo').disabled=true}
+  else if(it.y==='order'&&a.seq&&$('pool')){
+    const pool=[...$('pool').children];
+    a.seq.forEach(l=>{const el=pool.find(x=>!x.disabled&&x.dataset.l===l);if(el)el.disabled=true});
+    $('chosen').innerHTML=a.seq.map((l,i)=>`<div class="cl"><b>${i+1}</b><code>${esc(l)}</code></div>`).join('');
+    $('ordGo').disabled=true}
+  else if(a.src!==undefined&&$('subCode')){
+    $('subCode').value=a.src;if($('subOut'))$('subOut').textContent=a.out||''}
+  if(a.fb){$('subFb').className=a.fbCls;$('subFb').innerHTML=a.fb;
+    $('subNext').classList.remove('hidden');$('subNext').textContent=a.next||'ถัดไป →'}}
 /* ปุ่มคำใบ้ ใช้ได้ทุกชนิดโจทย์ กดแล้วข้อนั้นไม่นับเป็นถูกครั้งแรก แต่ไม่เสียคะแนนที่มีอยู่ */
 function hintBtn(it){return it.hint?'<button class="btn ghost sm" id="subHint">💡 คำใบ้</button>':''}
 function hintRow(it){return it.hint?'<div class="row" style="margin-top:8px">'+hintBtn(it)+'</div>':''}
@@ -1324,6 +1348,7 @@ function renderQ(){
       <p style="font-size:12px;color:var(--mut);margin:8px 0 0">ไม่ต้องเดา ข้อที่ตอบว่าไม่รู้จะถูกนำกลับมาทบทวนให้</p>`+hintRow(it)+askBox();
     b.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{
       b.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      keep().pick=el.dataset.idk?'idk':+el.dataset.i;
       if(el.dataset.idk){b.querySelectorAll('.opt')[it.a].classList.add('right');
         return judge2(false,it,'ไม่เป็นไร คำตอบคือ '+it.o[it.a]+' · '+it.w,true)}
       const ok=+el.dataset.i===it.a;
@@ -1334,7 +1359,7 @@ function renderQ(){
     b.innerHTML=tag+`<div class="qq">${it.q}</div><pre class="codebox">${esc(it.code)}</pre>
       <div class="row"><input class="f" id="fillIn" placeholder="พิมพ์สิ่งที่หายไป" style="flex:1">
       <button class="btn mint" id="fillGo">ตรวจ</button></div>`+hintRow(it)+askBox();
-    const g2=()=>{const v=($('fillIn').value||'').trim();
+    const g2=()=>{const v=($('fillIn').value||'').trim();keep().val=v;
       const ok=it.a.some(a=>a.toLowerCase()===v.toLowerCase());
       $('fillIn').disabled=true;$('fillGo').disabled=true;
       judge2(ok,it,it.w+(ok?'':' · คำตอบที่ถูกคือ '+it.a[0]))};
@@ -1356,7 +1381,7 @@ function renderQ(){
     $('pool').onclick=e=>{const el=e.target.closest('.pl');if(!el||el.disabled)return;
       seq.push(el.dataset.l);el.disabled=true;paint()};
     $('ordClr').onclick=()=>{seq=[];[...$('pool').children].forEach(x=>x.disabled=false);paint()};
-    $('ordGo').onclick=()=>{const ok=seq.join('\n')===it.want.join('\n');
+    $('ordGo').onclick=()=>{const ok=seq.join('\n')===it.want.join('\n');keep().seq=seq.slice();
       $('ordGo').disabled=true;
       judge2(ok,it,ok?'เรียงถูกทุกบรรทัด และไม่หลงใช้บรรทัดหลอก':
         'ลำดับที่ถูกคือ<br><code style="font-size:12.5px">'+it.want.join('<br>')+'</code>')}}
@@ -1382,8 +1407,10 @@ function renderQ(){
         else log.push(`อินพุต [${(c.i||[]).join(', ')}] ได้ [${r.out.join(', ')}] ต้องการ [${c.o.join(', ')}]`)}
       const ok=pass===it.cases.length;
       $('subOut').textContent=ok?'✓ ผ่านทุกชุดทดสอบ':log.join('\n');
+      const a=keep();a.src=src;a.out=$('subOut').textContent;
       if(ok)judge2(true,it,it.w);
       else{$('subFb').className='fb bad';$('subFb').textContent='ยังไม่ผ่าน ดูผลลัพธ์ที่ต่างกันแล้วแก้อีกที';FIRST=false}}}
+  restoreAns(it);
   const hb=$('subHint');
   if(hb)hb.onclick=()=>{FIRST=false;$('subFb').className='fb hint';$('subFb').textContent='💡 '+it.hint};
   bindAsk()}
@@ -1406,6 +1433,7 @@ function judge2(ok,it,why,idk){
   $('subNext').classList.remove('hidden');
   const last=(QI>=QL.length-1)&&(ST>=3);
   $('subNext').textContent=last?'จบบทเรียน':'ถัดไป →';
+  const a=keep();a.fb=$('subFb').innerHTML;a.fbCls=$('subFb').className;a.next=$('subNext').textContent;
   if(!ok)FIRST=false}
 $('subNext').onclick=()=>{
   if(ST===0){ST=1;return renderStage()}
@@ -1417,7 +1445,7 @@ $('subNext').onclick=()=>{
 $('subPrev').onclick=()=>prevStep();
 /* เริ่มข้อนี้ใหม่: ล้างคำตอบและคำใบ้ที่กดไว้ กลับไปเป็นโจทย์เปล่า
    ข้อที่เคยตอบแล้วยังไม่นับคะแนนซ้ำ จึงกดทำใหม่ได้โดยไม่กระทบเปอร์เซ็นต์ */
-$('subRetry').onclick=()=>{if(ST>0)renderQ()};
+$('subRetry').onclick=()=>{if(ST>0){delete ANS[QKEY];renderQ()}};
 function finishSub(){
   const s=LS(),tot=SESSN||1,pct=Math.round(SESSOK/tot*100);
   const prev=(G.learn[SBK.k]||{}).pct||0;
