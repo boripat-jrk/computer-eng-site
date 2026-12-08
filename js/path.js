@@ -1305,6 +1305,80 @@ function renderLead(){
   $('subPrev').classList.add('hidden');$('subRetry').classList.add('hidden');
   $('subNext').classList.remove('hidden');
   $('subNext').textContent='เข้าใจแล้ว เริ่มทำโจทย์ →'}
+
+/* ===================== คำอธิบายโดยละเอียด =====================
+   อ่านโค้ดทีละบรรทัดแล้วอธิบายเป็นภาษาไทย ใช้ได้กับทุกข้อโดยไม่ต้องเขียนคำอธิบายแยกทีละข้อ
+   ประกอบกับหลักการของบทนั้น คำใบ้ และเหตุผลของเฉลย */
+function lineWhy(raw){
+  const t=raw.trim();
+  if(!t)return '';
+  if(t[0]==='#')return 'บรรทัดคอมเมนต์ ไพทอนข้ามไป ไม่ทำงาน ใช้เขียนโน้ตเตือนตัวเอง';
+  let m;
+  if(m=t.match(/^print\((.*)\)$/)){
+    const v=m[1].trim();
+    if(/^f["']/.test(v))return 'แสดงข้อความแบบ f-string คือแทนค่าของสิ่งที่อยู่ในวงเล็บปีกกาลงไปในข้อความ แล้วพิมพ์ออกหน้าจอ';
+    if(/^["']/.test(v))return 'พิมพ์ข้อความในเครื่องหมายคำพูดออกหน้าจอ ตัวเครื่องหมายคำพูดเองไม่ถูกแสดง';
+    if(v.includes(','))return 'พิมพ์หลายค่าในบรรทัดเดียว ไพทอนเว้นวรรคคั่นให้เอง';
+    return 'คิดค่าของ '+v+' ให้เสร็จก่อน แล้วพิมพ์ผลออกหน้าจอ';
+  }
+  if(m=t.match(/^(\w+)\.append\((.*)\)$/))return 'เพิ่ม '+m[2]+' ต่อท้ายลิสต์ '+m[1]+' ของเดิมยังอยู่ครบ';
+  if(m=t.match(/^(\w+)\.sort\(\)$/))return 'เรียงลิสต์ '+m[1]+' จากน้อยไปมาก โดยเปลี่ยนลิสต์เดิมเลย ไม่ได้สร้างลิสต์ใหม่';
+  if(m=t.match(/^(\w+)\s*\[(.+)\]\s*=\s*(.+)$/))return 'กำหนดค่า '+m[3]+' ให้ช่อง '+m[2]+' ของ '+m[1]+' ถ้ายังไม่มีช่องนี้คือการเพิ่มเข้าไปใหม่';
+  if(m=t.match(/^(\w+)\s*=\s*(.+)$/)){
+    const nm=m[1],rhs=m[2].trim();
+    let ex='เก็บค่า '+rhs+' ไว้ในตัวแปร '+nm;
+    if(new RegExp('\\b'+nm+'\\b').test(rhs))ex='คิดฝั่งขวา '+rhs+' ให้เสร็จก่อน แล้วเก็บผลกลับลงตัวแปร '+nm+' ตัวเดิม ค่าเก่าจึงถูกแทนที่';
+    if(/int\s*\(\s*input\s*\(/.test(rhs))ex+=' · รับสิ่งที่ผู้ใช้พิมพ์ แล้วแปลงเป็นจำนวนเต็มก่อนเก็บ';
+    else if(/input\s*\(/.test(rhs))ex+=' · สิ่งที่ input() ให้กลับมาเป็นข้อความเสมอ แม้ผู้ใช้จะพิมพ์ตัวเลข';
+    else if(/^\[/.test(rhs))ex+=' · เป็นลิสต์ นับตำแหน่งจาก 0';
+    else if(/^\{/.test(rhs))ex+=' · เป็นพจนานุกรม เรียกค่าด้วยคีย์ ไม่ใช่ตำแหน่ง';
+    return ex;
+  }
+  if(m=t.match(/^if\s+(.+):$/))return 'ถ้า '+m[1]+' เป็นจริง จึงทำบรรทัดที่ย่อหน้าอยู่ข้างใต้ ถ้าเป็นเท็จก็ข้ามไป';
+  if(m=t.match(/^elif\s+(.+):$/))return 'ถ้าเงื่อนไขก่อนหน้าเป็นเท็จ และ '+m[1]+' เป็นจริง จึงทำบรรทัดที่ย่อหน้าข้างใต้';
+  if(/^else\s*:$/.test(t))return 'ถ้าเงื่อนไขข้างบนเป็นเท็จทั้งหมด ให้ทำบรรทัดที่ย่อหน้าข้างใต้แทน';
+  if(m=t.match(/^for\s+(\w+)\s+in\s+range\((.*)\):$/))return 'วนซ้ำ โดย '+m[1]+' รับค่าจาก range('+m[2]+') ทีละค่า · range เริ่มที่ค่าแรกและหยุดก่อนถึงค่าหลัง';
+  if(m=t.match(/^for\s+(\w+)\s+in\s+(.+):$/))return 'วนซ้ำเท่าจำนวนสมาชิกของ '+m[2]+' โดย '+m[1]+' รับค่ามาทีละตัว';
+  if(m=t.match(/^while\s+(.+):$/))return 'วนซ้ำตราบที่ '+m[1]+' ยังเป็นจริง ต้องมีบรรทัดที่ทำให้เงื่อนไขเป็นเท็จได้ ไม่งั้นจะวนไม่จบ';
+  if(m=t.match(/^def\s+(\w+)\((.*)\):$/))return 'ประกาศฟังก์ชันชื่อ '+m[1]+(m[2]?' ที่รับค่า '+m[2]:' ที่ไม่รับค่าอะไร')+' · ตรงนี้ยังไม่ทำงาน จนกว่าจะถูกเรียก';
+  if(m=t.match(/^return\s*(.*)$/))return 'ส่งค่า '+(m[1]||'(ว่าง)')+' กลับออกไปให้คนที่เรียกฟังก์ชัน และจบฟังก์ชันทันที บรรทัดล่างจะไม่ถูกอ่าน';
+  if(/^break$/.test(t))return 'ออกจากลูปทันที';
+  if(/^continue$/.test(t))return 'ข้ามไปเริ่มรอบถัดไปของลูปทันที';
+  if(m=t.match(/^(\w+)\((.*)\)$/))return 'เรียกใช้ฟังก์ชัน '+m[1]+(m[2]?' โดยส่งค่า '+m[2]+' เข้าไป':'')+' คำสั่งข้างในจึงเริ่มทำงาน';
+  if(t.includes('___'))return 'บรรทัดที่ต้องเติมให้สมบูรณ์';
+  return 'ทำคำสั่งในบรรทัดนี้';
+}
+function codeWhy(src){
+  return String(src||'').split('\n').map(l=>{
+    const w=lineWhy(l);
+    if(!l.trim())return '';
+    const ind=(l.match(/^ */)||[''])[0].length;
+    return `<div class="ex-l"${ind?' style="margin-left:'+(ind*7)+'px"':''}><code>${esc(l.trim())}</code><span>${esc(w)}</span></div>`;
+  }).filter(Boolean).join('');
+}
+function answerOf(it){
+  if(it.y==='predict')return esc(it.o[it.a]);
+  if(it.y==='fill')return esc(it.a[0]);
+  if(it.y==='order')return '<pre class="codebox" style="margin:6px 0 0">'+esc(it.want.join('\n'))+'</pre>';
+  return '<pre class="codebox" style="margin:6px 0 0">'+esc(it.sol||'')+'</pre>';
+}
+function explainSrc(it){
+  if(it.y==='order')return it.want.join('\n');
+  if(it.y==='fix'||it.y==='code')return it.sol||'';
+  return it.code||'';
+}
+function openExplain(it){
+  FIRST=false;
+  const L=LEAD[SBK.k]||null, src=explainSrc(it);
+  modal('📖 คำอธิบายโดยละเอียด',
+   `<p class="ex-q">${it.q}</p>
+    ${L?`<div class="ex-s"><b>หลักการของบทนี้ · ${esc(L.t)}</b><p>${L.b}</p></div>`:''}
+    ${src?`<div class="ex-s"><b>อ่านโค้ดทีละบรรทัด</b>${it.y==='fix'?'<small class="ex-n">นี่คือโค้ดหลังแก้แล้ว</small>':''}${codeWhy(src)}</div>`:''}
+    <div class="ex-s"><b>คำตอบที่ถูก</b><div class="ex-a">${answerOf(it)}</div></div>
+    <div class="ex-s"><b>เพราะอะไร</b><p>${it.w||''}</p></div>
+    ${it.hint?`<div class="ex-s"><b>จุดที่ต้องสังเกต</b><p>${esc(it.hint)}</p></div>`:''}
+    <p class="ex-f">อ่านแล้วลองกด ↻ เริ่มใหม่ เพื่อทำข้อนี้ด้วยตัวเองอีกครั้ง</p>`);
+}
 /* keep: ช่องเก็บคำตอบของข้อที่กำลังทำ
    restoreAns: ใส่คำตอบเดิมกลับเข้าไปเมื่อนักเรียนกดย้อนกลับมาดูข้อที่เคยทำแล้ว */
 function keep(){return ANS[QKEY]||(ANS[QKEY]={})}
@@ -1328,8 +1402,9 @@ function restoreAns(it){
   if(a.fb){$('subFb').className=a.fbCls;$('subFb').innerHTML=a.fb;
     $('subNext').classList.remove('hidden');$('subNext').textContent=a.next||'ถัดไป →'}}
 /* ปุ่มคำใบ้ ใช้ได้ทุกชนิดโจทย์ กดแล้วข้อนั้นไม่นับเป็นถูกครั้งแรก แต่ไม่เสียคะแนนที่มีอยู่ */
-function hintBtn(it){return it.hint?'<button class="btn ghost sm" id="subHint">💡 คำใบ้</button>':''}
-function hintRow(it){return it.hint?'<div class="row" style="margin-top:8px">'+hintBtn(it)+'</div>':''}
+function hintBtn(it){return (it.hint?'<button class="btn ghost sm" id="subHint">💡 คำใบ้</button>':'')+
+  '<button class="btn ghost sm" id="subWhy">📖 ต้องการคำอธิบายโดยละเอียด</button>'}
+function hintRow(it){return '<div class="row" style="margin-top:8px">'+hintBtn(it)+'</div>'}
 function renderQ(){
   const it=QL[QI];
   /* ข้อที่เคยตอบแล้วและย้อนกลับมาดูใหม่ จะไม่นับเป็นถูกครั้งแรกอีก */
@@ -1391,7 +1466,8 @@ function renderQ(){
       <div class="row" style="margin-top:8px">
         <button class="btn mint" id="subRun">▶ รัน</button>
         <button class="btn ghost sm" id="subHint">💡 คำใบ้</button>
-        <button class="btn ghost sm" id="subSol">ดูเฉลย</button></div>
+        <button class="btn ghost sm" id="subSol">ดูเฉลย</button>
+        <button class="btn ghost sm" id="subWhy">📖 ต้องการคำอธิบายโดยละเอียด</button></div>
       <pre class="out" id="subOut">ยังไม่ได้รัน</pre>`+askBox();
     $('subCode').addEventListener('keydown',e=>{e.stopPropagation();
       if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('subRun').click()});
@@ -1413,6 +1489,8 @@ function renderQ(){
   restoreAns(it);
   const hb=$('subHint');
   if(hb)hb.onclick=()=>{FIRST=false;$('subFb').className='fb hint';$('subFb').textContent='💡 '+it.hint};
+  const wb=$('subWhy');
+  if(wb)wb.onclick=()=>openExplain(it);
   bindAsk()}
 function judge2(ok,it,why,idk){
   const s=LS();
