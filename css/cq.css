@@ -398,3 +398,11 @@ details.xtra>*:not(summary){margin-top:12px}
 .m-row .m-d{display:block;margin-top:2px;font-style:normal;font-size:13px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m-row.locked{opacity:.6;cursor:default}
 @media(max-width:640px){.m-row .m-d{white-space:normal}}
+
+/* บล็อกแนะนำภารกิจ 3 บรรทัด */
+.m-brief{display:grid;gap:8px;margin:0 0 16px;padding:14px 16px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(47,106,168,.07),rgba(47,106,168,.03));border:1px solid rgba(47,106,168,.18)}
+.m-brief div{display:flex;gap:10px;align-items:baseline}
+.m-brief b{flex:0 0 auto;min-width:112px;color:#1F3B5C}
+.m-brief span{color:#334155}
+@media(max-width:560px){.m-brief div{flex-direction:column;gap:2px}.m-brief b{min-width:0}}
