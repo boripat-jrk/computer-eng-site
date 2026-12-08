@@ -28,6 +28,15 @@ function save() {
     }
   }, 900);
 }
+/* ปิดแท็บหรือสลับไปแอปอื่นกลางคัน ให้ดันขึ้นคลาวด์ทันที ไม่ต้องรอดีเลย์
+   ไม่อย่างนั้นข้อที่เพิ่งตอบก่อนหมดคาบจะหายไป */
+function flushSave() {
+  const snap = { learn: G.learn, ls: G.ls };
+  try { localStorage.setItem(LSK, JSON.stringify(snap)); } catch (e) {}
+  try { if (window.T2 && T2.state) { T2.state.path = snap; T2.save && T2.save(); T2.pushCloud && T2.pushCloud(); } } catch (e) {}
+}
+addEventListener('pagehide', flushSave);
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 window.PATH_XP = n => { try { if (window.T2 && T2.addXP) T2.addXP(n, 'เส้นทางการเรียนรู้ไพทอน'); } catch (e) {} };
 
 /* ---------- หน้าต่างและข้อความแจ้ง ---------- */
@@ -1507,7 +1516,7 @@ function judge2(ok,it,why,idk){
       s.combo++;if(s.combo>s.maxcombo)s.maxcombo=s.combo;
       s.ct[CT[it.y]]=(s.ct[CT[it.y]]||0)+1;addXP(10)}
     else{s.combo=0;REV.push(it)}
-    save();checkBadges()}
+    save();checkBadges();touchSub()}
   else if(!ok)REV.push(it);
   $('subFb').className='fb '+(ok?'good':'bad');
   $('subFb').innerHTML=(ok?'<b>ถูกต้อง</b> ':(idk?'<b>ตอบว่าไม่รู้</b> ':'<b>ยังไม่ถูก</b> '))+(why||'')+
@@ -1528,11 +1537,21 @@ $('subPrev').onclick=()=>prevStep();
 /* เริ่มข้อนี้ใหม่: ล้างคำตอบและคำใบ้ที่กดไว้ กลับไปเป็นโจทย์เปล่า
    ข้อที่เคยตอบแล้วยังไม่นับคะแนนซ้ำ จึงกดทำใหม่ได้โดยไม่กระทบเปอร์เซ็นต์ */
 $('subRetry').onclick=()=>{if(ST>0){delete ANS[QKEY];renderQ()}};
+/* เก็บความคืบหน้าของบทที่กำลังทำทุกครั้งที่ตอบข้อใหม่
+   คิดจากจำนวนข้อที่ถูกตั้งแต่ครั้งแรก เทียบกับจำนวนข้อทั้งหมดของบทนั้น
+   จึงเพิ่มขึ้นได้อย่างเดียว ออกกลางคันแล้วกลับมาก็ไม่เสียของเดิม */
+function touchSub(){
+  if(!SBK)return;
+  const tot=SBK.it.length||1,prev=G.learn[SBK.k]||{};
+  const ok=Math.max(prev.ok||0,SESSOK),pct=Math.max(prev.pct||0,Math.round(SESSOK/tot*100));
+  if(ok===(prev.ok||0)&&pct===(prev.pct||0)&&prev.tot===tot)return;
+  G.learn[SBK.k]={ok,tot,pct};save()}
 function finishSub(){
   const s=LS(),tot=SESSN||1,pct=Math.round(SESSOK/tot*100);
-  const prev=(G.learn[SBK.k]||{}).pct||0;
+  const old=G.learn[SBK.k]||{},prev=old.pct||0;
   const was=prev>=80;
-  G.learn[SBK.k]={ok:Math.round(pct/100*SBK.it.length),tot:SBK.it.length,pct:Math.max(prev,pct)};
+  /* ความคืบหน้าเดิมของนักเรียนต้องไม่ลดลง ทำใหม่ได้คะแนนน้อยกว่าเดิมก็เก็บของเดิมไว้ */
+  G.learn[SBK.k]={ok:Math.max(old.ok||0,SESSOK),tot:SBK.it.length,pct:Math.max(prev,pct)};
   const pass=pct>=80;
   if(pass&&!was){s.subs++;s.daily.subs=(s.daily.subs||0)+1;addXP(30);
     if(prev>0)s.retry++}
