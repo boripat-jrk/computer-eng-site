@@ -2,7 +2,7 @@
 (function () {
   const T = window.T2; if (!T) return;
   const esc = s => T.esc(s == null ? '' : String(s));
-  const PAGE = { 'index': 'หน้าแรก', 'missions': 'ภารกิจทั้งหมด', 'unit': 'หน่วยการเรียน', 'profile': 'โปรไฟล์', 'points': 'แต้มสะสม', 'leaderboard': 'อันดับ', 'pets': 'ยูนิตผู้ช่วย', 'timeline': 'หอจดหมายเหตุ', 'attendance': 'เช็กชื่อ', 'teacher': 'เมนูครู', 'game': 'เกม' };
+  const PAGE = { 'index': 'หน้าแรก', 'missions': 'ภารกิจทั้งหมด', 'unit': 'หน่วยการเรียน', 'profile': 'โปรไฟล์', 'points': 'แต้มสะสม', 'leaderboard': 'อันดับ', 'pets': 'ยูนิตผู้ช่วย', 'timeline': 'หอจดหมายเหตุ', 'path': 'ด่านฝึกพื้นฐาน', 'about': 'เกี่ยวกับรายวิชา', 'attendance': 'เช็กชื่อ', 'teacher': 'เมนูครู', 'game': 'เกม' };
   const page = (location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
   const onLesson = page === 'lesson', lessonId = +new URLSearchParams(location.search).get('id') || 0;
   const where = () => onLesson ? { lid: 'l' + lessonId, sec: window.LESSON_CUR ? LESSON_CUR() : '' } : { lid: 'p:' + page, sec: '' };
@@ -17,7 +17,11 @@
   const init = () => {
     /* ---------- นักเรียน: ยกมือ ---------- */
     const hb = mk('button', 'help-fab'), hm = mk('div', 'hand-pop'); hm.hidden = true; hb.style.display = 'none';
+    const HAND_MAX = 5 * 6e4, live = ts => Date.now() - ts < HAND_MAX; /* ยกมือเกิน 5 นาทีโดยไม่มีการตอบรับ = ลดมือให้อัตโนมัติ */
     const myHand = () => { const h = T.state && T.state.help; return h && Date.now() - h.ts < 3 * 36e5 ? h : null; };
+    const expireHand = () => { const h = T.state && T.state.help; if (!h || !h.ts || !T.user || isT()) return; if (live(h.ts) || (h.to === 'friend' && helper)) return;
+      T.state.help = null; push(); hm.hidden = true; hpaint(); T.toast('⏱ ลดมือให้อัตโนมัติ', 'ยกมือเกิน 5 นาทีแล้วยังไม่มีการตอบรับ ถ้ายังต้องการความช่วยเหลือ กดยกมือใหม่ได้'); };
+    setTimeout(expireHand, 9000); setInterval(expireHand, 15000);
     const hpaint = () => { const h = myHand(); hb.classList.toggle('on', !!h); hb.innerHTML = h ? `✋ ยกมืออยู่ <small>${esc(h.msg)}</small>` : '✋ ยกมือ'; hb.title = h ? 'กดเพื่อลดมือ' : 'ยกมือขอให้ครูหรือเพื่อนช่วย';
       if (h && h.to === 'friend') hb.innerHTML = `🤝 ขอเพื่อนช่วยอยู่ <small>${helper ? esc(helper) + ' กำลังมาช่วย' : esc(h.msg)}</small>`; hb.style.display = T.user && !isT() && !(T.guest && T.guest()) ? '' : 'none'; };
     const push = () => { T.save(); T.pushCloud && T.pushCloud(); };
@@ -37,7 +41,7 @@
         return `<div class="hl-row"><div><b>${esc(u.nick || 'เพื่อน')}</b><small>${esc(u.peer.msg || '')} • ${esc(placeOf(u.peer))} • ${ago(u.peer.ts)}</small></div><button type="button" class="pl-go${mine ? ' on' : ''}" data-help="${esc(u.id)}" data-nick="${esc(u.nick || '')}">${mine ? 'กำลังช่วย ✓' : 'ไปช่วย'}</button></div>`; }).join('') : '<p class="muted" style="margin:6px 0 0">ตอนนี้ยังไม่มีเพื่อนขอความช่วยเหลือ</p>'); };
     const pListen = () => { if (pSub || !T.fb || !T.user || isT() || (T.guest && T.guest())) return; pSub = true;
       try { const { db, collection, query, where: W, onSnapshot } = T.fb;
-        onSnapshot(query(collection(db, 'board'), W('peer.ts', '>', Date.now() - 3 * 36e5)), q => { peers = q.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(u => u.peer && u.peer.ts).sort((a, b) => a.peer.ts - b.peer.ts);
+        onSnapshot(query(collection(db, 'board'), W('peer.ts', '>', Date.now() - 3 * 36e5)), q => { peers = q.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(u => u.peer && u.peer.ts && (live(u.peer.ts) || helpingId() === u.id)).sort((a, b) => a.peer.ts - b.peer.ts);
           if (helpingId() && !peers.some(u => u.id === helpingId())) { T.state.helping = null; push(); } ppaint(); }, () => { }); } catch (e) { } };
     const mListen = () => { if (mSub || !T.fb || !T.user || isT()) return; mSub = true;
       try { const { db, collection, query, where: W, onSnapshot } = T.fb;
@@ -53,12 +57,12 @@
         if (a && h && a >= h.ts) { T.state.help = null; push(); hpaint(); T.toast('👩‍🏫 ครูรับทราบแล้ว', 'ลดมือให้อัตโนมัติ'); } }, () => { }); } catch (e) { } };
     /* ---------- ครู: รายการมือที่ยก (ใต้ปุ่มส่วนควบคุม) ---------- */
     const kb = mk('button', 'hands-fab'), kp = mk('div', 'hand-pop hand-list'); kp.hidden = true; kb.style.display = 'none';
-    let hands = [], hSub = false, helpers = {};
-    const kpaint = () => { const n = hands.length; kb.classList.toggle('on', n > 0); kb.innerHTML = `✋ <b>${n}</b>`; kb.title = n ? `มีนักเรียนยกมือ ${n} คน` : 'ยังไม่มีใครยกมือ';
+    let allHands = [], hSub = false, helpers = {}; setInterval(() => { if (allHands.length) kpaint(); }, 20000);
+    const kpaint = () => { const hands = allHands.filter(u => live(u.help.ts) || helpers[u.id]); const n = hands.length; kb.classList.toggle('on', n > 0); kb.innerHTML = `✋ <b>${n}</b>`; kb.title = n ? `มีนักเรียนยกมือ ${n} คน` : 'ยังไม่มีใครยกมือ';
       if (!kp.hidden) kp.innerHTML = `<b>✋ นักเรียนที่ยกมือ (${n})</b>` + (n ? hands.map(u => `<div class="hl-row"><div><b>${esc(u.room || '')} เลขที่ ${esc(u.no || '-')}</b> ${esc(u.nickname || u.nick || u.name || 'นักเรียน')}<small>${u.help.to === 'friend' ? '🤝 ขอเพื่อน' + (helpers[u.id] ? ' (' + esc(helpers[u.id].join(', ')) + ' กำลังช่วย)' : ' (ยังไม่มีเพื่อนรับ)') + ' • ' : ''}${esc(u.help.msg || '')} • ${esc(placeOf(u.help))} • ${ago(u.help.ts)}</small></div><button type="button" data-ack="${esc(u.id)}" title="รับทราบและลดมือ">✓</button></div>`).join('') : '<p class="muted" style="margin:6px 0 0">ยังไม่มีใครยกมือ</p>') + '<button type="button" class="pl-sum" data-sum="1">🤝 เพื่อนช่วยเพื่อน • ให้แต้มสะสม</button>'; };
     const hListen = () => { if (hSub || !T.fb || !T.isTeacher()) return; hSub = true;
       try { const { db, collection, query, where: W, onSnapshot } = T.fb;
-        onSnapshot(query(collection(db, 'users'), W('help.ts', '>', Date.now() - 3 * 36e5)), q => { hands = q.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(u => u.help && u.help.ts).sort((a, b) => a.help.ts - b.help.ts); kpaint(); }, () => { });
+        onSnapshot(query(collection(db, 'users'), W('help.ts', '>', Date.now() - 3 * 36e5)), q => { allHands = q.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(u => u.help && u.help.ts).sort((a, b) => a.help.ts - b.help.ts); kpaint(); }, () => { });
         onSnapshot(query(collection(db, 'board'), W('helping.ts', '>', Date.now() - 3 * 36e5)), q => { helpers = {}; q.docs.forEach(d => { const x = d.data(); if (x.helping && x.helping.uid) (helpers[x.helping.uid] = helpers[x.helping.uid] || []).push(x.nick || 'เพื่อน'); }); kpaint(); }, () => { }); } catch (e) { } };
     kb.onclick = e => { e.stopPropagation(); kp.hidden = !kp.hidden; kpaint(); };
     /* ---------- ครู: สรุปการขอให้เพื่อนช่วยและการช่วยเพื่อน (ย้อนหลัง) ---------- */
