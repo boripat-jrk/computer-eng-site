@@ -36,7 +36,7 @@ print("=" * 30)`;
   const person = (em, n, role, t) => `<div class="card" style="padding:16px 18px"><div style="font-size:34px">${em}</div><b style="font:700 17px var(--h)">${n}</b><br><small class="muted">${role}</small><p style="margin:8px 0 0;font-size:15px">${t}</p></div>`;
   window.LESSON = {
     id: 1, lite: true,
-    title: 'ตื่นขึ้นในโลกโค้ด',
+    title: 'สัญญาณแรกจากฐานพาลาดิน',
     kpa: {
       K: ['ที่มาของภาษาไพทอน และเหตุผลที่อ่านง่าย', 'งานที่ใช้ไพทอนสร้างได้ เช่น เว็บ เกม AI และงานควบคุมอุปกรณ์', 'ความหมายของตัวแปร คำสั่ง print() และคอมเมนต์'],
       P: ['เปิด Google Colab สร้างสมุด เขียนและรันโค้ดได้', 'อ่านโค้ดเกมสั้น ๆ แล้วแก้ค่าให้ได้ผลตามต้องการ'],
