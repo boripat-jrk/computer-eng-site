@@ -9,21 +9,69 @@ const $ = id => document.getElementById(id);
 /* ---------- สถานะ: เก็บใน T2 เพื่อให้ซิงก์กับบัญชีนักเรียน ---------- */
 const LSK = 'py_path_v1';
 let G = { learn: {}, ls: null, me: null, found: [], ans: {}, sess: {} };
+/* ---------- รวมความคืบหน้าจากสองแหล่ง ----------
+   เครื่องนักเรียน (localStorage) กับคลาวด์ (T2.state.path) อาจไม่ตรงกัน
+   เช่น เล่นบนมือถือแล้วมาต่อบนคอม หรือเน็ตหลุดตอนบันทึก
+   จึงต้อง "รวม" ไม่ใช่ "เลือกแหล่งเดียวแล้วทิ้งอีกแหล่ง"
+   ทุกตัวเลขเอาค่าที่ดีที่สุด ความคืบหน้าจึงลดลงไม่ได้เลย */
+function bestLearn(a, b) {
+  const out = {}, A = a || {}, B = b || {};
+  Object.keys(A).concat(Object.keys(B)).forEach(k => {
+    if (out[k]) return;
+    const x = A[k] || {}, y = B[k] || {};
+    out[k] = { ok: Math.max(+x.ok || 0, +y.ok || 0), tot: +x.tot || +y.tot || 0, pct: Math.max(+x.pct || 0, +y.pct || 0) };
+  });
+  return out;
+}
+function bestSess(a, b) {
+  const out = {}, A = a || {}, B = b || {};
+  Object.keys(A).concat(Object.keys(B)).forEach(k => {
+    if (out[k]) return;
+    const x = A[k] || {}, y = B[k] || {};
+    out[k] = { ok: Math.max(+x.ok || 0, +y.ok || 0), n: Math.max(+x.n || 0, +y.n || 0) };
+  });
+  return out;
+}
+/* คำตอบรายข้อ เลือกฝั่งที่ตอบไว้มากกว่าของแต่ละบท */
+function bestAns(a, b) {
+  const out = {}, A = a || {}, B = b || {};
+  Object.keys(A).concat(Object.keys(B)).forEach(k => {
+    if (out[k]) return;
+    const x = A[k] || {}, y = B[k] || {};
+    out[k] = Object.keys(x).length >= Object.keys(y).length ? x : y;
+  });
+  return out;
+}
 function loadState() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (e) {}
-  const fromT2 = (window.T2 && T2.state && T2.state.path) || null;
-  const src = fromT2 || raw || {};
-  G.learn = src.learn || {};
-  G.ls = src.ls || null;
+  const cloud = (window.T2 && T2.state && T2.state.path) || null;
+  G.learn = bestLearn((raw || {}).learn, (cloud || {}).learn);
+  G.ls = (cloud || {}).ls || (raw || {}).ls || null;
   /* ans: คำตอบรายข้อของแต่ละบท · sess: ยอดข้อที่ถูกครั้งแรกและข้อที่ทำไปแล้วของบทนั้น
      เก็บไว้เพื่อให้ย้อนกลับ สลับด่าน หรือปิดแล้วกลับมา ก็ยังเห็นของเดิมครบ */
-  G.ans = src.ans || {};
-  G.sess = src.sess || {};
+  G.ans = bestAns((raw || {}).ans, (cloud || {}).ans);
+  G.sess = bestSess((raw || {}).sess, (cloud || {}).sess);
 }
 let saveT = 0;
+/* เอกสารผู้ใช้บน Firestore มีเพดานขนาด ถ้าเกินจะเขียนไม่สำเร็จทั้งก้อน
+   แปลว่าความคืบหน้าจะหยุดบันทึกเงียบ ๆ จึงกันไว้ก่อนด้วยการตัด "คำตอบรายข้อ" ของบทเก่าออก
+   learn กับ sess ซึ่งเป็นความคืบหน้าจริง ไม่ถูกแตะไม่ว่ากรณีใด */
+function snapOf() {
+  let snap = { learn: G.learn, ls: G.ls, ans: G.ans, sess: G.sess };
+  let str = JSON.stringify(snap);
+  if (str.length > 120000) {
+    const keys = Object.keys(G.ans);
+    while (str.length > 120000 && keys.length > 1) {
+      delete G.ans[keys.shift()];
+      snap = { learn: G.learn, ls: G.ls, ans: G.ans, sess: G.sess };
+      str = JSON.stringify(snap);
+    }
+  }
+  return snap;
+}
 function save() {
-  const snap = { learn: G.learn, ls: G.ls, ans: G.ans, sess: G.sess };
+  const snap = snapOf();
   try { localStorage.setItem(LSK, JSON.stringify(snap)); } catch (e) {}
   clearTimeout(saveT);
   saveT = setTimeout(() => {
@@ -35,7 +83,7 @@ function save() {
 /* ปิดแท็บหรือสลับไปแอปอื่นกลางคัน ให้ดันขึ้นคลาวด์ทันที ไม่ต้องรอดีเลย์
    ไม่อย่างนั้นข้อที่เพิ่งตอบก่อนหมดคาบจะหายไป */
 function flushSave() {
-  const snap = { learn: G.learn, ls: G.ls, ans: G.ans, sess: G.sess };
+  const snap = snapOf();
   try { localStorage.setItem(LSK, JSON.stringify(snap)); } catch (e) {}
   try { if (window.T2 && T2.state) { T2.state.path = snap; T2.save && T2.save(); T2.pushCloud && T2.pushCloud(); } } catch (e) {}
 }
@@ -1663,5 +1711,9 @@ function boot() {
   };
 }
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
-if (window.T2 && T2.on) T2.on(() => { loadState(); if (!$('v-sub') || $('v-sub').classList.contains('hidden')) { drawLearn(); drawHead(); } });
+if (window.T2 && T2.on) T2.on(() => {
+  /* กำลังทำบทอยู่ ห้ามโหลดทับ ไม่อย่างนั้นข้อที่เพิ่งตอบจะถูกข้อมูลเก่าจากคลาวด์เขียนทับ */
+  if ($('v-sub') && !$('v-sub').classList.contains('hidden')) return;
+  loadState(); drawLearn(); drawHead();
+});
 })();

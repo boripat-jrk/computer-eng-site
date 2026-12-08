@@ -117,5 +117,12 @@ const ok = what => console.log('✓ ' + what);
   dead.size ? fail('ลิงก์ไปหน้าที่ไม่มีอยู่', [...dead].join('\n   ')) : ok('ไม่มีลิงก์ตาย');
 }
 
+/* ---------- 7. กฎความคืบหน้าของนักเรียน ---------- */
+{
+  const { execSync } = require('child_process');
+  try { execSync('node ' + path.join(__dirname, 'progress.js'), { stdio: 'pipe' }); ok('ความคืบหน้าของนักเรียนไม่หายและไม่ลดลง'); }
+  catch (e) { fail('กฎความคืบหน้าไม่ผ่าน', String(e.stdout || '').trim()); }
+}
+
 console.log('\n' + (bad ? '✗ เจอปัญหา ' + bad + ' จุด' : '✓ ผ่านทั้งหมด'));
 process.exit(bad ? 1 : 0);
