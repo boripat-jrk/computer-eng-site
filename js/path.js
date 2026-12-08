@@ -1407,7 +1407,7 @@ function openExplain(it){
   modal('📖 คำอธิบายโดยละเอียด',
    `<p class="ex-q">${it.q}</p>
     ${L?`<div class="ex-s"><b>หลักการของบทนี้ · ${esc(L.t)}</b><p>${L.b}</p>
-      ${L.code?`<pre class="codebox" style="margin:8px 0 0">${esc(L.code)}</pre>
+      ${done&&L.code?`<pre class="codebox" style="margin:8px 0 0">${esc(L.code)}</pre>
       <pre class="out" style="margin:4px 0 0">${esc(L.out||'')}</pre>`:''}</div>`:''}
     ${src?`<div class="ex-s"><b>อ่านโค้ดทีละบรรทัด</b>
       <small class="ex-n">${done?(it.y==='fix'?'โค้ดหลังแก้แล้ว':'โค้ดของเฉลย'):'โค้ดที่โจทย์ให้มา'}</small>${codeWhy(src)}</div>`:''}
